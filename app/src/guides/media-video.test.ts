@@ -78,14 +78,14 @@ describe('guides:put-video', () => {
     expect(t.err.join('\n')).toContain(`set ${BUCKET_VARIABLE}`);
   });
 
-  it('names the object by its hash in the guide folder, uploads it through devkey, and prints the block', () => {
+  it('names the object by its hash in the guide folder, uploads it through beaglectl, and prints the block', () => {
     const t = put(['down-through-the-earth', 'film/Wave Paths.mp4'], BUCKET);
     const key = `guides/down-through-the-earth/wave-paths.${SHA.slice(0, 8)}.mp4`;
     expect(t.code).toBe(0);
     expect(t.ran).toEqual([
       {
-        command: 'devkey',
-        args: ['run', 'cloudflare', '--', 'npx', 'wrangler', 'r2', 'object', 'put', `transparent-media/${key}`, '--file', 'film/Wave Paths.mp4', '--content-type', 'video/mp4', '--cache-control', VIDEO_CACHE_CONTROL, '--remote'],
+        command: 'beaglectl',
+        args: ['secret', 'run', 'CLOUDFLARE_API_TOKEN', '--', 'npx', 'wrangler', 'r2', 'object', 'put', `transparent-media/${key}`, '--file', 'film/Wave Paths.mp4', '--content-type', 'video/mp4', '--cache-control', VIDEO_CACHE_CONTROL, '--remote'],
       },
     ]);
     expect(JSON.parse(t.out.join('\n'))).toEqual({

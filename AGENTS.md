@@ -22,11 +22,11 @@ from this repository with the build command
 and the deploy command `npx wrangler deploy`. No Cloudflare token is stored
 in GitHub.
 
-Manual deploy, from a workstation holding the `cloudflare` devkey grant:
-`npm run build && devkey run cloudflare -- npx wrangler deploy`. The token
+Manual deploy, from a workstation holding the `CLOUDFLARE_API_TOKEN` secret:
+`npm run build && beaglectl secret run CLOUDFLARE_API_TOKEN -- npx wrangler deploy`. The token
 needs Workers Scripts edit. The custom domain is attached to the Worker
 once, outside `wrangler.jsonc` (`PUT /accounts/{account}/workers/domains`):
-the devkey token lacks Workers Routes, which a `routes` entry would need on
+that token lacks Workers Routes, which a `routes` entry would need on
 every deploy.
 
 The site moved off beagle-ab on 2026-11-11: its auto-deploy timer is

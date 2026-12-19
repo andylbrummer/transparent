@@ -286,8 +286,8 @@ a count is exact under concurrency.
   latency, status and which cap fired. No transcript, no tool input, no
   code, no token, no IP address beyond what Cloudflare keeps by itself.
 - **The API key** is a Worker secret. It is put there with
-  `devkey run <key> -- npx wrangler secret put …`, is registered in
-  `dev-setup/config/devkey/registry.kdl`, and is in no file, no log and no
+  `beaglectl secret run <NAME> -- npx wrangler secret put …`, is stored in
+  BeagleTerm's secrets, and is in no file, no log and no
   chat. A deploy is verified by a 401 from `/v1/turn` with no token and a
   200 with one, never by printing anything.
 - **CORS** allows `https://transparent.sbdev.io` and

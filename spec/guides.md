@@ -800,10 +800,10 @@ says what the captions say. Whether a video on R2 matches its declared hash
 - The bucket's CORS allows `GET` and `HEAD` from `https://transparent.sbdev.io`
   and `https://andylbrummer.github.io`. Video used as a WebGL texture needs
   it (§8.4).
-- Upload: `devkey run cloudflare -- npx wrangler r2 object put …`, wrapped in
+- Upload: `beaglectl secret run CLOUDFLARE_API_TOKEN -- npx wrangler r2 object put …`, wrapped in
   `npm run guides:put-video <guide> <file>`, which names the object by its
   hash, uploads it and prints the `video` block for the guide JSON. The
-  `cloudflare` devkey token has Workers Scripts edit today (AGENTS.md). It
+  `CLOUDFLARE_API_TOKEN` secret has Workers Scripts edit today (AGENTS.md). It
   needs R2 object write added. That is the user's call.
 - `npm run guides:check-media` fetches each declared video's headers and a
   hash, and fails on a mismatch. It needs the network, so it is not in
@@ -1047,6 +1047,6 @@ The voice AI's phases start after phase 3. See
 - **Q9. `ARRIVE_DEG`, `ARRIVE_MS`, the 40° look-away, the 10°/s cap.** All
   first guesses. Each needs a session with a phone in the hand and in a
   viewer.
-- **Q10. R2 write on the `cloudflare` devkey token.** Needed for phase 4c.
+- **Q10. R2 write on the `CLOUDFLARE_API_TOKEN` secret.** Needed for phase 4c.
   *Decided 2026-11-25: build 4c's code and tooling now; the bucket, its domain
   and the token's R2 permission wait for the owner.*
