@@ -2,7 +2,7 @@
  * Guide video on the R2 media host (spec/guides.md §10): what guides:put-video and guides:check-media do, apart from
  * the command line, so a test can run them against a fake uploader and a fake network.
  *
- * putVideo reads an .mp4, names it by its content, uploads it through devkey and wrangler, and prints the clip's
+ * putVideo reads an .mp4, names it by its content, uploads it through beaglectl and wrangler, and prints the clip's
  * `src` and `video` block for the guide. It refuses to upload unless TRANSPARENT_MEDIA_BUCKET names the bucket: an
  * upload is a write to a public host, so it never happens by default. --dry-run does everything but the upload and
  * needs no configuration, so a contributor can write the block a maintainer will upload for.
@@ -77,8 +77,9 @@ export function putVideo(argv: readonly string[], env: Readonly<Record<string, s
     video: { bytes: bytes.length, sha256, durationS: Math.round(header.durationS * 1000) / 1000, width: header.width, height: header.height },
   };
   const args = [
+    'secret',
     'run',
-    'cloudflare',
+    'CLOUDFLARE_API_TOKEN',
     '--',
     'npx',
     'wrangler',
@@ -97,9 +98,9 @@ export function putVideo(argv: readonly string[], env: Readonly<Record<string, s
   if (dryRun) {
     // Quoted where it has a space, so the line can be pasted into a shell.
     const shown = args.map((arg) => (/[\s<>]/.test(arg) ? `'${arg}'` : arg)).join(' ');
-    deps.error(`dry run, nothing uploaded; the upload would be: devkey ${shown}`);
+    deps.error(`dry run, nothing uploaded; the upload would be: beaglectl ${shown}`);
   } else {
-    const status = deps.run('devkey', args);
+    const status = deps.run('beaglectl', args);
     if (status !== 0) {
       deps.error(`the upload failed (exit status ${status}); nothing to add to the guide`);
       return 1;

@@ -47,7 +47,7 @@ does not load at all, on the phone or the desktop. For a local check, add
 
 ## 4. The token
 
-The `cloudflare` devkey token has Workers Scripts edit. Add
+The `CLOUDFLARE_API_TOKEN` secret has Workers Scripts edit. Add
 **Account → Workers R2 Storage → Edit** (object write) to the same token,
 or `wrangler r2 object put` will answer 403.
 
@@ -77,7 +77,7 @@ TRANSPARENT_MEDIA_BUCKET=transparent-media npm run guides:put-video -- <guide id
 Use `media` in place of a guide id for a film in the media layer
 (`app/public/media/hotspots.json`). The script refuses to upload unless
 `TRANSPARENT_MEDIA_BUCKET` is set; it runs
-`devkey run cloudflare -- npx wrangler r2 object put` with a year's immutable
+`beaglectl secret run CLOUDFLARE_API_TOKEN -- npx wrangler r2 object put` with a year's immutable
 cache, since a changed film gets a new name. Paste the printed block into the
 clip and add `kind`, `captions`, `poster` and `credit`.
 
