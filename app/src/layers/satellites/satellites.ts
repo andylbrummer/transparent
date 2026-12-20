@@ -66,6 +66,7 @@ const POINT_VERTEX = `
   uniform float uNow;
   uniform vec3 uSunDir;
   uniform vec3 uObserverUp;
+  uniform float uEarthShown;
   uniform float uPixelRatio;
   uniform float uDark;
   varying vec3 vColor;
@@ -83,7 +84,7 @@ const POINT_VERTEX = `
     float above = step(0.0, dot(world.xyz - cameraPosition, uObserverUp));
     vColor = aColor * mix(0.5, 1.0, lit);
     // A satellite that never propagated (decayed, or elements too old) stays at the origin, unseen.
-    vAlpha = mix(${SEEN_THROUGH_EARTH.toFixed(2)}, 1.0, above) * step(1.0, r);
+    vAlpha = mix(mix(1.0, ${SEEN_THROUGH_EARTH.toFixed(2)}, uEarthShown), 1.0, above) * step(1.0, r);
     gl_Position = projectionMatrix * viewMatrix * world;
     gl_PointSize = aSize * uPixelRatio * (1.0 + 0.7 * above * lit * uDark);
   }
@@ -192,6 +193,7 @@ export async function createSatelliteLayer(context: LayerContext, id: string): P
       uDark: { value: 0 },
       uOpacity: opacity,
       uObserverUp: context.skyUniforms.uObserverUp,
+      uEarthShown: context.skyUniforms.uEarthShown,
       uPixelRatio: context.skyUniforms.uPixelRatio,
     },
     transparent: true,

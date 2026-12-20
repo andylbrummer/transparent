@@ -289,6 +289,11 @@ export class GlobeRenderer {
     return this.shellShown[shellIndex(name)] === 1;
   }
 
+  /** How much of a shell is drawn now, 0 to 1: its switch and its fade together. */
+  shellStrength(name: PremLayerName): number {
+    return (this.material.uniforms.uLayerShown.value as Float32Array)[shellIndex(name)];
+  }
+
   /**
    * How much of a shell shows while it is on, 0 to 1: a fade, called every frame of one. The shader already multiplies
    * this float into the shell's alpha, so a fade writes a uniform and never recompiles anything.

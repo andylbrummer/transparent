@@ -5,7 +5,7 @@
  * Positions are metres in whatever frame the parent group is in (Earth-
  * fixed, or inertial). Like everything else nothing depth-tests; what lies
  * below the user's horizon is, from the surface, seen through the planet,
- * and is drawn fainter by `belowHorizon`.
+ * and is drawn fainter by `belowHorizon` while the Earth's surface is shown.
  */
 
 import * as THREE from 'three';
@@ -31,12 +31,13 @@ const LINE_VERTEX = `
   attribute vec3 aColor;
   uniform vec3 uObserverUp;
   uniform float uBelow;
+  uniform float uEarthShown;
   varying vec4 vColor;
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     // Faded over 20 km either side of the horizon plane rather than stepped: a segment's ends interpolate.
     float above = smoothstep(-2.0e4, 2.0e4, dot(world.xyz - cameraPosition, uObserverUp));
-    vColor = vec4(aColor, aAlpha * mix(uBelow, 1.0, above));
+    vColor = vec4(aColor, aAlpha * mix(mix(1.0, uBelow, uEarthShown), 1.0, above));
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
@@ -68,6 +69,7 @@ export class SpaceLines {
       uniforms: {
         uObserverUp: uniforms.uObserverUp,
         uBelow: { value: options.belowHorizon ?? SEEN_THROUGH_EARTH },
+        uEarthShown: uniforms.uEarthShown,
         uOpacity: { value: 1 },
       },
       transparent: true,
@@ -106,12 +108,13 @@ const MARKER_VERTEX = `
   attribute float aSize;
   uniform vec3 uObserverUp;
   uniform float uBelow;
+  uniform float uEarthShown;
   uniform float uPixelRatio;
   varying vec4 vColor;
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     float above = step(0.0, dot(world.xyz - cameraPosition, uObserverUp));
-    vColor = vec4(aColor, mix(uBelow, 1.0, above));
+    vColor = vec4(aColor, mix(mix(1.0, uBelow, uEarthShown), 1.0, above));
     gl_Position = projectionMatrix * viewMatrix * world;
     gl_PointSize = aSize * uPixelRatio;
   }
@@ -156,6 +159,7 @@ export class SpaceMarkers {
         uObserverUp: uniforms.uObserverUp,
         uPixelRatio: uniforms.uPixelRatio,
         uBelow: { value: options.belowHorizon ?? SEEN_THROUGH_EARTH },
+        uEarthShown: uniforms.uEarthShown,
         uOpacity: { value: 1 },
         uRing: { value: options.shape === 'ring' ? 1 : 0 },
       },

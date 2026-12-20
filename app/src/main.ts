@@ -80,7 +80,7 @@ import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
 import { loadSkyline } from './render/skyline-loader';
 import { SKY_RADIUS_M, type SkyUniforms, type SpyglassFrame } from './layers/types';
-import { WHOLE_SKY_BRIGHTNESS } from './layers/sky-below-horizon/layer';
+import { WHOLE_SKY_BRIGHTNESS, belowHorizonLight } from './layers/sky-below-horizon/layer';
 
 /** geology.json: labels plus the plume conduits under classified hotspots. */
 interface GeologyData extends LabelData {
@@ -254,10 +254,12 @@ export function init(): App | null {
   const skyRotation = new THREE.Matrix4();
   const skyUniforms: SkyUniforms = {
     uObserverUp: { value: new THREE.Vector3(0, 0, 1) },
-    // Off until the "Sky through the Earth" layer turns it on.
     uBelowHorizon: { value: 0 },
+    uEarthShown: { value: 1 },
     uPixelRatio: { value: renderer.getPixelRatio() },
   };
+  // Off until the "Sky through the Earth" layer turns it on.
+  const skyBelowHorizon = { brightness: 0 };
   const clock = createClock(window.location.search);
   // Political outlines, then tectonics drawn over them.
   const outlineLayers: OutlineLayer[] = [];
@@ -422,6 +424,7 @@ export function init(): App | null {
       inertialRoot,
       skyRoot,
       skyUniforms,
+      skyBelowHorizon,
       globe,
       assetUrl: (path) => `${import.meta.env.BASE_URL}${path}`,
       fetchJson: async <T>(url: string, init?: RequestInit): Promise<T> => {
@@ -975,8 +978,13 @@ export function init(): App | null {
     lastFrameMs = nowMs;
     // A layer swaps the surface map without telling anyone: the HUD's note about it follows.
     if (imageryStatus !== 'ready' && globe.hasSurfaceImagery() !== imageryShown) renderHud();
-    labels.setSkyThroughEarth(skyUniforms.uBelowHorizon.value > 0);
-    globe.setHorizonLineShown(skyUniforms.uBelowHorizon.value < WHOLE_SKY_BRIGHTNESS);
+    // Dimmed only by an Earth that is there: the surface switched off leaves the whole sky at full strength.
+    const earthShown = globe.shellStrength('crust');
+    const belowHorizon = belowHorizonLight(skyBelowHorizon.brightness, earthShown);
+    skyUniforms.uEarthShown.value = earthShown;
+    skyUniforms.uBelowHorizon.value = belowHorizon;
+    labels.setSkyBelowHorizon(belowHorizon === 0 ? 'hidden' : belowHorizon < WHOLE_SKY_BRIGHTNESS ? 'through-earth' : 'open');
+    globe.setHorizonLineShown(belowHorizon < WHOLE_SKY_BRIGHTNESS);
     if (ar) {
       if (showEarth) globe.update(camera, xrFramebufferHeight());
       renderer.render(scene, arRunner.renderCamera);

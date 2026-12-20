@@ -5,17 +5,27 @@ export const BELOW_HORIZON_BRIGHTNESS = 0.35;
 /** The whole sky at full strength, as if the Earth were not there: no dimming, no horizon line. */
 export const WHOLE_SKY_BRIGHTNESS = 1;
 
-/** Sets the shared below-horizon brightness while on; nothing below the horizon while off. */
+/**
+ * The light the sky below the horizon keeps: what the switch asks for where
+ * the Earth's surface is drawn, and all of it where the surface is switched
+ * off or faded out - nothing is in the way then. A switch that is off hides
+ * that half of the sky either way.
+ */
+export function belowHorizonLight(asked: number, earthShown: number): number {
+  return asked <= 0 ? 0 : asked + (1 - asked) * (1 - earthShown);
+}
+
+/** Asks for this below-horizon brightness while on; nothing below the horizon while off. */
 const belowHorizonSwitch =
   (brightness: number) =>
   async (context: LayerContext): Promise<LayerInstance> => {
-    const uniform = context.skyUniforms.uBelowHorizon;
+    const sky = context.skyBelowHorizon;
     return {
       setVisible(visible) {
-        uniform.value = visible ? brightness : 0;
+        sky.brightness = visible ? brightness : 0;
       },
       dispose() {
-        uniform.value = 0;
+        sky.brightness = 0;
       },
     };
   };
@@ -33,7 +43,7 @@ const switches: LayerDefinition[] = [
     order: 0,
     defaultOn: true,
     exclusiveGroup: 'below-horizon',
-    caption: 'the half of the sky below the horizon, dimmed',
+    caption: 'the half of the sky below the horizon, dimmed where the Earth is drawn in front of it',
     credits: [],
     load: belowHorizonSwitch(BELOW_HORIZON_BRIGHTNESS),
   },

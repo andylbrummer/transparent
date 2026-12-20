@@ -74,8 +74,15 @@ export interface SpyglassFrame {
 export interface SkyUniforms {
   /** Unit vector from the Earth's centre through the user, ECEF. */
   readonly uObserverUp: { value: THREE.Vector3 };
-  /** Brightness kept by sky below the horizon, seen through the planet: 0 hides it. */
+  /**
+   * Brightness kept by the sky below the horizon: 0 hides it, 1 is full
+   * strength. Worked out every frame from what the below-horizon switch
+   * asks for and how much of the Earth's surface is drawn
+   * (belowHorizonLight): layers read it and never write it.
+   */
   readonly uBelowHorizon: { value: number };
+  /** How much of the Earth's surface is drawn, 0 to 1: only an Earth that is there dims what is seen through it. */
+  readonly uEarthShown: { value: number };
   /** Device pixels per CSS pixel, for point sizes given in CSS pixels. */
   readonly uPixelRatio: { value: number };
 }
@@ -102,6 +109,8 @@ export interface LayerContext {
    */
   readonly skyRoot: THREE.Group;
   readonly skyUniforms: SkyUniforms;
+  /** What the below-horizon switch asks for: the light the sky keeps with the Earth's surface in front of it. */
+  readonly skyBelowHorizon: { brightness: number };
   readonly globe: GlobeRenderer;
   /** URL of a baked file under app/public/. */
   assetUrl(path: string): string;

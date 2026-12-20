@@ -538,12 +538,23 @@ describe('LabelLayer groups', () => {
       // A satellite beyond the far side of the planet, straight down.
       const beyond = camera.position.clone().addScaledVector(down, 3 * EARTH_RADIUS_M);
       layer.addGroup({ rank: 6.31, style: { ...style, offsetYPx: 30 }, frame: 'space', labels: [{ text: 'ISS', priority: 0, position: beyond }] });
-      layer.setSkyThroughEarth(false);
+      layer.setSkyBelowHorizon('hidden');
       layer.update(camera, WIDTH, HEIGHT, undefined, sky);
       expect(layer.visibleNames()).toEqual(['ISS']);
-      layer.setSkyThroughEarth(true);
+      layer.setSkyBelowHorizon('through-earth');
       layer.update(camera, WIDTH, HEIGHT, undefined, sky);
       expect(layer.visibleNames()).toEqual(['Sun', 'ISS']);
+      layer.dispose();
+    });
+
+    it('names the sky below the horizon in full, undimmed, with no Earth in front of it', () => {
+      const { parent, layer, camera, down } = downView();
+      const stars = fan(down, 12).map((position, i) => ({ text: `star ${i}`, priority: i, position }));
+      layer.addGroup({ rank: 6.4, style, frame: 'sky', belowHorizon: 'zoomed', labels: stars });
+      layer.setSkyBelowHorizon('open');
+      layer.update(camera, 4000, 4000, undefined, sky);
+      expect(layer.visibleNames()).toHaveLength(12);
+      expect(parent.querySelector<HTMLElement>('.place-label')!.style.opacity).toBe('');
       layer.dispose();
     });
 

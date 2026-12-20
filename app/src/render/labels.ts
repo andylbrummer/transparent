@@ -282,6 +282,9 @@ function samePlace(a: PlacedLabel, b: PlacedLabel): boolean {
 /** Sky labels are projected from this far out along their direction: effectively infinity. */
 const SKY_LABEL_DISTANCE_M = 1e12;
 
+/** The half of the sky under the horizon: not drawn, seen through the planet, or with no planet in the way. */
+export type SkyBelowHorizon = 'hidden' | 'through-earth' | 'open';
+
 export class LabelLayer {
   private readonly container: HTMLElement;
   private placed: PlacedLabel[];
@@ -293,7 +296,7 @@ export class LabelLayer {
   private readonly toPoint = new THREE.Vector3();
   /** Cosine of the spyglass hole's radius; 2 (no direction that close) with none. */
   private holeCos = 2;
-  private skyThroughEarth = true;
+  private skyBelowHorizon: SkyBelowHorizon = 'through-earth';
   private readonly boxes: number[] = [];
   private readonly hiddenKinds = new Set<LabelKind>();
   private rightEyeContainer: HTMLElement | null = null;
@@ -388,12 +391,13 @@ export class LabelLayer {
   }
 
   /**
-   * Whether the sky below the horizon is being drawn through the planet.
-   * When it is not, nothing is there to name: the sky's labels stop at the
-   * horizon with it. Things in 'space' are drawn either way.
+   * How the sky below the horizon is being drawn. Hidden, there is nothing
+   * to name: the sky's labels stop at the horizon with it, though things in
+   * 'space' are drawn either way. Through the Earth, a few names, faint.
+   * Open - no Earth in front of it - it is named as the sky above is.
    */
-  setSkyThroughEarth(shown: boolean): void {
-    this.skyThroughEarth = shown;
+  setSkyBelowHorizon(sky: SkyBelowHorizon): void {
+    this.skyBelowHorizon = sky;
   }
 
   /**
@@ -614,9 +618,11 @@ export class LabelLayer {
         const inHole = this.holeCos <= 1 && this.toPoint.copy(this.view).sub(camera.position).normalize().dot(this.hole) > this.holeCos;
         if (sky) {
           below = this.view.dot(this.up) < camera.position.dot(this.up);
+          // With no Earth in front of it, the sky below the horizon is sky like any other.
+          if (this.skyBelowHorizon === 'open') below = false;
           if (below) {
             show =
-              (frame === 'space' || this.skyThroughEarth) &&
+              (frame === 'space' || this.skyBelowHorizon !== 'hidden') &&
               shownThroughEarth < throughEarthAllowance &&
               (zoomed || !placed.group!.zoomedOnlyBelowHorizon);
           }

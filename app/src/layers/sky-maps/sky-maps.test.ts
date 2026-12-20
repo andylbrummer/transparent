@@ -16,6 +16,7 @@ function fakeContext(): { context: LayerContext; skyRoot: THREE.Group; setStatus
     skyUniforms: {
       uObserverUp: { value: new THREE.Vector3(0, 0, 1) },
       uBelowHorizon: { value: 0.3 },
+      uEarthShown: { value: 1 },
       uPixelRatio: { value: 1 },
     },
     assetUrl: (path: string) => `/base/${path}`,

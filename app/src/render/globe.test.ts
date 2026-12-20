@@ -27,6 +27,7 @@ describe('GlobeRenderer', () => {
     const version = material.version;
     globe.setShellOpacity('outer core', 0.5);
     expect(shown[index]).toBe(0.5);
+    expect(globe.shellStrength('outer core')).toBe(0.5);
     expect(globe.isShellVisible('outer core')).toBe(true);
     globe.setShellVisible('outer core', false);
     globe.setShellOpacity('outer core', 1);
