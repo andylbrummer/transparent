@@ -90,7 +90,7 @@ function loadData(context: LayerContext): Promise<ConstellationData> {
 
 export async function createFiguresLayer(context: LayerContext): Promise<LayerInstance> {
   const data = await loadData(context);
-  const lines = new SkyLines(figureSegments(data), 0x7fa0e8, 0.5, context.skyUniforms, 'constellation-figures');
+  const lines = new SkyLines(figureSegments(data), 0x7fa0e8, 0.7, context.skyUniforms, 'constellation-figures');
   context.skyRoot.add(lines.object);
   // Ahead of the star names (6.4): a view can show only so many names, the ground's come first, and
   // someone who switched the constellations on wants theirs before the fortieth star's.
@@ -114,7 +114,7 @@ export async function createFiguresLayer(context: LayerContext): Promise<LayerIn
 
 export async function createBoundariesLayer(context: LayerContext): Promise<LayerInstance> {
   const data = await loadData(context);
-  const lines = new SkyLines(boundarySegments(data), 0xb08fd8, 0.32, context.skyUniforms, 'constellation-boundaries');
+  const lines = new SkyLines(boundarySegments(data), 0xb08fd8, 0.75, context.skyUniforms, 'constellation-boundaries');
   context.skyRoot.add(lines.object);
   return {
     setVisible(visible) {

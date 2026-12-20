@@ -44,7 +44,7 @@ export interface OverlaySpec {
    * but thin where the palette is pale, for a field that covers the whole
    * globe; as small marks made to carry; or snow in white.
    */
-  readonly shade?: 'palette' | 'fade-low' | 'points' | 'snow';
+  readonly shade?: 'palette' | 'fade-low' | 'lightning' | 'points' | 'snow';
   /** A copy under app/public/ to fall back on. */
   readonly bakedAsset?: string;
 }
@@ -122,7 +122,23 @@ const FADE_LOW_SHADE = `
   if (texel.a < 0.02) return vec4(0.0);
   vec3 c = texel.rgb / texel.a;
   float depth = 1.0 - min(c.r, min(c.g, c.b));
-  return vec4(c, mix(0.14, 1.0, smoothstep(0.2, 0.7, depth)) * smoothstep(0.02, 0.5, texel.a));
+  return vec4(c, mix(0.05, 1.0, smoothstep(0.3, 0.75, depth)) * smoothstep(0.02, 0.5, texel.a));
+`;
+
+/**
+ * The lightning palette runs from a grey violet through magenta and red to
+ * cream: its low end is the one part neither strongly coloured nor bright,
+ * and is let through. Nearly all the sea is there.
+ */
+const LIGHTNING_SHADE = `
+  // Cells of no data are scattered through the sea: their filtered edges divide out near white, and are left out.
+  if (texel.a < 0.6) return vec4(0.0);
+  vec3 c = texel.rgb / texel.a;
+  float high = max(c.r, max(c.g, c.b));
+  float colour = (high - min(c.r, min(c.g, c.b))) / max(high, 0.01);
+  float bright = dot(c, vec3(0.299, 0.587, 0.114));
+  float much = max(smoothstep(0.25, 0.65, colour), smoothstep(0.62, 0.78, bright));
+  return vec4(c, mix(0.05, 1.0, much) * smoothstep(0.6, 0.98, texel.a));
 `;
 
 /** Marks a texel or two across: any coverage at all shows at full strength, or they vanish at this distance. */
@@ -148,6 +164,7 @@ const SNOW_SHADE = `
 const SHADES: Readonly<Record<NonNullable<OverlaySpec['shade']>, string>> = {
   palette: PALETTE_SHADE,
   'fade-low': FADE_LOW_SHADE,
+  lightning: LIGHTNING_SHADE,
   points: POINTS_SHADE,
   snow: SNOW_SHADE,
 };

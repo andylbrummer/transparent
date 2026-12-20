@@ -286,9 +286,9 @@ export async function createCycloneTracksLayer(context: LayerContext): Promise<L
 
   // A storm spends most of its life below hurricane strength: drawn as heavy as the rest, those legs
   // bury the basins in the blue of depressions. They stay as a faint web under the hurricane legs.
-  const weak = thinLines('cyclone-tracks-weak', 0.45, RENDER_ORDER.outlines + 0.28);
+  const weak = thinLines('cyclone-tracks-weak', 0.12, RENDER_ORDER.outlines + 0.28);
   setThinSegments(weak, trackSegments(tracks, tracks.storms, Infinity, (kt) => kt < HURRICANE_KT));
-  const all = fatLines('cyclone-tracks', 1.3, 0.8, RENDER_ORDER.outlines + 0.3);
+  const all = fatLines('cyclone-tracks', 1, 0.28, RENDER_ORDER.outlines + 0.3);
   setSegments(all, trackSegments(tracks, tracks.storms, Infinity, (kt) => kt >= HURRICANE_KT));
   const current = fatLines('cyclone-tracks-under-way', 3.2, 1, RENDER_ORDER.outlines + 0.35);
   current.visible = false;

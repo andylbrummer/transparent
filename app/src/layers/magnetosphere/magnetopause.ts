@@ -35,7 +35,7 @@ const RING_SEGMENTS = 64;
 const TAIL_ANGLE = (148 * Math.PI) / 180;
 const REFRESH_MS = 5 * 60 * 1000;
 const SUN_INTERVAL_MS = 1000;
-const COLOR = [1, 0.62, 0.42] as const;
+const COLOR = [1, 0.72, 0.5] as const;
 
 /** "nose 10.4 R⊕ · wind 676 km/s, 1.6 /cm³, Bz +2.1 nT". */
 export function windText(wind: SolarWind): string {
@@ -86,7 +86,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
       positions[v * 3 + 1] = r * sin * Math.cos(phi);
       positions[v * 3 + 2] = r * sin * Math.sin(phi);
       // Strong at the nose, thinning down the tail.
-      alphas[v] = 0.55 * (1 - 0.8 * (theta / TAIL_ANGLE));
+      alphas[v] = 0.85 * (1 - 0.8 * (theta / TAIL_ANGLE));
       v++;
     };
     for (let m = 0; m < MERIDIANS; m++) {

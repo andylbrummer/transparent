@@ -133,7 +133,7 @@ export const SKY_MAP_SPECS: readonly SkyMapSpec[] = [
     legend: CMB_LEGEND,
     caption:
       'Planck 2018 SMICA map, 2009-13, measured at 5′ and shown at 10′, the Milky Way removed (a faint seam remains along its plane) · −300 → +300 µK',
-    gain: 0.55,
+    gain: 0.42,
     throughEarth: 0.4,
     credits: [
       {
@@ -199,7 +199,7 @@ export const SKY_MAP_SPECS: readonly SkyMapSpec[] = [
     legend: 'linear-gradient(90deg, #000, #8c0814 45%, #ff4d4d 80%, #ffd9cc)',
     caption:
       'the red light of ionised hydrogen at 656 nm (Finkbeiner 2003, from WHAM, VTSS and SHASSA): nebulae and bubbles blown by hot stars · 0.3 → 500 rayleighs',
-    gain: 0.9,
+    gain: 0.75,
     throughEarth: 0.3,
     credits: [H_ALPHA_CREDIT],
   },

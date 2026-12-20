@@ -47,7 +47,7 @@ const ENTRIES: readonly Entry[] = [
       width: 4096,
       time: '2016-01-01',
       deepen: true,
-      gain: 3,
+      gain: 5,
       bakedAsset: 'weather/night-lights.jpg',
     },
   },

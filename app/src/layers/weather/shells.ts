@@ -8,7 +8,7 @@ import { subsolarPoint } from '@transparent-earth/core';
 import { RENDER_ORDER } from '../../render/order';
 import { SurfaceShell, type SurfaceShellOptions } from '../../render/surface-shell';
 import type { LayerContext, LayerInstance } from '../types';
-import { geoColorSource } from './geostationary';
+import { GEO_SATELLITES, geoColorSource } from './geostationary';
 import { GFS_NI, GFS_NJ, type GfsGrid } from './gfs';
 import { cacheStore, ProductWatcher, type ProductSource } from './live';
 import { TEMPERATURE_RAMP, rampColor } from './ramps';
@@ -98,7 +98,7 @@ const CLOUD_SHADE = `
 export function createCloudLayer(context: LayerContext): Promise<LayerInstance> {
   return createLiveShell(context, {
     source: cloudSource(context),
-    shell: { name: 'clouds', altitudeM: 10_000, opacity: 0.9, renderOrder: WEATHER_ORDER.clouds, shadeGlsl: CLOUD_SHADE },
+    shell: { name: 'clouds', altitudeM: 10_000, opacity: 0.72, renderOrder: WEATHER_ORDER.clouds, shadeGlsl: CLOUD_SHADE },
     toTexture: imageTexture,
     // Hourly product: look three times an hour so a new mosaic shows within 20 minutes.
     refreshMs: 20 * MINUTE_MS,
@@ -111,6 +111,19 @@ export function earthNowLevel(coarsePointer: boolean): number {
   return coarsePointer ? 1 : 2;
 }
 
+/** A point on the equator as GLSL, in the shell's frame. */
+const overEquator = (longitude: number): string => `vec3(${Math.cos(longitude * DEG).toFixed(6)}, ${Math.sin(longitude * DEG).toFixed(6)}, 0.0)`;
+
+/**
+ * The satellites' view ends at their limb, about 81° round the planet: cut
+ * off there it looks like a hole in the map. It fades out over the last
+ * degrees instead, where the picture is all foreshortening anyway.
+ */
+const EARTH_NOW_SHADE = `
+  float seen = max(${GEO_SATELLITES.map((satellite) => `dot(n, ${overEquator(satellite.longitude)})`).join(', ')});
+  return vec4(texel.rgb, texel.a * smoothstep(0.16, 0.42, seen));
+`;
+
 /**
  * The Earth as GOES East and West see it now, on the surface itself, under
  * every other weather layer. Where neither satellite sees, the picture is
@@ -121,7 +134,7 @@ export function createEarthNowLayer(context: LayerContext): Promise<LayerInstanc
   const level = earthNowLevel(window.matchMedia?.('(pointer: coarse)').matches ?? false);
   return createLiveShell(context, {
     source: geoColorSource(context, level),
-    shell: { name: 'earth-now', renderOrder: WEATHER_ORDER.earthNow },
+    shell: { name: 'earth-now', renderOrder: WEATHER_ORDER.earthNow, shadeGlsl: EARTH_NOW_SHADE },
     toTexture: imageTexture,
     // A new picture every ten minutes; asking costs a few hundred bytes.
     refreshMs: 10 * MINUTE_MS,

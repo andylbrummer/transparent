@@ -31,7 +31,7 @@ export const PLANET_COLORS: Readonly<Record<PlanetName, readonly [number, number
 /** The fastest, Mercury, moves 2° a day: once a second is far more than enough. */
 const EPHEMERIS_INTERVAL_MS = 1000;
 /** No planet is drawn smaller than this, CSS px: each is one of seven and should be findable. */
-const MIN_SIZE_PX = 3.4;
+const MIN_SIZE_PX = 7;
 /** Nor fainter than this. */
 const MIN_ALPHA = 0.7;
 /** With the discs drawn (the "Planets close up" layer), a point gives way as its disc grows from the first to the second size, CSS px. */

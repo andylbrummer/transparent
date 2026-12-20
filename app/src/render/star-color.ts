@@ -34,12 +34,12 @@ export function starRgb(bv: number, saturation = 0.75): [number, number, number]
 }
 
 /**
- * Sprite diameter in CSS px for visual magnitude `mag`: Sirius ≈ 12 px,
- * magnitude 2 ≈ 4.6 px, flattening toward a 2.2 px floor - past magnitude
+ * Sprite diameter in CSS px for visual magnitude `mag`: Sirius ≈ 15 px,
+ * magnitude 2 ≈ 5.4 px, flattening toward a 2.2 px floor - past magnitude
  * 4.5 stars dim (starAlpha) rather than shrink below what a screen can show.
  */
 export function starSizePx(mag: number): number {
-  return Math.max(2.2, 1.8 + 10 * Math.pow(10, -0.16 * (mag + 1.5)));
+  return Math.max(2.2, 1.8 + 13 * Math.pow(10, -0.16 * (mag + 1.5)));
 }
 
 /** Opacity for magnitude `mag`: full to magnitude 4.5, then one magnitude ≈ ×0.63. */

@@ -103,7 +103,7 @@ export async function createMagneticFieldLayer(context: LayerContext): Promise<L
         const t = strengthColor(line.strengths[p], colors, v * 3);
         // Lines that leave the drawing thin out toward where they leave it.
         const fade = line.end === 'outer' ? 1 - (p / (n - 1)) ** 2 : 1;
-        alphas[v] = (0.28 + 0.5 * t) * fade;
+        alphas[v] = (0.5 + 0.45 * t) * fade;
       }
       s++;
     }

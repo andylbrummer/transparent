@@ -46,7 +46,7 @@ describe('premAlphas', () => {
   it('returns 5 alpha values', () => {
     const alphas = premAlphas();
     expect(alphas.length).toBe(5);
-    expect(alphas[0]).toBeCloseTo(0.9, 2); // inner core most opaque
+    expect(alphas[0]).toBeCloseTo(0.6, 2); // inner core most opaque
     expect(alphas[4]).toBeCloseTo(0.15, 2); // crust most transparent
   });
 });

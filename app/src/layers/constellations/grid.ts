@@ -116,7 +116,7 @@ export function gridLabels(): GroupLabel[] {
 export function createGridLayer(context: LayerContext): LayerInstance {
   const uniforms = context.skyUniforms;
   const lines = [
-    new SkyLines(equatorialGrid(), 0x5a7088, 0.3, uniforms, 'sky-grid'),
+    new SkyLines(equatorialGrid(), 0x7f9cba, 0.6, uniforms, 'sky-grid'),
     new SkyLines(greatCircle(ICRS_POLE, EQUINOX), 0x5fb4d8, 0.7, uniforms, 'celestial-equator'),
     new SkyLines(greatCircle(ECLIPTIC_POLE_ICRS, EQUINOX), 0xe0c060, 0.7, uniforms, 'ecliptic'),
     new SkyLines(greatCircle(GALACTIC_POLE, GALACTIC_CENTRE), 0xc878c8, 0.6, uniforms, 'galactic-equator'),

@@ -179,6 +179,7 @@ export const OVERLAY_ENTRIES: readonly Entry[] = [
       time: null,
       cadence: 'fixed',
       bakedAsset: 'geo/overlay-lightning.png',
+      shade: 'lightning',
     },
   },
 ];

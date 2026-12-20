@@ -429,15 +429,13 @@ export const DEEP_SKY_SPECS: readonly DeepSkySpec[] = [
     order: 52,
     file: 'sky/deep/lss.json',
     about: '43,533 galaxies of the 2MASS Redshift Survey: the cosmic web out to 400 million light-years, empty where the Milky Way hides it',
-    sizePx: (value) => clamp(3.4 - value / 9000, 1.8, 3.4),
-    // Value: cz in km/s. Blue is near, red is far - as the light itself is shifted.
+    sizePx: (value) => clamp(4.6 - value / 2800, 1.6, 4.6),
+    // Value: cz in km/s. Pale and large is near, red and small is far: two ends, so the web reads as depth.
     ramp: [
-      [0, '#a8c8ff'],
-      [2500, '#7dffd0'],
-      [5000, '#ffe27a'],
-      [8000, '#ff9a4a'],
-      [12000, '#ff4a4a'],
-      [20000, '#a02060'],
+      [0, '#dcecff'],
+      [5000, '#ffcf8a'],
+      [12000, '#d8623c'],
+      [20000, '#8a2c40'],
     ],
     rampCaption: 'near → 900 million light-years (redshift 0.07)',
     opacity: 0.9,

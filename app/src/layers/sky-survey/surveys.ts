@@ -84,8 +84,8 @@ export const SURVEYS: readonly SurveySpec[] = [
     minOrder: 0,
     maxOrder: 9,
     frame: 'equatorial',
-    floor: 0.03,
-    gain: 2.0,
+    floor: 0.02,
+    gain: 3.2,
     credits: [
       {
         what: 'Two Micron All Sky Survey, J-H-K colour composition',
