@@ -62,6 +62,8 @@ export interface CloudSpec extends SpecBase {
   /** What the ramp's ends mean, for the caption. */
   readonly rampCaption: string;
   readonly opacity: number;
+  /** Only the brightest are markers in a wide view (render/thinning). Not for a cloud whose own density is the picture. */
+  readonly thinned?: boolean;
 }
 
 export type DeepSkySpec = CatalogSpec | CloudSpec;
@@ -364,6 +366,7 @@ export const DEEP_SKY_SPECS: readonly DeepSkySpec[] = [
     ],
     rampCaption: 'faint → bright',
     opacity: 0.85,
+    thinned: true,
     credits: [
       {
         what: 'ROSAT All-Sky Survey Bright Source Catalogue',

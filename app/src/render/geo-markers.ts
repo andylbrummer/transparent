@@ -8,6 +8,9 @@
  * these apart from the catalogue's dots and rings: the depth ramp already
  * owns red-to-violet.
  *
+ * A dense set thins itself by zoom (render/thinning): the largest markers
+ * stand in a wide view, the rest are specks until one looks closer.
+ *
  * Like everything else here they draw without a depth test, straight
  * through the planet.
  */
@@ -15,6 +18,7 @@
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { RENDER_ORDER } from './order';
+import { SPECK_SIZE_PX, THINNING_GLSL, markerTangents } from './thinning';
 
 export const MARKER_SHAPES = ['disc', 'triangle', 'ring', 'diamond', 'square', 'star', 'cross'] as const;
 export type MarkerShape = (typeof MARKER_SHAPES)[number];
@@ -47,7 +51,14 @@ export interface GeoMarkerBuffers {
   readonly colors: Float32Array;
   /** Size in CSS px, then the shape's index in MARKER_SHAPES. */
   readonly styles: Float32Array;
+  /** For thinning: the half-angle tangent of the widest view each is a full marker in. */
+  readonly tangents: Float32Array;
 }
+
+/** A thinned marker's strength against its own: brighter than a speck on the sky, over land. */
+const GROUND_SPECK_STRENGTH = 0.5;
+/** The least a full marker is drawn, CSS px: its shape has to be told against coasts and land. */
+const MARKER_MIN_PX = 6.5;
 
 /** Vertex buffers in the order given: later markers draw over earlier ones. */
 export function buildGeoMarkerBuffers(markers: readonly GeoMarker[]): GeoMarkerBuffers {
@@ -64,21 +75,26 @@ export function buildGeoMarkerBuffers(markers: readonly GeoMarker[]): GeoMarkerB
     styles[i * 2] = marker.sizePx;
     styles[i * 2 + 1] = MARKER_SHAPES.indexOf(marker.shape);
   });
-  return { positions, colors, styles };
+  const tangents = markerTangents(markers.map((marker) => marker.sizePx + (marker.alpha ?? 1)));
+  return { positions, colors, styles, tangents };
 }
 
 const VERTEX_SHADER = `
   attribute vec4 aColor;
   attribute vec2 aStyle;
+  attribute float aMarkerTangent;
   uniform float uPixelRatio;
   varying vec4 vColor;
   varying float vShape;
   varying float vSizePx;
+  ${THINNING_GLSL}
   void main() {
-    vColor = aColor;
-    vShape = aStyle.y;
+    float share = markerShare(aMarkerTangent);
+    vColor = vec4(aColor.rgb, aColor.a * mix(${GROUND_SPECK_STRENGTH.toFixed(2)}, 1.0, share));
+    // A speck is a dot whatever it stands for.
+    vShape = share > 0.0 ? aStyle.y : 0.0;
     // Room round the shape for its dark rim.
-    vSizePx = aStyle.x * uPixelRatio + 5.0;
+    vSizePx = mix(min(aStyle.x, ${SPECK_SIZE_PX.toFixed(1)}), max(aStyle.x, ${MARKER_MIN_PX.toFixed(1)}), share) * uPixelRatio + 5.0;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     gl_PointSize = vSizePx;
   }
@@ -152,6 +168,7 @@ export class GeoMarkers {
     geometry.setAttribute('position', new THREE.BufferAttribute(buffers.positions, 3));
     geometry.setAttribute('aColor', new THREE.BufferAttribute(buffers.colors, 4));
     geometry.setAttribute('aStyle', new THREE.BufferAttribute(buffers.styles, 2));
+    geometry.setAttribute('aMarkerTangent', new THREE.BufferAttribute(buffers.tangents, 1));
     this.object.geometry.dispose();
     this.object.geometry = geometry;
   }

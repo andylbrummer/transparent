@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { raDecToUnit } from '@transparent-earth/core';
+import { markerTangents } from '../../render/thinning';
 import { SkyLines, SkyPoints, type SkyPointShape } from '../../render/sky-points';
 import type { GroupLabel, LabelGroup } from '../../render/labels';
 import type { LayerContext, LayerInstance } from '../types';
@@ -223,7 +224,7 @@ export async function createTransientLayer(context: LayerContext, spec: Transien
     timed.push({ object: lines.object, times: boxes.times, perItem: 2, ends: boxes.segmentEnds, dispose: () => lines.dispose() });
   }
   for (const batch of buildMarkers(data, spec)) {
-    const points = new SkyPoints(batch.directions, batch.sizes, batch.colors, context.skyUniforms, { name: `${spec.id}-${batch.shape}`, shape: batch.shape }, batch.alphas);
+    const points = new SkyPoints(batch.directions, batch.sizes, batch.colors, context.skyUniforms, { name: `${spec.id}-${batch.shape}`, shape: batch.shape, markerTangents: markerTangents(batch.sizes) }, batch.alphas);
     timed.push({ object: points.object, times: batch.times, perItem: 1, dispose: () => points.dispose() });
   }
   for (const drawn of timed) context.skyRoot.add(drawn.object);

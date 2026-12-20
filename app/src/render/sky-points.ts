@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import type { SkyUniforms } from '../layers/types';
 import { RENDER_ORDER } from './order';
+import { SPECK_SIZE_PX, SPECK_STRENGTH, THINNING_GLSL } from './thinning';
 
 export type SkyPointShape = 'star' | 'disc' | 'ring' | 'diamond' | 'square' | 'cross';
 
@@ -24,11 +25,21 @@ export interface SkyPointsOptions {
   /** Add light rather than cover what is behind. Default true. */
   readonly additive?: boolean;
   readonly renderOrder?: number;
+  /** Thin the points by zoom: per point, what markerTangents (render/thinning) gives it. Without it every point is drawn as given. */
+  readonly markerTangents?: Float32Array;
   /** A share of their light set from outside, shared by reference: the stars step back for a catalogue. */
   readonly light?: { value: number };
 }
 
+/** How much larger than asked a marker is drawn once its neighbours are thinned out, and the least it is drawn, CSS px: larger than the stars behind it. */
+const THINNED_MARKER_SCALE = 1.5;
+const THINNED_MARKER_MIN_PX = 6;
+
 const VERTEX_SHADER = `
+  #ifdef THINNED
+  attribute float aMarkerTangent;
+  ${THINNING_GLSL}
+  #endif
   attribute float aSize;
   attribute vec3 aColor;
   attribute float aAlpha;
@@ -43,7 +54,13 @@ const VERTEX_SHADER = `
     float above = step(0.0, dot(worldDir, uObserverUp));
     vAlpha = aAlpha * mix(uBelowHorizon, 1.0, above);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uPixelRatio;
+    float size = aSize;
+    #ifdef THINNED
+    float share = markerShare(aMarkerTangent);
+    size = mix(min(aSize, ${SPECK_SIZE_PX.toFixed(1)}), max(aSize * ${THINNED_MARKER_SCALE.toFixed(2)}, ${THINNED_MARKER_MIN_PX.toFixed(1)}), share);
+    vAlpha *= mix(${SPECK_STRENGTH.toFixed(2)}, 1.0, share);
+    #endif
+    gl_PointSize = size * uPixelRatio;
   }
 `;
 
@@ -102,7 +119,9 @@ export class SkyPoints {
     geometry.setAttribute('aSize', new THREE.BufferAttribute(sizesPx, 1));
     geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
     geometry.setAttribute('aAlpha', new THREE.BufferAttribute(alphas ?? new Float32Array(sizesPx.length).fill(1), 1));
+    if (options.markerTangents) geometry.setAttribute('aMarkerTangent', new THREE.BufferAttribute(options.markerTangents, 1));
     this.material = new THREE.ShaderMaterial({
+      defines: options.markerTangents ? { THINNED: '' } : {},
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
       uniforms: {

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { raDecToUnit } from '@transparent-earth/core';
 import { SkyLines, SkyPoints, type SkyPointShape } from '../../render/sky-points';
 import type { GroupLabel } from '../../render/labels';
+import { markerTangents } from '../../render/thinning';
 import type { LayerContext, LayerInstance } from '../types';
 import type { CatalogSpec, CloudSpec, DeepSkySpec } from './specs';
 
@@ -40,7 +41,7 @@ const ARCMIN = DEG / 60;
 const OUTLINE_SEGMENTS_LARGE = 64;
 const OUTLINE_SEGMENTS_SMALL = 24;
 const LARGE_OUTLINE_ARCMIN = 60;
-const OUTLINE_OPACITY = 0.75;
+const OUTLINE_OPACITY = 0.5;
 const LABEL_FONT_PX = 10;
 const LABEL_OFFSET_PX = 11;
 /** Bytes per point of a packed cloud: uint16 ra, int16 dec, uint16 value. */
@@ -101,6 +102,18 @@ export interface MarkerBatch {
   readonly sizes: Float32Array;
   readonly colors: Float32Array;
   readonly alphas: Float32Array;
+  /** For thinning by zoom, ranked over the whole catalogue: see render/thinning. */
+  readonly tangents: Float32Array;
+}
+
+/** How far up its catalogue each row stands: the named ones first, in the file's order of importance, then by marker size. */
+export function catalogProminence(data: CatalogData, spec: Pick<CatalogSpec, 'sizePx'>): Float64Array {
+  const prominence = Float64Array.from(data.ra, (_, row) => spec.sizePx(data.val[row], data.classes[data.cls[row]]));
+  const named = new Set(data.labels.map(([row]) => row));
+  [...named].forEach((row, i) => {
+    prominence[row] = 1000 + named.size - i;
+  });
+  return prominence;
 }
 
 function direction(data: CatalogData, row: number): [number, number, number] {
@@ -110,6 +123,7 @@ function direction(data: CatalogData, row: number): [number, number, number] {
 /** The catalogue's markers, one batch per marker shape (a shape is a material). */
 export function buildMarkers(data: CatalogData, spec: CatalogSpec): MarkerBatch[] {
   const rowsByShape = new Map<SkyPointShape, number[]>();
+  const tangentOf = markerTangents(catalogProminence(data, spec));
   for (let row = 0; row < data.ra.length; row++) {
     const style = spec.classes[data.classes[data.cls[row]]];
     if (!style) continue;
@@ -123,14 +137,16 @@ export function buildMarkers(data: CatalogData, spec: CatalogSpec): MarkerBatch[
     const sizes = new Float32Array(rows.length);
     const colors = new Float32Array(rows.length * 3);
     const alphas = new Float32Array(rows.length);
+    const tangents = new Float32Array(rows.length);
     rows.forEach((row, i) => {
       const className = data.classes[data.cls[row]];
       directions.set(direction(data, row), i * 3);
       sizes[i] = spec.sizePx(data.val[row], className);
       colors.set(hexToRgb(spec.classes[className].color), i * 3);
       alphas[i] = spec.alpha?.(data.val[row], className) ?? 1;
+      tangents[i] = tangentOf[row];
     });
-    batches.push({ shape, directions, sizes, colors, alphas });
+    batches.push({ shape, directions, sizes, colors, alphas, tangents });
   }
   return batches;
 }
@@ -199,7 +215,7 @@ export function rampColor(ramp: CloudSpec['ramp'], value: number): [number, numb
 }
 
 /** Unpack a point cloud: see write_cloud in tools/pipeline/generate_deepsky.py. */
-export function buildCloud(buffer: ArrayBuffer, spec: CloudSpec): Omit<MarkerBatch, 'shape' | 'alphas'> {
+export function buildCloud(buffer: ArrayBuffer, spec: CloudSpec): Omit<MarkerBatch, 'shape' | 'alphas' | 'tangents'> {
   const count = Math.floor(buffer.byteLength / CLOUD_RECORD_BYTES);
   const view = new DataView(buffer);
   const directions = new Float32Array(count * 3);
@@ -226,7 +242,7 @@ async function createCatalogLayer(context: LayerContext, spec: CatalogSpec): Pro
         batch.sizes,
         batch.colors,
         context.skyUniforms,
-        { name: `${spec.id}-${batch.shape}`, shape: batch.shape },
+        { name: `${spec.id}-${batch.shape}`, shape: batch.shape, markerTangents: batch.tangents },
         batch.alphas
       )
   );
@@ -266,6 +282,7 @@ async function createCloudLayer(context: LayerContext, spec: CloudSpec): Promise
     name: spec.id,
     shape: 'disc',
     opacity: spec.opacity,
+    markerTangents: spec.thinned ? markerTangents(cloud.sizes) : undefined,
   });
   context.skyRoot.add(points.object);
   return {
