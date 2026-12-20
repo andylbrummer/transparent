@@ -135,6 +135,19 @@ describe('targetDirection: ground', () => {
     const drawn = earthPoint(-15, 15, 2600).sub(camera.position).normalize();
     expect(direction({ kind: 'ground', lat: -15, lon: 15, depthKm: 2600 }).distanceTo(drawn)).toBeLessThan(1e-9);
   });
+
+  it('aims from the raised eye when the camera stands above the ground', () => {
+    const camera = new THREE.PerspectiveCamera();
+    createLookController().updateCamera(camera, austin, null, 0, 1_000_000);
+    const drawn = earthPoint(35, -100, 0).sub(camera.position).normalize();
+    const found = targetDirection({ kind: 'ground', lat: 35, lon: -100 }, austin, when, new Map(), null, 1_000_000);
+    if (!found.ok) throw new Error(found.message);
+    expect(found.direction.distanceTo(drawn)).toBeLessThan(1e-9);
+    // From the ground the same spot is a sliver under the horizon; from 1,000 km it is well down in the view.
+    const fromGround = direction({ kind: 'ground', lat: 35, lon: -100 });
+    expect(horizonOf(fromGround, austin).altDeg).toBeGreaterThan(-5);
+    expect(horizonOf(found.direction, austin).altDeg).toBeLessThan(-40);
+  });
 });
 
 describe('targetDirection: label', () => {

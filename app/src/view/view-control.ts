@@ -20,7 +20,7 @@ import type { LayerPreset } from '../ui/presets';
 import { CAPTURE_DEG, FRAME_MARGIN, type SpyglassTarget } from '../ui/spyglass';
 import type { ActionOutcome, AimMode, AwaitedGaze, ClipControl, FoldedView, Located, Target, TargetUnresolved, TimeSetting, ViewAction, ViewBorrow, ViewControl } from './actions';
 import { easeAim, type Aim, type AimEase } from './aim-ease';
-import { samePlace, type StandingPlace } from './standing-place';
+import { GROUND_EYE_M, samePlace, type StandingPlace } from './standing-place';
 import { horizonOf, loadBodyPositions, needsBodyPositions, targetDirection, targetKey, targetName, type LabelIndex, type LoadedLabels } from './targets';
 
 export interface ViewControlDeps {
@@ -37,7 +37,7 @@ export interface ViewControlDeps {
   /** The view's camera: its forward is the view's centre, in a pose as in a drag. */
   readonly camera: THREE.Camera;
   /** Where the view stands: its position is null until there is one. */
-  readonly standing: Pick<StandingPlace, 'place' | 'position' | 'set' | 'positionOf'>;
+  readonly standing: Pick<StandingPlace, 'place' | 'position' | 'set' | 'positionOf' | 'height' | 'heightTarget' | 'setHeight' | 'moveHeightTo'>;
   /** The app clock: targets are found at its time. */
   readonly clock: AppClock;
   /** The baked labels by name; null until the label files have loaded. */
@@ -537,6 +537,9 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     if (borrowed) throw new Error('the view is already borrowed');
     const fovDeg = deps.look.getState().fovDeg;
     const place = deps.standing.place();
+    // A guide is written for someone standing on the ground (spec/guides.md §1): the eye comes down at once for it.
+    const heightM = deps.standing.heightTarget();
+    deps.standing.setHeight(GROUND_EYE_M);
     const clock = deps.clock.save();
     const panel = deps.layersPanel.borrow();
     borrowed = true;
@@ -566,6 +569,7 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
         deps.look.setAim(state.yawRad, state.pitchRad, fovDeg);
         // Back where the user stood, at once: leaving the guide is the user's own move, made in their own time.
         deps.standing.set(place);
+        deps.standing.moveHeightTo(heightM);
         // The clock as the user left it, run on through the guide: a live clock is live again, a pinned one has moved on.
         // Let go first: a hold outlasts a restore, and the user's clock was never held.
         if (holding) deps.clock.hold(false);
@@ -876,7 +880,7 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     const labels = deps.getLabels();
     // Not yet loaded is not unknown: say which, rather than "no label named".
     if (target.kind === 'label' && !labels) return { ok: false, code: 'target-unresolved', message: 'the label files have not loaded' };
-    const found = targetDirection(target, position, deps.clock.now(), labels ?? NO_LABELS, deps.loadedLabels);
+    const found = targetDirection(target, position, deps.clock.now(), labels ?? NO_LABELS, deps.loadedLabels, deps.standing.height());
     if (!found.ok) return found;
     // The camera as it is now, so the answer holds in a pose as well as in a drag.
     const offCentreDeg = THREE.MathUtils.radToDeg(found.direction.angleTo(deps.camera.getWorldDirection(forward)));

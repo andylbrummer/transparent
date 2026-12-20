@@ -76,7 +76,7 @@ import { GuideList, type GuideListing } from './guides/guide-list';
 import { createGuideSession, type GuideStatus } from './guides/guide-session';
 import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control';
 import { indexLabels, type LabelIndex } from './view/targets';
-import { EYE_HEIGHT_M, createStandingPlace } from './view/standing-place';
+import { GROUND_EYE_M, createStandingPlace } from './view/standing-place';
 import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
 import { loadSkyline } from './render/skyline-loader';
@@ -857,7 +857,9 @@ export function init(): App | null {
   lazyLayers.setResolution(window.innerWidth, window.innerHeight);
 
   // The land's skyline where the view stands: loaded once per place, the ring shown until it arrives or if it fails.
-  const SKYLINE_FLOOR_RAD = -Math.acos(EARTH_RADIUS_M / (EARTH_RADIUS_M + EYE_HEIGHT_M));
+  const SKYLINE_FLOOR_RAD = -Math.acos(EARTH_RADIUS_M / (EARTH_RADIUS_M + GROUND_EYE_M));
+  // Above this the skyline worked out for an eye on the ground is no longer the land's edge.
+  const SKYLINE_EYE_LIMIT_M = 100;
   let skylineFor: { lat: number; lon: number } | null = null;
   let skylineAbort: AbortController | null = null;
   function skylineMovedM(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -898,7 +900,8 @@ export function init(): App | null {
     const position = ar ? sensorState.position : standing.position();
     const showEarth = position !== null && (!ar || arRunner.isPlaced());
     globe.getMesh().visible = showEarth;
-    followSkyline(position);
+    // The skyline is the land's edge seen by someone standing: raised, the horizon ring is the true one.
+    followSkyline(ar || standing.height() <= SKYLINE_EYE_LIMIT_M ? position : null);
     // A guide or a clip is watched hands-free, and a phone panned round the sky is moved, never tapped: the screen
     // must not time out under either. Paused, or the phone put down, it may. The camera is last frame's: a frame late.
     const panning = panningWatch.update(!ar && sensors.getAttitude() ? camera.quaternion : null, performance.now());
@@ -940,7 +943,7 @@ export function init(): App | null {
     if (position) {
       if (!ar) {
         const attitude = sensors.getAttitude();
-        look.updateCamera(camera, position, attitude, screen.orientation?.angle ?? 0);
+        look.updateCamera(camera, position, attitude, screen.orientation?.angle ?? 0, standing.height());
         const lookState = look.getState();
         offsetIndicator.update(attitude !== null, lookState.headingNudgeRad, lookState.tiltNudgeRad);
       }

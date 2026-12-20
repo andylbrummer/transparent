@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { EARTH_RADIUS_M, enuBasis } from '@transparent-earth/core';
 import { createLookController } from '../input/look';
 import type { SurfacePosition } from '../sensors';
-import { EYE_HEIGHT_M, antipodeOf, createStandingPlace, standingPoint } from './standing-place';
+import { GROUND_EYE_M, MAX_EYE_M, antipodeOf, createStandingPlace, easedHeight, standingPoint } from './standing-place';
 
 const austin = { lat: 30.27, lon: -97.74 };
 const austinUp = (): THREE.Vector3 => {
@@ -13,17 +13,17 @@ const austinUp = (): THREE.Vector3 => {
 
 describe('standingPoint', () => {
   it('stands at eye height above the sphere along the up it is given', () => {
-    expect(standingPoint(new THREE.Vector3(1, 0, 0)).toArray()).toEqual([EARTH_RADIUS_M + EYE_HEIGHT_M, 0, 0]);
+    expect(standingPoint(new THREE.Vector3(1, 0, 0)).toArray()).toEqual([EARTH_RADIUS_M + GROUND_EYE_M, 0, 0]);
     const up = austinUp();
     const point = standingPoint(up);
-    expect(point.length()).toBeCloseTo(EARTH_RADIUS_M + EYE_HEIGHT_M, 6);
+    expect(point.length()).toBeCloseTo(EARTH_RADIUS_M + GROUND_EYE_M, 6);
     expect(point.clone().normalize().distanceTo(up)).toBeLessThan(1e-12);
     expect(up.toArray()).toEqual(austinUp().toArray());
   });
 
   it('writes into the vector it is given and returns it', () => {
     const out = new THREE.Vector3();
-    expect(standingPoint(austinUp(), out)).toBe(out);
+    expect(standingPoint(austinUp(), GROUND_EYE_M, out)).toBe(out);
     expect(out.toArray()).toEqual(standingPoint(austinUp()).toArray());
   });
 
@@ -31,6 +31,66 @@ describe('standingPoint', () => {
     const camera = new THREE.PerspectiveCamera();
     createLookController().updateCamera(camera, austin, null, 0);
     expect(camera.position.toArray()).toEqual(standingPoint(austinUp()).toArray());
+  });
+
+  it('raises the camera by the eye height it is given, straight up', () => {
+    const camera = new THREE.PerspectiveCamera();
+    createLookController().updateCamera(camera, austin, null, 0, 300_000);
+    expect(camera.position.toArray()).toEqual(standingPoint(austinUp(), 300_000).toArray());
+    expect(camera.position.length()).toBeCloseTo(EARTH_RADIUS_M + 300_000, 3);
+  });
+});
+
+describe('eye height', () => {
+  it('starts on the ground and keeps what it is set to', () => {
+    const standing = createStandingPlace(() => austin);
+    expect(standing.height()).toBe(GROUND_EYE_M);
+    standing.setHeight(1_000_000);
+    expect(standing.height()).toBe(1_000_000);
+    standing.setHeight(MAX_EYE_M);
+    expect(standing.height()).toBe(MAX_EYE_M);
+  });
+
+  it('stays with the viewer when the place changes', () => {
+    const standing = createStandingPlace(() => austin);
+    standing.setHeight(100_000);
+    standing.set({ kind: 'at', lat: 19.41, lon: -155.28, name: 'Kilauea' });
+    expect(standing.height()).toBe(100_000);
+  });
+
+  it('refuses a height below the ground or past the highest and stays where it was', () => {
+    const standing = createStandingPlace(() => austin);
+    standing.setHeight(10_000);
+    for (const bad of [0, GROUND_EYE_M - 0.1, MAX_EYE_M + 1, NaN, Infinity]) {
+      expect(() => standing.setHeight(bad)).toThrow(RangeError);
+      expect(() => standing.moveHeightTo(bad)).toThrow(RangeError);
+    }
+    expect(standing.height()).toBe(10_000);
+    expect(standing.heightTarget()).toBe(10_000);
+  });
+
+  it('eases to a height it is sent to, frame by frame, and arrives exactly', () => {
+    const standing = createStandingPlace(() => austin);
+    standing.moveHeightTo(1_000_000);
+    expect(standing.height()).toBe(GROUND_EYE_M);
+    expect(standing.heightTarget()).toBe(1_000_000);
+    let last = standing.height();
+    for (let frame = 0; frame < 30; frame++) {
+      standing.update(16);
+      expect(standing.height()).toBeGreaterThan(last);
+      last = standing.height();
+    }
+    expect(last).toBeLessThan(1_000_000);
+    for (let frame = 0; frame < 600 && standing.height() !== 1_000_000; frame++) standing.update(16);
+    expect(standing.height()).toBe(1_000_000);
+  });
+
+  it('climbs in the logarithm: a frame covers the same share of a thousandfold climb from any start', () => {
+    const fromGround = Math.log(easedHeight(1, 1000, 100)) / Math.log(1000);
+    const fromHigh = Math.log(easedHeight(1000, 1_000_000, 100) / 1000) / Math.log(1000);
+    expect(fromGround).toBeCloseTo(fromHigh, 12);
+    expect(easedHeight(1000, 1, 100)).toBeLessThan(1000);
+    expect(easedHeight(1000, 1000.5, 16)).toBe(1000.5);
   });
 });
 

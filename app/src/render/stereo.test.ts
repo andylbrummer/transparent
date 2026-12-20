@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
-import { EYE_HEIGHT_M } from '../view/standing-place';
+import { GROUND_EYE_M } from '../view/standing-place';
 import { CARDBOARD_BASELINE_M, CARDBOARD_CONVERGENCE_M, StereoRig, disparityRad } from './stereo';
 
 const DEG = 180 / Math.PI;
@@ -9,9 +9,9 @@ const DEG = 180 / Math.PI;
 /** A head standing at the north pole, looking level along +x, rolled clockwise by `rollDeg`. */
 function headCamera(rollDeg = 0): THREE.PerspectiveCamera {
   const head = new THREE.PerspectiveCamera(60, 2, 0.1, 1e9);
-  head.position.set(0, 0, EARTH_RADIUS_M + EYE_HEIGHT_M);
+  head.position.set(0, 0, EARTH_RADIUS_M + GROUND_EYE_M);
   head.up.set(0, 0, 1);
-  head.lookAt(1e6, 0, EARTH_RADIUS_M + EYE_HEIGHT_M);
+  head.lookAt(1e6, 0, EARTH_RADIUS_M + GROUND_EYE_M);
   head.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -rollDeg / DEG));
   head.updateMatrixWorld();
   return head;

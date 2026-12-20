@@ -13,7 +13,7 @@ import type { ClipControl, FoldedView, Located, Target, ViewAction, ViewControl 
 import { foldAction } from './fold';
 import { EASE_MIN_MS } from './aim-ease';
 import { indexLabels, loadBodyPositions, targetDirection, targetKey, targetName, type LabelIndex } from './targets';
-import { antipodeOf, createStandingPlace } from './standing-place';
+import { GROUND_EYE_M, antipodeOf, createStandingPlace } from './standing-place';
 import { ARRIVE_DEG, ARRIVE_MS, MAX_FADE_S, POSE_MIN_FOV_DEG, createViewControl } from './view-control';
 import { CAPTURE_DEG, framingDeg, type SpyglassTarget } from '../ui/spyglass';
 
@@ -1429,6 +1429,17 @@ describe('createViewControl', () => {
       borrow.end();
       expect(t.standing.place()).toEqual({ kind: 'here' });
       expect(t.standing.position()).toBe(austin);
+    });
+
+    it('brings a raised eye down to the ground for the guide, and sends it back up after', () => {
+      const t = setup();
+      t.standing.setHeight(300_000);
+      const borrow = t.viewControl.borrow();
+      expect(t.standing.height()).toBe(GROUND_EYE_M);
+      borrow.end();
+      // Eased back up by the frame loop, not jumped: the target is the user's height again.
+      expect(t.standing.height()).toBe(GROUND_EYE_M);
+      expect(t.standing.heightTarget()).toBe(300_000);
     });
   });
 

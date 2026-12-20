@@ -24,7 +24,7 @@ const HEIGHT = 800;
 function cameraAimedAt(lon: number, lat: number): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 1e9);
   const austin = enuBasis({ lat: 30.27, lon: -97.74, alt: 0 }).u;
-  standingPoint(new THREE.Vector3(austin.x, austin.y, austin.z), camera.position);
+  standingPoint(new THREE.Vector3(austin.x, austin.y, austin.z), undefined, camera.position);
   const target = enuBasis({ lat, lon, alt: 0 }).u;
   camera.up.set(austin.x, austin.y, austin.z);
   camera.lookAt(new THREE.Vector3(target.x, target.y, target.z).multiplyScalar(EARTH_RADIUS_M));

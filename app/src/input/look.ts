@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 import { enuBasis } from '@transparent-earth/core';
 import type { DeviceAttitude, SurfacePosition } from '../sensors';
-import { standingPoint } from '../view/standing-place';
+import { GROUND_EYE_M, standingPoint } from '../view/standing-place';
 
 export const DEFAULT_FOV_DEG = 60;
 /**
@@ -60,14 +60,15 @@ export interface LookController {
   onPointerUp(id: number): void;
   onKeyDown(key: string): void;
   /**
-   * Stand the camera at `position` and aim it from `attitude` (or the manual
+   * Stand the camera `eyeHeightM` over `position` and aim it from `attitude` (or the manual
    * aim when null). `screenAngleDeg` is the screen's rotation from portrait.
    */
   updateCamera(
     camera: THREE.PerspectiveCamera,
     position: SurfacePosition,
     attitude: DeviceAttitude | null,
-    screenAngleDeg: number
+    screenAngleDeg: number,
+    eyeHeightM?: number
   ): void;
   getState(): LookState;
   /**
@@ -195,14 +196,14 @@ export function createLookController(): LookController {
       }
     },
 
-    updateCamera(camera, position, attitude, screenAngleDeg) {
+    updateCamera(camera, position, attitude, screenAngleDeg, eyeHeightM = GROUND_EYE_M) {
       gyroActive = attitude !== null;
 
       const enu = enuBasis({ lat: position.lat, lon: position.lon, alt: 0 });
       east.set(enu.e.x, enu.e.y, enu.e.z);
       north.set(enu.n.x, enu.n.y, enu.n.z);
       up.set(enu.u.x, enu.u.y, enu.u.z);
-      standingPoint(up, camera.position);
+      standingPoint(up, eyeHeightM, camera.position);
       basisQuat.setFromRotationMatrix(basis.makeBasis(east, north, up));
 
       if (attitude) {

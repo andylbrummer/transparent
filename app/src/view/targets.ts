@@ -22,7 +22,7 @@ import { earthPoint } from '../render/earth-point';
 import type { LabelData, LabelKind, LabelLayer, PlaceLabel } from '../render/labels';
 import type { SurfacePosition } from '../sensors';
 import type { Target, TargetUnresolved } from './actions';
-import { standingPoint } from './standing-place';
+import { GROUND_EYE_M, standingPoint } from './standing-place';
 
 /** The baked labels by name: what a `label` target is looked up in. */
 export type LabelIndex = ReadonlyMap<string, readonly PlaceLabel[]>;
@@ -90,9 +90,10 @@ export function targetDirection(
   position: SurfacePosition,
   date: Date,
   labels: LabelIndex,
-  loaded: LoadedLabels | null = null
+  loaded: LoadedLabels | null = null,
+  eyeHeightM = GROUND_EYE_M
 ): TargetDirection {
-  const toward = towardTarget(target, position, date, labels, loaded);
+  const toward = towardTarget(target, position, date, labels, loaded, eyeHeightM);
   if (!(toward instanceof THREE.Vector3)) return toward;
   // One check for every kind: a NaN or infinite input gives no direction to normalise.
   const length = toward.length();
@@ -156,7 +157,8 @@ function towardTarget(
   position: SurfacePosition,
   date: Date,
   labels: LabelIndex,
-  loaded: LoadedLabels | null
+  loaded: LoadedLabels | null,
+  eyeHeightM: number
 ): THREE.Vector3 | TargetUnresolved {
   switch (target.kind) {
     case 'horizon': {
@@ -171,23 +173,23 @@ function towardTarget(
     case 'sky':
       return icrsToWorld(raDecToUnit(target.raDeg, target.decDeg), date);
     case 'body':
-      return towardBody(target.body, position, date);
+      return towardBody(target.body, position, date, eyeHeightM);
     case 'ground':
-      return earthPoint(target.lat, target.lon, target.depthKm).sub(standPoint(position));
+      return earthPoint(target.lat, target.lon, target.depthKm).sub(standPoint(position, eyeHeightM));
     case 'label': {
       // The baked files first, and alone when they have the name: a guide's name was checked against them, and must
       // not come to mean something else because a layer with the same name in it was switched on. A kind is only
       // known of the baked labels, so a target that gives one is never looked for further.
-      if (loaded && target.labelKind === undefined && !labels.has(target.name)) return towardLoadedLabel(target.name, position, date, loaded);
+      if (loaded && target.labelKind === undefined && !labels.has(target.name)) return towardLoadedLabel(target.name, position, date, loaded, eyeHeightM);
       const place = labelPlace(target.name, target.labelKind, labels);
       if ('code' in place) return place;
-      return earthPoint(place.lat, place.lon, place.depthKm).sub(standPoint(position));
+      return earthPoint(place.lat, place.lon, place.depthKm).sub(standPoint(position, eyeHeightM));
     }
   }
 }
 
 /** Toward a name a lazy layer added, drawn where the label layer draws it: on the sky turned as main.ts turns it, or at its ECEF point. */
-function towardLoadedLabel(name: string, position: SurfacePosition, date: Date, loaded: LoadedLabels): THREE.Vector3 | TargetUnresolved {
+function towardLoadedLabel(name: string, position: SurfacePosition, date: Date, loaded: LoadedLabels, eyeHeightM: number): THREE.Vector3 | TargetUnresolved {
   const found = loaded.find(name);
   switch (found.found) {
     case 'none':
@@ -197,12 +199,12 @@ function towardLoadedLabel(name: string, position: SurfacePosition, date: Date, 
     case 'one': {
       const { x, y, z } = found.position;
       if (found.frame === 'sky') return icrsToWorld([x, y, z], date);
-      return new THREE.Vector3(x, y, z).sub(standPoint(position));
+      return new THREE.Vector3(x, y, z).sub(standPoint(position, eyeHeightM));
     }
   }
 }
 
-function towardBody(body: 'sun' | 'moon' | PlanetName, position: SurfacePosition, date: Date): THREE.Vector3 | TargetUnresolved {
+function towardBody(body: 'sun' | 'moon' | PlanetName, position: SurfacePosition, date: Date, eyeHeightM: number): THREE.Vector3 | TargetUnresolved {
   // Not loaded yet is not "no such body": say which, as a label does before its files arrive.
   if (!bodyPositions) return unresolved('the Sun, Moon and planet positions have not loaded');
   switch (body) {
@@ -210,7 +212,7 @@ function towardBody(body: 'sun' | 'moon' | PlanetName, position: SurfacePosition
       return icrsToWorld(bodyPositions.sunGeocentricAu(date), date);
     case 'moon':
       // Drawn in metres from the Earth's centre, so seen from the stand it shifts by up to a degree.
-      return icrsToWorld(bodyPositions.moonGeocentricKm(date), date).multiplyScalar(1000).sub(standPoint(position));
+      return icrsToWorld(bodyPositions.moonGeocentricKm(date), date).multiplyScalar(1000).sub(standPoint(position, eyeHeightM));
     default:
       return icrsToWorld(bodyPositions.planetEphemeris(body, date).positionAu, date);
   }
@@ -238,10 +240,10 @@ function labelPlace(name: string, labelKind: LabelKind | undefined, labels: Labe
   return ofKind[0];
 }
 
-/** Where the view stands at `position`, as the camera stands there (standing-place.ts). */
-function standPoint(position: SurfacePosition): THREE.Vector3 {
+/** Where the view stands, `eyeHeightM` over `position`, as the camera stands there (standing-place.ts). */
+function standPoint(position: SurfacePosition, eyeHeightM: number): THREE.Vector3 {
   const { u } = enuBasis({ lat: position.lat, lon: position.lon, alt: 0 });
-  return standingPoint(vector(u));
+  return standingPoint(vector(u), eyeHeightM);
 }
 
 /** An ICRS vector turned into the world as the sky is turned (main.ts). */

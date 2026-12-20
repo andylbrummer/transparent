@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EARTH_RADIUS_M, enuBasis } from '@transparent-earth/core';
 import { createLookController, DEFAULT_FOV_DEG, MAX_FOV_DEG, MIN_FOV_DEG } from './look';
-import { EYE_HEIGHT_M } from '../view/standing-place';
+import { GROUND_EYE_M } from '../view/standing-place';
 
 const AUSTIN = { lat: 30.2672, lon: -97.7431 };
 const enu = enuBasis({ ...AUSTIN, alt: 0 });
@@ -28,7 +28,7 @@ describe('createLookController', () => {
     const camera = new THREE.PerspectiveCamera();
     look.updateCamera(camera, AUSTIN, null, 0);
 
-    expect(camera.position.length()).toBeCloseTo(EARTH_RADIUS_M + EYE_HEIGHT_M, 3);
+    expect(camera.position.length()).toBeCloseTo(EARTH_RADIUS_M + GROUND_EYE_M, 3);
     expectDirection(camera.position.clone(), UP);
   });
 
