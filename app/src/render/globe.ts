@@ -32,6 +32,17 @@ export const DEFAULT_SURFACE_GAIN = 1.4;
  */
 export const TWILIGHT_SUN_ELEVATION_DEG = { start: 1, end: -12 } as const;
 
+/**
+ * The base imagery while something is drawn on it: darker and greyer, so
+ * the land still gives bearings and the colours on it belong to the data.
+ * `knee` presses the brightest down most: Antarctica and the Sahara are
+ * white, and would otherwise lead every view they are in.
+ */
+export const RECEDING_SURFACE = { gain: 0.6, saturation: 0.55, knee: 4 } as const;
+
+/** The glass shells' share of their strength while something else inside the Earth is the subject. */
+export const RECEDING_SHELL_LIGHT = 0.4;
+
 const LAYER_COUNT = PREM_LAYERS.length;
 const DEG = Math.PI / 180;
 
@@ -67,6 +78,9 @@ const FRAGMENT_SHADER = `
   uniform sampler2D uSurface;
   uniform float uSurfaceReady;
   uniform float uSurfaceGain;
+  uniform float uSurfaceSaturation;
+  uniform float uSurfaceKnee;
+  uniform float uShellLight;
   // The night side: an image of the unlit Earth, shown where the Sun is down.
   uniform sampler2D uNight;
   uniform float uNightReady;
@@ -125,7 +139,9 @@ const FRAGMENT_SHADER = `
       vec3 albedo = uSurfaceReady > 0.5 ? texture2D(uSurface, equirectUv(n)).rgb : uLayerColors[i];
       // Unlit and boosted: this is a geology view, not a photo, so land
       // masses must read clearly through the shells.
+      albedo = mix(vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), albedo, uSurfaceSaturation);
       tint = min(albedo * uSurfaceGain, vec3(1.0));
+      tint /= 1.0 + uSurfaceKnee * dot(tint, vec3(0.299, 0.587, 0.114));
       if (uNightReady > 0.5) {
         // Shaded here, on the surface alone: laid over the finished picture
         // it would also darken the mantle and core in front of the night side.
@@ -144,7 +160,7 @@ const FRAGMENT_SHADER = `
       // percent each stack into a haze over the far side - so only the rim,
       // where the ray grazes the boundary, draws the structure.
       tint = uLayerColors[i];
-      a = uLayerAlphas[i] * rim * uLayerShown[i];
+      a = uLayerAlphas[i] * rim * uLayerShown[i] * uShellLight;
     }
     color += trans * a * tint;
     trans *= 1.0 - a;
@@ -219,6 +235,7 @@ export class GlobeRenderer {
   private baseImagery: THREE.Texture | null = null;
   private overrideImagery: THREE.Texture | null = null;
   private overrideGain = DEFAULT_SURFACE_GAIN;
+  private surfaceReceding = false;
   private readonly frame: ProjectionFrame = { aspect: 1, tanHalfFov: 1, centerX: 0, centerY: 0 };
   // Switched on or off, and how far faded: two things, so a fade never turns a switched-off shell back on.
   private readonly shellShown = new Float32Array(LAYER_COUNT).fill(1);
@@ -241,6 +258,9 @@ export class GlobeRenderer {
       uSurface: { value: null as THREE.Texture | null },
       uSurfaceReady: { value: 0 },
       uSurfaceGain: { value: DEFAULT_SURFACE_GAIN },
+      uSurfaceSaturation: { value: 1 },
+      uSurfaceKnee: { value: 0 },
+      uShellLight: { value: 1 },
       uNight: { value: null as THREE.Texture | null },
       uNightReady: { value: 0 },
       uSunDirection: { value: new THREE.Vector3(1, 0, 0) },
@@ -367,7 +387,22 @@ export class GlobeRenderer {
     const shown = this.overrideImagery ?? this.baseImagery;
     this.material.uniforms.uSurface.value = shown;
     this.material.uniforms.uSurfaceReady.value = shown ? 1 : 0;
-    this.material.uniforms.uSurfaceGain.value = this.overrideImagery ? this.overrideGain : DEFAULT_SURFACE_GAIN;
+    // Only the base recedes: another map of the surface was asked for, and is the subject itself.
+    const receding = this.surfaceReceding && !this.overrideImagery;
+    this.material.uniforms.uSurfaceGain.value = receding ? RECEDING_SURFACE.gain : this.overrideImagery ? this.overrideGain : DEFAULT_SURFACE_GAIN;
+    this.material.uniforms.uSurfaceKnee.value = receding ? RECEDING_SURFACE.knee : 0;
+    this.material.uniforms.uSurfaceSaturation.value = receding ? RECEDING_SURFACE.saturation : 1;
+  }
+
+  /** Step the glass shells back behind what is drawn among them, or bring them forward again. */
+  setShellsReceding(receding: boolean): void {
+    this.material.uniforms.uShellLight.value = receding ? RECEDING_SHELL_LIGHT : 1;
+  }
+
+  /** Step the base imagery back behind what is drawn on it, or bring it forward again. */
+  setSurfaceReceding(receding: boolean): void {
+    this.surfaceReceding = receding;
+    this.applyImagery();
   }
 
   /** The drawn horizon keeps "level" legible; with the whole sky shown there is no ground to be level with. */

@@ -88,6 +88,9 @@ export const OUTLINE_STYLES: Readonly<Record<OutlineLayerName, OutlineStyle>> = 
   'plate-motion': { color: 0xffffff, width: 1.4, opacity: 0.85 },
 };
 
+/** Share of their opacity the political lines keep while the view is about something else: coasts for bearings, borders barely. */
+const RECEDING_OPACITY: Partial<Record<OutlineLayerName, number>> = { coastline: 0.4, borders: 0.22, states: 0.22 };
+
 /** Draw order within a layer set: faults, then political lines, then plate boundaries, then motion arrows on top. */
 const LAYER_ORDER: readonly OutlineLayerName[] = [
   'fault-normal',
@@ -510,6 +513,7 @@ export function outlineSegmentPositions(
 export class OutlineLayer {
   private readonly group = new THREE.Group();
   private readonly materials: LineMaterial[] = [];
+  private readonly materialByName = new Map<OutlineLayerName, LineMaterial>();
   /** CSS-pixel viewport, shared with the ribbon's shader. */
   private readonly ribbonResolution = new THREE.Vector2(1, 1);
   /** CSS-pixel height of the viewport, for the dense sets' choice of detail. */
@@ -540,6 +544,7 @@ export class OutlineLayer {
         return lines;
       };
       this.materials.push(material);
+      this.materialByName.set(name, material);
       if (positions.length / 6 < DETAIL_MIN_SEGMENTS) {
         // Bounds of a planet-wide line set always contain the view; skip the test.
         this.group.add(drawLines(positions, false));
@@ -638,6 +643,14 @@ export class OutlineLayer {
 
   getObject(): THREE.Object3D {
     return this.group;
+  }
+
+  /** Step the political lines back behind what is drawn over them, or bring them forward again. */
+  setReceding(receding: boolean): void {
+    for (const [name, material] of this.materialByName) {
+      const share = RECEDING_OPACITY[name];
+      if (share !== undefined) material.opacity = OUTLINE_STYLES[name].opacity * (receding ? share : 1);
+    }
   }
 
   /** Show or hide the named layers; names this data does not carry are ignored. */

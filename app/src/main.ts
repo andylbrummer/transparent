@@ -48,6 +48,7 @@ import { HeadGestures, type HeadGesture } from './input/head-gestures';
 import { ViewerButton } from './ui/viewer-button';
 import { CardboardCalibration, headRollRad } from './ui/cardboard-calibration';
 import { LAYER_PRESETS, defaultPreset } from './ui/presets';
+import { emphasisOf, type Emphasis } from './ui/emphasis';
 import { ARControls } from './ui/ar-controls';
 import { ARRunner } from './xr/ar/runner';
 import { headingAxis, headingOfXrForward, xrYawDeg } from './xr/ar/frame';
@@ -93,6 +94,9 @@ interface FatLineLayer {
   getObject(): THREE.Object3D;
   dispose(): void;
 }
+
+/** The stars' share of their light behind a catalogue or a map of the sky. */
+const RECEDING_STAR_LIGHT = 0.45;
 
 /** A field keeps every key while it has the focus: a guide's key typed there is the field's. */
 const FIELDS = 'input, select, textarea';
@@ -256,6 +260,7 @@ export function init(): App | null {
     uObserverUp: { value: new THREE.Vector3(0, 0, 1) },
     uBelowHorizon: { value: 0 },
     uEarthShown: { value: 1 },
+    uStarLight: { value: 1 },
     uPixelRatio: { value: renderer.getPixelRatio() },
   };
   // Off until the "Sky through the Earth" layer turns it on.
@@ -274,7 +279,18 @@ export function init(): App | null {
   let geoStatus: 'loading' | 'ready' | 'failed' = 'loading';
   const layerSwitches = switchesWithLazyLayers(LAYER_DEFINITIONS);
   const layerVisibility = loadLayerVisibility(localStorage.getItem(LAYERS_STORAGE_KEY), layerSwitches);
+  /** The land, the coasts and the stars step back while something is drawn on them, and come forward when it goes. */
+  let emphasis: Emphasis = { earthSubject: false, interiorSubject: false, skySubject: false };
+  function applyEmphasis(): void {
+    emphasis = emphasisOf(layerVisibility, layerSwitches);
+    globe.setSurfaceReceding(emphasis.earthSubject);
+    globe.setShellsReceding(emphasis.interiorSubject);
+    for (const outline of outlineLayers) outline.setReceding(emphasis.earthSubject);
+    skyUniforms.uStarLight.value = emphasis.skySubject ? RECEDING_STAR_LIGHT : 1;
+    labels.setSubject(emphasis);
+  }
   function applyLayer(layer: LayerSwitch, visible: boolean): void {
+    applyEmphasis();
     const target = layer.target;
     if ('lines' in target) {
       for (const outline of outlineLayers) outline.setLayersVisible(target.lines, visible);

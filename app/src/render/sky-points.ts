@@ -24,6 +24,8 @@ export interface SkyPointsOptions {
   /** Add light rather than cover what is behind. Default true. */
   readonly additive?: boolean;
   readonly renderOrder?: number;
+  /** A share of their light set from outside, shared by reference: the stars step back for a catalogue. */
+  readonly light?: { value: number };
 }
 
 const VERTEX_SHADER = `
@@ -48,6 +50,7 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   uniform int uShape;
   uniform float uOpacity;
+  uniform float uLight;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
@@ -72,7 +75,7 @@ const FRAGMENT_SHADER = `
       float d = min(abs(p.x), abs(p.y));
       a = (1.0 - smoothstep(0.1, 0.22, d)) * (1.0 - smoothstep(0.85, 1.0, r));
     }
-    a = min(a, 1.0) * vAlpha * uOpacity;
+    a = min(a, 1.0) * vAlpha * uOpacity * uLight;
     if (a <= 0.003) discard;
     gl_FragColor = vec4(vColor, a);
   }
@@ -108,6 +111,7 @@ export class SkyPoints {
         uBelowHorizon: uniforms.uBelowHorizon,
         uShape: { value: SHAPE_INDEX[options.shape ?? 'star'] },
         uOpacity: { value: options.opacity ?? 1 },
+        uLight: options.light ?? { value: 1 },
       },
       transparent: true,
       depthTest: false,

@@ -83,6 +83,8 @@ export interface SkyUniforms {
   readonly uBelowHorizon: { value: number };
   /** How much of the Earth's surface is drawn, 0 to 1: only an Earth that is there dims what is seen through it. */
   readonly uEarthShown: { value: number };
+  /** Share of the stars' own light: less while the view is about something else on the sky. */
+  readonly uStarLight: { value: number };
   /** Device pixels per CSS pixel, for point sizes given in CSS pixels. */
   readonly uPixelRatio: { value: number };
 }

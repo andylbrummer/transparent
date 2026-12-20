@@ -70,7 +70,7 @@ export async function createStarLayer(context: LayerContext): Promise<LayerInsta
     buffers.sizes,
     buffers.colors,
     context.skyUniforms,
-    { name: 'stars' },
+    { name: 'stars', light: context.skyUniforms.uStarLight },
     buffers.alphas
   );
   context.skyRoot.add(points.object);

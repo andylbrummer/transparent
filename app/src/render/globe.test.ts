@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { EYE_HEIGHT_M } from '../view/standing-place';
-import { DEFAULT_SURFACE_GAIN, GlobeRenderer, TWILIGHT_SUN_ELEVATION_DEG } from './globe';
+import { DEFAULT_SURFACE_GAIN, RECEDING_SURFACE, GlobeRenderer, TWILIGHT_SUN_ELEVATION_DEG } from './globe';
 import { PREM_LAYERS } from './prem';
 
 describe('GlobeRenderer', () => {
@@ -38,6 +38,22 @@ describe('GlobeRenderer', () => {
     expect(shown[index]).toBe(1);
     // A uniform write only: the program is the one compiled at the start.
     expect(material.version).toBe(version);
+  });
+
+  it('steps the base imagery back behind data, but not another map chosen in its place', () => {
+    const globe = new GlobeRenderer();
+    const uniforms = (globe.getMesh().material as THREE.ShaderMaterial).uniforms;
+    globe.setSurfaceImagery(new THREE.Texture());
+    globe.setSurfaceReceding(true);
+    expect(uniforms.uSurfaceGain.value).toBe(RECEDING_SURFACE.gain);
+    globe.setSurfaceOverride(new THREE.Texture(), 2);
+    expect(uniforms.uSurfaceGain.value).toBe(2);
+    expect(uniforms.uSurfaceSaturation.value).toBe(1);
+    expect(uniforms.uSurfaceKnee.value).toBe(0);
+    globe.setSurfaceOverride(null);
+    expect(uniforms.uSurfaceGain.value).toBe(RECEDING_SURFACE.gain);
+    globe.setSurfaceReceding(false);
+    expect(uniforms.uSurfaceGain.value).toBe(DEFAULT_SURFACE_GAIN);
   });
 
   it('never frustum-culls its fullscreen quad', () => {
