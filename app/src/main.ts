@@ -77,6 +77,7 @@ import { createGuideSession, type GuideStatus } from './guides/guide-session';
 import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control';
 import { indexLabels, type LabelIndex } from './view/targets';
 import { GROUND_EYE_M, createStandingPlace } from './view/standing-place';
+import { earthCoverC, horizonSin } from './render/earth-cover';
 import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
 import { loadSkyline } from './render/skyline-loader';
@@ -258,6 +259,8 @@ export function init(): App | null {
   const skyRotation = new THREE.Matrix4();
   const skyUniforms: SkyUniforms = {
     uObserverUp: { value: new THREE.Vector3(0, 0, 1) },
+    uHorizonSin: { value: 0 },
+    uEarthC: { value: earthCoverC(EARTH_RADIUS_M + GROUND_EYE_M) },
     uBelowHorizon: { value: 0 },
     uEarthShown: { value: 1 },
     uStarLight: { value: 1 },
@@ -957,6 +960,9 @@ export function init(): App | null {
       skyRoot.quaternion.copy(inertialRoot.quaternion);
       skyRoot.position.copy(camera.position);
       skyUniforms.uObserverUp.value.copy(camera.position).normalize();
+      const eyeDistanceM = camera.position.length();
+      skyUniforms.uHorizonSin.value = horizonSin(eyeDistanceM);
+      skyUniforms.uEarthC.value = earthCoverC(eyeDistanceM);
       hotspotField.update(deltaMs);
       let spyglassFrame: SpyglassFrame | undefined;
       if (stereo && !cardboard.isCalibrating()) {

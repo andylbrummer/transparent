@@ -144,6 +144,7 @@ const VERTEX_SHADER = `
   uniform vec3 uEarth;
   uniform float uPixelRatio;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   varying vec3 vColor;
   varying float vAlpha;
@@ -166,7 +167,7 @@ const VERTEX_SHADER = `
     float brightness = clamp((21.0 - magnitude) / 7.0, 0.0, 1.0);
     vColor = aStyle.rgb;
     vec3 worldDirection = normalize(mat3(modelMatrix) * direction);
-    float above = step(0.0, dot(worldDirection, uObserverUp));
+    float above = step(uHorizonSin, dot(worldDirection, uObserverUp));
     vAlpha = mix(0.22, 0.8, brightness) * mix(uBelowHorizon, 1.0, above);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(direction, 1.0);
     gl_PointSize = mix(1.4, 2.6, brightness) * uPixelRatio;
@@ -200,6 +201,7 @@ export async function createCloudLayer(context: LayerContext): Promise<LayerInst
     uEarth: { value: new THREE.Vector3(1, 0, 0) },
     uPixelRatio: context.skyUniforms.uPixelRatio,
     uObserverUp: context.skyUniforms.uObserverUp,
+    uHorizonSin: context.skyUniforms.uHorizonSin,
     uBelowHorizon: context.skyUniforms.uBelowHorizon,
   };
   const material = new THREE.ShaderMaterial({

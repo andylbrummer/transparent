@@ -74,6 +74,10 @@ export interface SpyglassFrame {
 export interface SkyUniforms {
   /** Unit vector from the Earth's centre through the user, ECEF. */
   readonly uObserverUp: { value: THREE.Vector3 };
+  /** Sine of the horizon's elevation where the eye is: 0 on the ground, negative raised (earth-cover.ts horizonSin). */
+  readonly uHorizonSin: { value: number };
+  /** |eye|^2 - R^2 in metres squared, for the line-of-sight test (earth-cover.ts EARTH_COVER_GLSL). */
+  readonly uEarthC: { value: number };
   /**
    * Brightness kept by the sky below the horizon: 0 hides it, 1 is full
    * strength. Worked out every frame from what the below-horizon switch

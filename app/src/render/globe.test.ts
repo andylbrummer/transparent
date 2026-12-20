@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { GROUND_EYE_M } from '../view/standing-place';
-import { DEFAULT_SURFACE_GAIN, RECEDING_SURFACE, GlobeRenderer, TWILIGHT_SUN_ELEVATION_DEG } from './globe';
+import { DEFAULT_SURFACE_GAIN, NEAR_SURFACE_MAX, RECEDING_SURFACE, GlobeRenderer, TWILIGHT_SUN_ELEVATION_DEG, nearSurfaceStrength } from './globe';
 import { PREM_LAYERS } from './prem';
 
 describe('GlobeRenderer', () => {
@@ -172,5 +172,16 @@ describe('GlobeRenderer', () => {
     globe.setSurfaceOverride(new THREE.Texture());
     globe.setSurfaceOverride(null);
     expect(uniforms.uSurfaceReady.value).toBe(0);
+  });
+});
+
+describe('nearSurfaceStrength', () => {
+  it('leaves the ground underfoot clear on the ground and draws it as a faint map from tens of kilometres up', () => {
+    expect(nearSurfaceStrength(GROUND_EYE_M)).toBe(0);
+    expect(nearSurfaceStrength(2_000)).toBe(0);
+    expect(nearSurfaceStrength(10_000)).toBeGreaterThan(0);
+    expect(nearSurfaceStrength(10_000)).toBeLessThan(NEAR_SURFACE_MAX);
+    expect(nearSurfaceStrength(50_000)).toBeCloseTo(NEAR_SURFACE_MAX, 12);
+    expect(nearSurfaceStrength(1_000_000)).toBe(NEAR_SURFACE_MAX);
   });
 });

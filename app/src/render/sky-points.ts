@@ -45,13 +45,14 @@ const VERTEX_SHADER = `
   attribute float aAlpha;
   uniform float uPixelRatio;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
     vColor = aColor;
     vec3 worldDir = normalize(mat3(modelMatrix) * position);
-    float above = step(0.0, dot(worldDir, uObserverUp));
+    float above = step(uHorizonSin, dot(worldDir, uObserverUp));
     vAlpha = aAlpha * mix(uBelowHorizon, 1.0, above);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     float size = aSize;
@@ -127,6 +128,7 @@ export class SkyPoints {
       uniforms: {
         uPixelRatio: uniforms.uPixelRatio,
         uObserverUp: uniforms.uObserverUp,
+        uHorizonSin: uniforms.uHorizonSin,
         uBelowHorizon: uniforms.uBelowHorizon,
         uShape: { value: SHAPE_INDEX[options.shape ?? 'star'] },
         uOpacity: { value: options.opacity ?? 1 },
@@ -174,12 +176,14 @@ export class SkyLines {
     this.material = new THREE.ShaderMaterial({
       vertexShader: `
         uniform vec3 uObserverUp;
+        uniform float uHorizonSin;
+  uniform float uHorizonSin;
         uniform float uBelowHorizon;
         varying float vAlpha;
         void main() {
           vec3 worldDir = normalize(mat3(modelMatrix) * position);
           // Fades across the horizon rather than stepping: a segment's ends interpolate.
-          vAlpha = mix(uBelowHorizon, 1.0, smoothstep(-0.01, 0.01, dot(worldDir, uObserverUp)));
+          vAlpha = mix(uBelowHorizon, 1.0, smoothstep(-0.01, 0.01, dot(worldDir, uObserverUp) - uHorizonSin));
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
       `,
@@ -193,6 +197,7 @@ export class SkyLines {
       `,
       uniforms: {
         uObserverUp: uniforms.uObserverUp,
+        uHorizonSin: uniforms.uHorizonSin,
         uBelowHorizon: uniforms.uBelowHorizon,
         uColor: { value: new THREE.Color(color) },
         uOpacity: { value: opacity },

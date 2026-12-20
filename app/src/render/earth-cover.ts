@@ -1,0 +1,55 @@
+/**
+ * Whether the Earth stands between the eye and something: the horizon test for the sky and for what is in space,
+ * true at any eye height. On the ground the horizon is level to within a few hundredths of a degree, and "below
+ * level" did; with the eye raised, the Earth covers only the directions inside its own disc, below the dipped
+ * horizon, and a satellite below level may still be in front of it.
+ */
+
+import * as THREE from 'three';
+import { EARTH_RADIUS_M } from '@transparent-earth/core';
+
+/** Sine of the horizon's elevation seen from `distanceM` from the Earth's centre: 0 on the surface, negative above it. */
+export function horizonSin(distanceM: number): number {
+  return -Math.sqrt(Math.max(0, 1 - (EARTH_RADIUS_M * EARTH_RADIUS_M) / (distanceM * distanceM)));
+}
+
+/**
+ * |eye|^2 - R^2, worked out here in double precision: in float32 both terms are ~4e13 and their difference on the
+ * ground (~2e7) is lost to cancellation.
+ */
+export function earthCoverC(distanceM: number): number {
+  return distanceM * distanceM - EARTH_RADIUS_M * EARTH_RADIUS_M;
+}
+
+/**
+ * GLSL: how much of `world` is in sight from `eye`, 1 in front of the Earth or beside it, 0 behind it, eased over
+ * `ease` metres either side of the surface along the line of sight. `earthC` is earthCoverC of the eye.
+ */
+export const EARTH_COVER_GLSL = `
+  float inSight(vec3 world, vec3 eye, float earthC, float ease) {
+    vec3 toward = world - eye;
+    float far = length(toward);
+    toward /= far;
+    float b = dot(eye, toward);
+    float disc = b * b - earthC;
+    // Missed, or the Earth is behind the eye.
+    if (disc <= 0.0 || b >= 0.0) return 1.0;
+    // The nearer root as the product of the roots over the larger one: no cancellation.
+    float near = earthC / (-b + sqrt(disc));
+    return smoothstep(-ease, ease, near - far);
+  }
+`;
+
+/** inSight on the CPU, stepped: true when nothing of the Earth's surface lies between `eye` and `point`. */
+export function inSight(point: THREE.Vector3, eye: THREE.Vector3): boolean {
+  const dx = point.x - eye.x;
+  const dy = point.y - eye.y;
+  const dz = point.z - eye.z;
+  const far = Math.hypot(dx, dy, dz);
+  if (far === 0) return true;
+  const b = (eye.x * dx + eye.y * dy + eye.z * dz) / far;
+  const c = earthCoverC(eye.length());
+  const disc = b * b - c;
+  if (disc <= 0 || b >= 0) return true;
+  return far <= c / (-b + Math.sqrt(disc));
+}

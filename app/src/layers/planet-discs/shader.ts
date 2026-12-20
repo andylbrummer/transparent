@@ -49,6 +49,7 @@ export const DISC_FRAGMENT_SHADER = `
   uniform vec3 uRingColor;
   uniform float uRingGain;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   varying vec2 vUv;
   varying vec3 vWorldDir;
@@ -128,7 +129,7 @@ export const DISC_FRAGMENT_SHADER = `
     // Premultiplied light; whichever is nearer the eye (larger t) goes over the other.
     vec4 body = vec4(planet * cover, cover);
     vec4 light = (tRing > tPlanet || cover <= 0.0) ? ring + body * (1.0 - ring.a) : body + ring * (1.0 - cover);
-    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp)));
+    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp) - uHorizonSin));
     gl_FragColor = light * horizon;
   }
 `;

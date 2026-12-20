@@ -20,6 +20,8 @@
  */
 
 import * as THREE from 'three';
+import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { inSight } from './earth-cover';
 import { earthPoint } from './earth-point';
 
 export type LabelKind =
@@ -95,6 +97,11 @@ const GROUP_FONT_SCALE = 1.25;
 export const MAX_VISIBLE_LABELS = 48;
 /** In a wide view: as many names on the Earth, and on the sky, as can be read rather than as many as fit. */
 export const WIDE_VISIBLE_LABELS = 22;
+
+/** Eye height in metres from which the names on the ground in plain sight are placed first (inPlacingOrder). */
+const NEAR_SIDE_FIRST_M = 2_000;
+/** Names nearer the centre than this are inside the Earth - a slab, the core - and the subject, not the far side. */
+const SURFACE_NAME_MIN_RADIUS_M = EARTH_RADIUS_M - 1_000;
 export const WIDE_VISIBLE_SKY_LABELS = 16;
 /** Of those, how many may be bearings - countries, bright stars - while the view is about something else (setSubject). */
 export const REFERENCE_LABELS = 7;
@@ -323,9 +330,9 @@ export class LabelLayer {
   private placed: PlacedLabel[];
   private readonly skyRotation = new THREE.Matrix4();
   private readonly view = new THREE.Vector3();
-  private readonly up = new THREE.Vector3();
   private readonly forward = new THREE.Vector3();
   private readonly hole = new THREE.Vector3();
+  private readonly placingOrder: PlacedLabel[] = [];
   private readonly toPoint = new THREE.Vector3();
   /** Cosine of the spyglass hole's radius; 2 (no direction that close) with none. */
   private holeCos = 2;
@@ -666,9 +673,8 @@ export class LabelLayer {
     let shownThroughEarth = 0;
     let shownReference = 0;
     let shownSkyReference = 0;
-    // The observer's zenith: the camera stands on the surface, the Earth's centre at the origin.
-    this.up.copy(camera.position).normalize();
     const zoomed = camera.fov < ZOOMED_FOV_DEG;
+    const raised = camera.position.length() - EARTH_RADIUS_M >= NEAR_SIDE_FIRST_M;
     if (zoomed !== this.inFull) this.setInFull(zoomed);
     const allowance = zoomed ? MAX_VISIBLE_LABELS : WIDE_VISIBLE_LABELS;
     const skyAllowance = zoomed ? MAX_VISIBLE_SKY_LABELS : WIDE_VISIBLE_SKY_LABELS;
@@ -676,7 +682,7 @@ export class LabelLayer {
     const skyReferenceAllowance = this.skySubject && !zoomed ? REFERENCE_SKY_LABELS : Infinity;
     const throughEarthAllowance = zoomed ? MAX_VISIBLE_SKY_LABELS : MAX_SKY_LABELS_THROUGH_EARTH;
 
-    for (const placed of this.placed) {
+    for (const placed of this.inPlacingOrder(camera)) {
       let show = false;
       let below = false;
       let x = 0;
@@ -692,7 +698,8 @@ export class LabelLayer {
         this.worldPoint(placed, camera);
         const inHole = this.holeCos <= 1 && this.toPoint.copy(this.view).sub(camera.position).normalize().dot(this.hole) > this.holeCos;
         if (sky) {
-          below = this.view.dot(this.up) < camera.position.dot(this.up);
+          // Behind the Earth, not merely below level: with the eye raised the Earth covers only its own disc.
+          below = !inSight(this.view, camera.position);
           // With no Earth in front of it, the sky below the horizon is sky like any other.
           if (this.skyBelowHorizon === 'open') below = false;
           if (below) {
@@ -743,7 +750,9 @@ export class LabelLayer {
           if (reference) shownReference++;
         }
         const receding = reference && (sky ? this.skySubject : this.earthSubject);
-        const opacity = below ? THROUGH_EARTH_OPACITY : receding ? REFERENCE_OPACITY : 1;
+        // Raised, a name on the far side of the ground is seen through it, as a star under the horizon is.
+        const farSide = raised && !sky && this.onFarGround(placed, camera);
+        const opacity = below || farSide ? THROUGH_EARTH_OPACITY : receding ? REFERENCE_OPACITY : 1;
         if (opacity !== placed.opacity) {
           placed.opacity = opacity;
           const css = opacity === 1 ? '' : String(opacity);
@@ -757,6 +766,36 @@ export class LabelLayer {
       }
       if (this.stereo && rightEye && placed.twin) this.placeTwin(placed, placed.twin, show, rightEye, width, height);
     }
+  }
+
+  /**
+   * The labels in the order they are offered room. On the ground that is their own order, by priority. With the eye
+   * raised, the names on the ground the viewer sees directly - Texas, under someone above Austin - go before those
+   * seen through the Earth, or the far side's countries take every place before the near side is reached.
+   */
+  private inPlacingOrder(camera: THREE.Camera): readonly PlacedLabel[] {
+    if (camera.position.length() - EARTH_RADIUS_M < NEAR_SIDE_FIRST_M) return this.placed;
+    const order = this.placingOrder;
+    order.length = 0;
+    for (const placed of this.placed) if (this.onNearGround(placed, camera)) order.push(placed);
+    const near = order.length;
+    for (const placed of this.placed) if (!this.onNearGround(placed, camera)) order.push(placed);
+    // Nothing on the near side: the plain order, already in hand.
+    return near === 0 ? this.placed : order;
+  }
+
+  /** A name fixed to the Earth with nothing of the Earth between it and the eye. */
+  private onNearGround(placed: PlacedLabel, camera: THREE.Camera): boolean {
+    return (placed.group?.frame ?? 'earth') === 'earth' && inSight(placed.position, camera.position);
+  }
+
+  /** A name on the Earth's surface (not under it) with the Earth between it and the eye. */
+  private onFarGround(placed: PlacedLabel, camera: THREE.Camera): boolean {
+    return (
+      (placed.group?.frame ?? 'earth') === 'earth' &&
+      placed.position.lengthSq() > SURFACE_NAME_MIN_RADIUS_M * SURFACE_NAME_MIN_RADIUS_M &&
+      !inSight(placed.position, camera.position)
+    );
   }
 
   /** Give the terse names their figures, or take them away. */

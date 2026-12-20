@@ -453,6 +453,55 @@ describe('LabelLayer groups', () => {
     });
   });
 
+  describe('with the eye raised', () => {
+    /** 300 km over Austin, looking straight down. */
+    function raisedOverAustin(): THREE.PerspectiveCamera {
+      const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1e9);
+      const austin = enuBasis({ lat: 30.27, lon: -97.74, alt: 0 }).u;
+      standingPoint(new THREE.Vector3(austin.x, austin.y, austin.z), 300_000, camera.position);
+      camera.up.set(0, 0, 1);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+      return camera;
+    }
+    /** More names round the far side's centre (the antipode, 30.27 S 82.26 E) than a wide view has room for, all ranked over Texas. */
+    const farSide = Array.from({ length: WIDE_VISIBLE_LABELS + 4 }, (_, i) =>
+      label(`far ${i}`, 82.26 + 6 * ((i % 6) - 2.5), -30.27 + 6 * (Math.floor(i / 6) - 2), i),
+    );
+
+    it('offers room first to the names on the ground in plain sight', () => {
+      const parent = document.createElement('div');
+      const layer = new LabelLayer(parent, [{ labels: [...farSide, label('Texas', -99.3, 31.0, 99)] }]);
+      layer.update(raisedOverAustin(), 4000, 4000);
+      const names = layer.visibleNames();
+      expect(names).toContain('Texas');
+      expect(names).toHaveLength(WIDE_VISIBLE_LABELS);
+      layer.dispose();
+    });
+
+    it('draws a far-side name faint and a near one at full strength', () => {
+      const parent = document.createElement('div');
+      const layer = new LabelLayer(parent, [{ labels: [label('far', 82.26, -30.27, 0), label('Texas', -99.3, 31.0, 1)] }]);
+      layer.update(raisedOverAustin(), 4000, 4000);
+      const opacity = (name: string): string => [...parent.querySelectorAll<HTMLElement>('.place-label')].find((e) => e.textContent === name)!.style.opacity;
+      expect(Number(opacity('far'))).toBeLessThan(1);
+      expect(opacity('Texas')).toBe('');
+      layer.dispose();
+    });
+
+    it('keeps to rank on the ground, where nothing beyond a few kilometres is in plain sight', () => {
+      const parent = document.createElement('div');
+      const layer = new LabelLayer(parent, [{ labels: [label('far', 82.26, -30.27, 0), label('Texas', -99.3, 31.0, 1)] }]);
+      const camera = cameraAimedAt(-119.5, 37.0);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+      layer.update(camera, 4000, 4000);
+      const far = [...parent.querySelectorAll<HTMLElement>('.place-label')].find((e) => e.textContent === 'far')!;
+      expect(far.style.opacity).toBe('');
+      layer.dispose();
+    });
+  });
+
   describe('below the horizon', () => {
     /** Unit directions fanned round `axis`, far enough apart on a big viewport not to collide. */
     function fan(axis: THREE.Vector3, count: number): THREE.Vector3[] {

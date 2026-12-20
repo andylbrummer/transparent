@@ -60,6 +60,7 @@ const FRAGMENT_SHADER = `
   uniform vec3 uViewDir;
   uniform float uEarthshine;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   varying vec3 vBody;
   varying vec3 vWorldDir;
@@ -74,7 +75,7 @@ const FRAGMENT_SHADER = `
     // unlike a matt ball. Softened over the terminator's last degree to spare the edge pixels.
     float lit = smoothstep(0.0, 0.02, mu0) * 2.0 * mu0 / (max(mu0, 0.0) + mu + 1e-4);
     vec3 light = albedo * (min(lit, 1.2) + uEarthshine);
-    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp)));
+    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp) - uHorizonSin));
     gl_FragColor = vec4(light, horizon);
   }
 `;
@@ -107,6 +108,7 @@ export async function createMoonLayer(context: LayerContext): Promise<LayerInsta
       uViewDir: { value: new THREE.Vector3(1, 0, 0) },
       uEarthshine: { value: 0 },
       uObserverUp: context.skyUniforms.uObserverUp,
+      uHorizonSin: context.skyUniforms.uHorizonSin,
       uBelowHorizon: context.skyUniforms.uBelowHorizon,
     },
     transparent: true,

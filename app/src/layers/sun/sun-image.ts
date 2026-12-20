@@ -40,6 +40,7 @@ const FRAGMENT_SHADER = `
   uniform float uFloor;
   uniform float uOpacity;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   varying vec2 vUv;
   varying vec3 vWorldDir;
@@ -71,7 +72,7 @@ const FRAGMENT_SHADER = `
       }
       light *= uGain * band;
     }
-    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp)));
+    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp) - uHorizonSin));
     float k = horizon * uOpacity;
     gl_FragColor = vec4(light * k, cover * k);
   }
@@ -117,6 +118,7 @@ export class SunImageQuad {
         uFloor: { value: product.tableFloor ?? 0 },
         uOpacity: { value: 1 },
         uObserverUp: uniforms.uObserverUp,
+      uHorizonSin: uniforms.uHorizonSin,
         uBelowHorizon: uniforms.uBelowHorizon,
       },
       transparent: true,

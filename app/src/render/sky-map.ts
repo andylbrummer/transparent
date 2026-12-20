@@ -47,6 +47,7 @@ const FRAGMENT_SHADER = `
   uniform sampler2D uMap;
   uniform float uGain;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   uniform float uThroughEarth;
   void main() {
@@ -55,7 +56,7 @@ const FRAGMENT_SHADER = `
     vec2 uv = vec2(0.5 - atan(m.y, m.x) / (2.0 * PI), asin(clamp(m.z, -1.0, 1.0)) / PI + 0.5);
     // The map's own dimming through the Earth goes with the Earth: none of it is left at full strength.
     float below = uBelowHorizon * mix(uThroughEarth, 1.0, smoothstep(0.5, 1.0, uBelowHorizon));
-    float horizon = mix(below, 1.0, smoothstep(-0.005, 0.005, dot(rd, uObserverUp)));
+    float horizon = mix(below, 1.0, smoothstep(-0.005, 0.005, dot(rd, uObserverUp) - uHorizonSin));
     gl_FragColor = vec4(texture2D(uMap, uv).rgb * uGain * horizon, 1.0);
   }
 `;
@@ -76,6 +77,7 @@ export class SkyMap {
         uMap: { value: null as THREE.Texture | null },
         uGain: { value: options.gain ?? 1 },
         uObserverUp: uniforms.uObserverUp,
+        uHorizonSin: uniforms.uHorizonSin,
         uBelowHorizon: uniforms.uBelowHorizon,
         uThroughEarth: { value: options.throughEarth ?? 1 },
       },

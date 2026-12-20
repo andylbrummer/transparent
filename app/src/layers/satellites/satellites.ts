@@ -31,6 +31,7 @@ import * as THREE from 'three';
 import { EARTH_RADIUS_M, greenwichMeanSiderealTime, precessionMatrix, sunGeocentricAu } from '@transparent-earth/core';
 import type { SatRec } from 'satellite.js';
 import type { GroupLabel, LabelGroup } from '../../render/labels';
+import { EARTH_COVER_GLSL } from '../../render/earth-cover';
 import { RENDER_ORDER } from '../../render/order';
 import { SEEN_THROUGH_EARTH, SpaceLines } from '../../render/space-lines';
 import type { FrameState, LayerContext, LayerInstance, StatusTone } from '../types';
@@ -72,11 +73,13 @@ const POINT_VERTEX = `
   uniform float uNow;
   uniform vec3 uSunDir;
   uniform vec3 uObserverUp;
+  uniform float uEarthC;
   uniform float uEarthShown;
   uniform float uPixelRatio;
   uniform float uDark;
   varying vec3 vColor;
   varying float vAlpha;
+  ${EARTH_COVER_GLSL}
   void main() {
     // Along the velocity, bent by gravity: a few seconds of a two-body orbit.
     float dt = uNow - aTime;
@@ -87,7 +90,7 @@ const POINT_VERTEX = `
     float perp = length(p - along * uSunDir);
     float lit = along >= 0.0 ? 1.0 : smoothstep(${EARTH_RADIUS_M.toFixed(1)} + along * ${UMBRA_TAPER.toFixed(8)}, ${EARTH_RADIUS_M.toFixed(1)} - along * ${PENUMBRA_FLARE.toFixed(8)}, perp);
     vec4 world = modelMatrix * vec4(p, 1.0);
-    float above = step(0.0, dot(world.xyz - cameraPosition, uObserverUp));
+    float above = inSight(world.xyz, cameraPosition, uEarthC, 1.0);
     vColor = aColor * mix(${IN_SHADOW.toFixed(2)}, 1.0, lit);
     // A satellite that never propagated (decayed, or elements too old) stays at the origin, unseen.
     vAlpha = mix(mix(1.0, ${SEEN_THROUGH_EARTH.toFixed(2)}, uEarthShown), 1.0, above) * step(1.0, r);
@@ -199,6 +202,7 @@ export async function createSatelliteLayer(context: LayerContext, id: string): P
       uDark: { value: 0 },
       uOpacity: opacity,
       uObserverUp: context.skyUniforms.uObserverUp,
+      uEarthC: context.skyUniforms.uEarthC,
       uEarthShown: context.skyUniforms.uEarthShown,
       uPixelRatio: context.skyUniforms.uPixelRatio,
     },

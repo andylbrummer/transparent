@@ -173,6 +173,7 @@ export async function createPlanetDiscsLayer(context: LayerContext): Promise<Lay
         uRingColor: { value: new THREE.Vector3(...RING_COLOR) },
         uRingGain: { value: RING_GAIN },
         uObserverUp: context.skyUniforms.uObserverUp,
+        uHorizonSin: context.skyUniforms.uHorizonSin,
         uBelowHorizon: context.skyUniforms.uBelowHorizon,
       },
       transparent: true,

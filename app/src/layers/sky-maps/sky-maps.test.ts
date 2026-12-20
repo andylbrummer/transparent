@@ -15,6 +15,8 @@ function fakeContext(): { context: LayerContext; skyRoot: THREE.Group; setStatus
     skyRoot,
     skyUniforms: {
       uObserverUp: { value: new THREE.Vector3(0, 0, 1) },
+      uHorizonSin: { value: 0 },
+      uEarthC: { value: 2e7 },
       uBelowHorizon: { value: 0.3 },
       uEarthShown: { value: 1 },
       uStarLight: { value: 1 },

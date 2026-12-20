@@ -59,6 +59,7 @@ function fragmentShader(negative: boolean): string {
   uniform float uFloor;
   uniform float uGain;
   uniform vec3 uObserverUp;
+  uniform float uHorizonSin;
   uniform float uBelowHorizon;
   varying vec2 vUv;
   varying vec3 vWorldDir;
@@ -82,7 +83,7 @@ function fragmentShader(negative: boolean): string {
     // A HiPS image has HEALPix v along its rows and u down its columns; the bitmap's first row is t = 0.
     vec2 t = vec2(w.y, w.x);
     vec3 c = texture2D(uMap, t).rgb;
-    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp)));
+    float horizon = mix(uBelowHorizon, 1.0, smoothstep(-0.005, 0.005, dot(normalize(vWorldDir), uObserverUp) - uHorizonSin));
 #ifdef NEGATIVE
     // Sky is near white in the negative, the brightest galaxy cores about 0.3; a saturated star is black too and
     // is left out with the no-data, so the sky map's own star shows there.
@@ -311,6 +312,7 @@ export function createSurveyLayer(context: LayerContext, spec: SurveySpec, cover
             uFloor: { value: spec.floor },
             uGain: { value: spec.gain },
             uObserverUp: context.skyUniforms.uObserverUp,
+      uHorizonSin: context.skyUniforms.uHorizonSin,
             uBelowHorizon: context.skyUniforms.uBelowHorizon,
           },
           transparent: true,

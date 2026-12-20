@@ -54,6 +54,21 @@ const VERTEX_SHADER = `
   }
 `;
 
+/** Strongest the near side of the surface is drawn, raised: a map over the interior, not a lid on it. */
+export const NEAR_SURFACE_MAX = 0.3;
+/** Eye heights in metres over which the near surface fades in: none at 2 km, all of NEAR_SURFACE_MAX by 50 km. */
+const NEAR_SURFACE_FADE_M = { start: 2_000, end: 50_000 } as const;
+
+/**
+ * How strongly the ground under a raised eye is drawn, 0 to NEAR_SURFACE_MAX: eased in the logarithm of the height.
+ * By 2 km the rays below the horizon meet the ground tens of kilometres off, so a map, not a single texel, fills it.
+ */
+export function nearSurfaceStrength(heightM: number): number {
+  if (!(heightM > NEAR_SURFACE_FADE_M.start)) return 0;
+  const t = Math.min(1, Math.log(heightM / NEAR_SURFACE_FADE_M.start) / Math.log(NEAR_SURFACE_FADE_M.end / NEAR_SURFACE_FADE_M.start));
+  return NEAR_SURFACE_MAX * t * t * (3 - 2 * t);
+}
+
 const FRAGMENT_SHADER = `
   precision highp float;
   varying vec2 vUv;
@@ -88,6 +103,8 @@ const FRAGMENT_SHADER = `
   // Sine of the horizon's elevation (negative: a dip below level), from the
   // CPU - in float32, 1 - (R / |camera|)^2 at eye height rounds to zero.
   uniform float uHorizonSin;
+  // How strongly the near side of the surface is drawn: 0 on the ground, rising as the eye is raised (nearSurfaceStrength).
+  uniform float uNearSurface;
   // Angle one pixel subtends, so the horizon line stays a pixel wide at any zoom.
   uniform float uPixelAngle;
   // HORIZON_ALPHA while the horizon line is shown, 0 while the whole sky is.
@@ -130,7 +147,7 @@ const FRAGMENT_SHADER = `
   }
 
   // Composite one boundary crossing into the running colour/transmittance.
-  void shadeBoundary(int i, vec3 p, vec3 rd, inout vec3 color, inout float trans) {
+  void shadeBoundary(int i, vec3 p, vec3 rd, float strength, inout vec3 color, inout float trans) {
     vec3 n = normalize(p);
     float rim = pow(1.0 - abs(dot(n, rd)), 3.0);
     vec3 tint;
@@ -152,9 +169,9 @@ const FRAGMENT_SHADER = `
         vec3 lights = texel * mix(0.6, 1.0, smoothstep(0.25, 0.6, glow)) + vec3(1.0, 0.78, 0.45) * smoothstep(0.3, 0.95, glow);
         tint = mix(tint, min(lights, vec3(1.0)), night * mix(0.78, 1.0, smoothstep(0.3, 0.7, glow)));
       }
-      // Only ever reached on exit: the far side, the destination of the
-      // view, shown nearly opaque.
-      a = 0.9 * uLayerShown[i];
+      // On exit the far side, the destination of the view, shown nearly
+      // opaque; on entry, with the eye raised, the ground under the viewer.
+      a = 0.9 * uLayerShown[i] * strength;
     } else {
       // Glass shells: clear face-on - eight face-on crossings of even a few
       // percent each stack into a haze over the far side - so only the rim,
@@ -178,18 +195,23 @@ const FRAGMENT_SHADER = `
 
     // Concentric spheres: every entry precedes every exit, entries run
     // outer to inner and exits inner to outer, so no sort is needed.
-    // The surface entry is skipped: the ground underfoot is glass. Every ray
-    // below the horizon enters within ~4 km of the user, so shading it would
-    // tint the whole view with one local texel and hide nearby continents.
+    // On the ground the surface entry is skipped: the ground underfoot is
+    // glass. Every ray below the horizon enters within ~4 km of the user, so
+    // shading it would tint the whole view with one local texel and hide
+    // nearby continents. Raised, the ground under the viewer is a map, and
+    // drawn faintly over what lies beneath it.
+    if (uNearSurface > 0.0 && intersect(b, uLayerC[SURFACE], tEnter, tExit) && tEnter > 0.0) {
+      shadeBoundary(SURFACE, ro + rd * tEnter, rd, uNearSurface, color, trans);
+    }
     for (int k = 1; k < LAYERS; k++) {
       int i = LAYERS - 1 - k;
       if (intersect(b, uLayerC[i], tEnter, tExit) && tEnter > 0.0) {
-        shadeBoundary(i, ro + rd * tEnter, rd, color, trans);
+        shadeBoundary(i, ro + rd * tEnter, rd, 1.0, color, trans);
       }
     }
     for (int i = 0; i < LAYERS; i++) {
       if (intersect(b, uLayerC[i], tEnter, tExit) && tExit > 0.0) {
-        shadeBoundary(i, ro + rd * tExit, rd, color, trans);
+        shadeBoundary(i, ro + rd * tExit, rd, 1.0, color, trans);
       }
     }
     color += trans * SPACE;
@@ -265,6 +287,7 @@ export class GlobeRenderer {
       uNightReady: { value: 0 },
       uSunDirection: { value: new THREE.Vector3(1, 0, 0) },
       uHorizonSin: { value: 0 },
+      uNearSurface: { value: 0 },
       uPixelAngle: { value: 0.002 },
       uHorizonAlpha: { value: HORIZON_ALPHA },
       uSkyline: { value: this.skylineTexture },
@@ -450,6 +473,7 @@ export class GlobeRenderer {
     const surfaceRadius = this.layerRadii[LAYER_COUNT - 1];
     const tangentSq = Math.max(0, 1 - (surfaceRadius * surfaceRadius) / distanceSq);
     this.material.uniforms.uHorizonSin.value = -Math.sqrt(tangentSq);
+    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(Math.sqrt(distanceSq) - surfaceRadius);
 
     // Runs every frame: reuse the scratch matrix rather than allocating.
     this.rotation.makeRotationFromQuaternion(camera.quaternion);

@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import type { SkyUniforms } from '../layers/types';
+import { EARTH_COVER_GLSL } from './earth-cover';
 import { RENDER_ORDER } from './order';
 
 /** How faint things seen through the Earth are, against the same in the sky. */
@@ -29,14 +30,15 @@ export interface SpaceDrawOptions {
 const LINE_VERTEX = `
   attribute float aAlpha;
   attribute vec3 aColor;
-  uniform vec3 uObserverUp;
+  uniform float uEarthC;
   uniform float uBelow;
   uniform float uEarthShown;
   varying vec4 vColor;
+  ${EARTH_COVER_GLSL}
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
-    // Faded over 20 km either side of the horizon plane rather than stepped: a segment's ends interpolate.
-    float above = smoothstep(-2.0e4, 2.0e4, dot(world.xyz - cameraPosition, uObserverUp));
+    // Faded over 20 km either side of the Earth's surface rather than stepped: a segment's ends interpolate.
+    float above = inSight(world.xyz, cameraPosition, uEarthC, 2.0e4);
     vColor = vec4(aColor, aAlpha * mix(mix(1.0, uBelow, uEarthShown), 1.0, above));
     gl_Position = projectionMatrix * viewMatrix * world;
   }
@@ -67,7 +69,7 @@ export class SpaceLines {
       vertexShader: LINE_VERTEX,
       fragmentShader: LINE_FRAGMENT,
       uniforms: {
-        uObserverUp: uniforms.uObserverUp,
+        uEarthC: uniforms.uEarthC,
         uBelow: { value: options.belowHorizon ?? SEEN_THROUGH_EARTH },
         uEarthShown: uniforms.uEarthShown,
         uOpacity: { value: 1 },
@@ -106,14 +108,15 @@ export class SpaceLines {
 const MARKER_VERTEX = `
   attribute vec3 aColor;
   attribute float aSize;
-  uniform vec3 uObserverUp;
+  uniform float uEarthC;
   uniform float uBelow;
   uniform float uEarthShown;
   uniform float uPixelRatio;
   varying vec4 vColor;
+  ${EARTH_COVER_GLSL}
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
-    float above = step(0.0, dot(world.xyz - cameraPosition, uObserverUp));
+    float above = inSight(world.xyz, cameraPosition, uEarthC, 1.0);
     vColor = vec4(aColor, mix(mix(1.0, uBelow, uEarthShown), 1.0, above));
     gl_Position = projectionMatrix * viewMatrix * world;
     gl_PointSize = aSize * uPixelRatio;
@@ -156,7 +159,7 @@ export class SpaceMarkers {
       vertexShader: MARKER_VERTEX,
       fragmentShader: MARKER_FRAGMENT,
       uniforms: {
-        uObserverUp: uniforms.uObserverUp,
+        uEarthC: uniforms.uEarthC,
         uPixelRatio: uniforms.uPixelRatio,
         uBelow: { value: options.belowHorizon ?? SEEN_THROUGH_EARTH },
         uEarthShown: uniforms.uEarthShown,
