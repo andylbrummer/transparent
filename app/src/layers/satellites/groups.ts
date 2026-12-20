@@ -82,7 +82,7 @@ const EARTH_OBS_FIRST = /^(NOAA \d+|SUOMI NPP|METOP-|LANDSAT \d|TERRA$|AQUA$|AUR
 export const LAYER_SPECS: Readonly<Record<string, LayerSpec>> = {
   'sat-stations': {
     sources: [{ group: 'stations', color: [1, 0.95, 0.78] }],
-    sizePx: 6,
+    sizePx: 8,
     labelRank: 6.31,
     labelColor: '#fff2c8',
     naming: (record) =>
@@ -94,8 +94,8 @@ export const LAYER_SPECS: Readonly<Record<string, LayerSpec>> = {
     orbit: (_record, named) => named !== null,
   },
   'sat-visual': {
-    sources: [{ group: 'visual', color: [0.93, 0.95, 1] }],
-    sizePx: 5,
+    sources: [{ group: 'visual', color: [1, 0.78, 0.4] }],
+    sizePx: 7,
     labelRank: 6.38,
     labelColor: '#dfe6ff',
     naming: (record) =>
@@ -163,8 +163,8 @@ export const LAYER_SPECS: Readonly<Record<string, LayerSpec>> = {
     orbit: (_record, named) => named !== null,
   },
   'sat-starlink': {
-    sources: [{ group: 'starlink', color: [0.72, 0.8, 0.95] }],
-    sizePx: 2.6,
+    sources: [{ group: 'starlink', color: [0.3, 0.85, 1] }],
+    sizePx: 3.6,
     labelRank: 9,
     labelColor: '#fff',
     naming: noName,
@@ -172,7 +172,7 @@ export const LAYER_SPECS: Readonly<Record<string, LayerSpec>> = {
   },
   'sat-oneweb': {
     sources: [{ group: 'oneweb', color: [1, 0.72, 0.5] }],
-    sizePx: 3,
+    sizePx: 4.2,
     labelRank: 9,
     labelColor: '#fff',
     naming: noName,
@@ -180,7 +180,7 @@ export const LAYER_SPECS: Readonly<Record<string, LayerSpec>> = {
   },
   'sat-iridium': {
     sources: [{ group: 'iridium-NEXT', color: [0.72, 0.92, 0.5] }],
-    sizePx: 4,
+    sizePx: 5,
     labelRank: 9,
     labelColor: '#fff',
     naming: noName,
@@ -193,7 +193,7 @@ export const LAYER_SPECS: Readonly<Record<string, LayerSpec>> = {
       { group: 'iridium-33-debris', color: [1, 0.75, 0.3] },
       { group: 'cosmos-1408-debris', color: [0.88, 0.4, 0.9] },
     ],
-    sizePx: 2.4,
+    sizePx: 3.4,
     labelRank: 9,
     labelColor: '#fff',
     naming: noName,

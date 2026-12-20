@@ -28,15 +28,15 @@ const ROWS: readonly Row[] = [
   [
     'sat-gnss',
     'Navigation satellites (GPS, Galileo, GLONASS, BeiDou)',
-    'GPS gold · Galileo blue · GLONASS red · BeiDou green · most in shells 19,100 – 23,200 km up, each satellite with its orbit',
+    'GPS gold · Galileo blue · GLONASS red · BeiDou green · most in shells 19,100 – 23,200 km up, each satellite with the way it is heading',
     stops('#ffd24d', '#66b3ff', '#ff7366', '#80f299'),
   ],
   ['sat-geo', 'Geostationary belt', 'the ring 35,786 km over the equator: weather, relay and television satellites, each over one longitude'],
   ['sat-earth-obs', 'Weather and Earth-observing satellites', `NOAA, MetOp, Landsat, Terra, Aqua, Sentinel and the rest · ${COMMON}`],
-  ['sat-science', 'Space telescopes and science satellites', `Hubble, Chandra, XMM-Newton, Fermi, NuSTAR… with their orbits · ${COMMON}`],
+  ['sat-science', 'Space telescopes and science satellites', `Hubble, Chandra, XMM-Newton, Fermi, NuSTAR… with the way each is heading · ${COMMON}`],
   ['sat-starlink', 'Starlink', `every Starlink satellite in the catalogue, about 11,000 · ${COMMON}`],
   ['sat-oneweb', 'OneWeb', `the OneWeb constellation, 1,200 km up in polar orbits · ${COMMON}`],
-  ['sat-iridium', 'Iridium', `Iridium NEXT: six polar planes 780 km up, with their orbits · ${COMMON}`],
+  ['sat-iridium', 'Iridium', `Iridium NEXT: six polar planes 780 km up, each with the way it is heading · ${COMMON}`],
   [
     'sat-debris',
     'Debris clouds',

@@ -58,6 +58,12 @@ export const STALE_AGE_DAYS = 14;
 /** The Sun this far below the user's horizon (sine of 6°): dark enough to see satellites. */
 const DARK_SUN_SINE = Math.sin((-6 * Math.PI) / 180);
 
+/** Colour of a satellite in the Earth's shadow, against one in sunlight: told apart, but never lost among the stars. */
+const IN_SHADOW = 0.7;
+/** More orbits than this in a layer are cut to the share of a revolution just ahead of the satellite. */
+const CROWDED_ORBITS = 12;
+const CROWDED_ARC = 0.05;
+
 const POINT_VERTEX = `
   attribute vec3 aVelocity;
   attribute float aTime;
@@ -82,7 +88,7 @@ const POINT_VERTEX = `
     float lit = along >= 0.0 ? 1.0 : smoothstep(${EARTH_RADIUS_M.toFixed(1)} + along * ${UMBRA_TAPER.toFixed(8)}, ${EARTH_RADIUS_M.toFixed(1)} - along * ${PENUMBRA_FLARE.toFixed(8)}, perp);
     vec4 world = modelMatrix * vec4(p, 1.0);
     float above = step(0.0, dot(world.xyz - cameraPosition, uObserverUp));
-    vColor = aColor * mix(0.5, 1.0, lit);
+    vColor = aColor * mix(${IN_SHADOW.toFixed(2)}, 1.0, lit);
     // A satellite that never propagated (decayed, or elements too old) stays at the origin, unseen.
     vAlpha = mix(mix(1.0, ${SEEN_THROUGH_EARTH.toFixed(2)}, uEarthShown), 1.0, above) * step(1.0, r);
     gl_Position = projectionMatrix * viewMatrix * world;
@@ -216,14 +222,15 @@ export async function createSatelliteLayer(context: LayerContext, id: string): P
   if (orbiting.length > 0) {
     const alphas = new Float32Array(orbiting.length * ORBIT_SEGMENTS * 2);
     const lineColors = new Float32Array(orbiting.length * ORBIT_SEGMENTS * 6);
-    // Many orbits in one shell (a navigation constellation) overlap into planes: keep each faint.
-    const strength = orbiting.length > 12 ? 0.3 : 0.75;
+    // Many whole orbits in one shell (a navigation constellation) cross into a tangle: there each satellite has only
+    // the stretch just ahead of it, which says where it is going.
+    const crowded = orbiting.length > CROWDED_ORBITS;
     orbiting.forEach((satelliteIndex, o) => {
       const color = spec.sources[satellites[satelliteIndex].sourceIndex].color;
       for (let v = 0; v < ORBIT_SEGMENTS * 2; v++) {
         // Brightest just ahead of the satellite, fading round to where it has just been.
         const along = ((v + 1) >> 1) / ORBIT_SEGMENTS;
-        alphas[o * ORBIT_SEGMENTS * 2 + v] = strength * (1 - 0.8 * along);
+        alphas[o * ORBIT_SEGMENTS * 2 + v] = crowded ? 0.8 * Math.max(0, 1 - along / CROWDED_ARC) : 0.75 * (1 - 0.8 * along);
         lineColors.set(color, (o * ORBIT_SEGMENTS * 2 + v) * 3);
       }
     });
@@ -408,7 +415,7 @@ export async function createSatelliteLayer(context: LayerContext, id: string): P
       material.uniforms.uDark.value = sineAltitude < DARK_SUN_SINE ? 1 : 0;
 
       const next = elementsStatus(origin, medianEpochMs, dateMs);
-      opacity.value = Math.abs(dateMs - medianEpochMs) > STALE_AGE_DAYS * 86400000 ? 0.55 : 1;
+      opacity.value = Math.abs(dateMs - medianEpochMs) > STALE_AGE_DAYS * 86400000 ? 0.8 : 1;
       lines?.setOpacity(opacity.value);
       if (next.text !== status) {
         status = next.text;
