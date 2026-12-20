@@ -70,6 +70,10 @@ describe('volcanoMarkers', () => {
 });
 
 describe('volcano labels', () => {
+  it('read a name the way it is said, not the way an index files it', () => {
+    expect(volcanoLabelText('Fournaise, Piton de la', 2026, 2632)).toBe('▲ Piton de la Fournaise · 2026 · 2,632 m');
+  });
+
   it('carry the last eruption and the summit height', () => {
     expect(volcanoLabelText('Etna', 2026, 3357)).toBe('▲ Etna · 2026 · 3,357 m');
     expect(volcanoLabelText('West Eifel Volcanic Field', -8300, 600)).toBe('▲ West Eifel Volcanic Field · 8300 BCE · 600 m');

@@ -88,6 +88,17 @@ export class CompassBar {
   private readonly up = new THREE.Vector3();
   private bearing: number | null = null;
   private lastLayoutKey = '';
+  private measuredWidth = NaN;
+  private height = 0;
+
+  /** How much of the top of the view it stands over, CSS px: read once per size of the window, since asking makes the page lay out. */
+  heightPx(widthCss: number): number {
+    if (widthCss !== this.measuredWidth) {
+      this.measuredWidth = widthCss;
+      this.height = this.root.offsetHeight;
+    }
+    return this.height;
+  }
 
   constructor(parent: HTMLElement) {
     this.root = document.createElement('div');

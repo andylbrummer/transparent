@@ -79,7 +79,7 @@ export async function createAirportLayer(context: LayerContext): Promise<LayerIn
   const data = await context.fetchJson<{ airports: readonly Airport[] }>(context.assetUrl('geo/airports.json'));
   const [hubs, rest] = airportLabels(data.airports);
   return assembleLayer(context, 'airports', airportMarkers(data.airports), [
-    { rank: FEATURED_RANK + 0.1, style: { fontPx: 10, color: AIRPORT_STYLE.labelColor, bold: true, offsetYPx: 9 }, labels: hubs },
+    { rank: FEATURED_RANK + 0.1, style: { fontPx: 10, color: AIRPORT_STYLE.labelColor, bold: true, offsetYPx: 9 }, terse: false, labels: hubs },
     { rank: OTHER_RANK + 0.1, style: { fontPx: 9, color: AIRPORT_STYLE.labelColor, offsetYPx: 8 }, labels: rest },
   ]);
 }

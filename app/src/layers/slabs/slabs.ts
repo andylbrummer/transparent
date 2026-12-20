@@ -263,6 +263,7 @@ export async function createSlabLayer(context: LayerContext): Promise<LayerInsta
       rank: LABEL_KIND_ORDER.length,
       style: { fontPx: 9, color: '#f2f2f2' },
       frame: 'earth',
+      zoomedOnly: true,
       labels: slabDepthLabels(grids),
     }),
   ];

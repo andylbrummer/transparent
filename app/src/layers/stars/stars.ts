@@ -80,6 +80,7 @@ export async function createStarLayer(context: LayerContext): Promise<LayerInsta
     frame: 'sky',
     // The stars are on from the start: looking down, their names would lie all over the Earth.
     belowHorizon: 'zoomed',
+    reference: true,
     labels: starLabels(data),
   });
   return {

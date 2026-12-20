@@ -183,17 +183,29 @@ export async function createDepthLadderLayer(context: LayerContext): Promise<Lay
   const valueStyle = { fontPx: 11, color: '#e6f1ff', offsetYPx: -LABEL_CLEARANCE_PX };
   // Deepest first: where the view is crowded the far rungs keep their names.
   const deepestFirst = [...data.rungs].reverse();
+  const rungNames = (wanted: (rung: Rung) => boolean): GroupLabel[] =>
+    deepestFirst.flatMap((rung, i) => (wanted(rung) ? [{ text: rungNameText(rung), priority: i + 1, position: namePoints[i + 1] }] : []));
   const rungGroups = [
     context.addLabels({
       rank,
       style: nameStyle,
       frame: 'earth',
-      labels: deepestFirst.map((rung, i): GroupLabel => ({ text: rungNameText(rung), priority: i + 1, position: namePoints[i + 1] })),
+      labels: rungNames((rung) => Boolean(rung.name)),
+    }),
+    context.addLabels({
+      rank,
+      style: nameStyle,
+      frame: 'earth',
+      // The round depths between the named boundaries: tick marks, for a closer look.
+      zoomedOnly: true,
+      labels: rungNames((rung) => !rung.name),
     }),
     context.addLabels({
       rank,
       style: valueStyle,
       frame: 'earth',
+      // Figures for a closer look: in a wide view the rings carry their names alone.
+      zoomedOnly: true,
       labels: deepestFirst.map((rung, i): GroupLabel => ({ text: rungValuesText(rung), priority: i + 1.5, position: valuePoints[i + 1] })),
     }),
   ];

@@ -83,10 +83,17 @@ export function volcanoMarkers(data: VolcanoData): GeoMarker[] {
   return markers.sort((a, b) => b.order - a.order);
 }
 
+/** The source files names for an index, "Fournaise, Piton de la": on a map they read "Piton de la Fournaise". */
+export function volcanoName(indexed: string): string {
+  const [main, ...before] = indexed.split(', ');
+  return before.length === 1 ? `${before[0]} ${main}` : indexed;
+}
+
 /** "▲ Etna · 2026 · 3,357 m"; without a dated eruption, "▲ Name · 1,234 m". */
 export function volcanoLabelText(name: string, lastYear: number | null, elevationM: number): string {
   const height = `${elevationM.toLocaleString('en-US')} m`;
-  return lastYear === null ? `▲ ${name} · ${height}` : `▲ ${name} · ${formatYear(lastYear)} · ${height}`;
+  const shown = volcanoName(name);
+  return lastYear === null ? `▲ ${shown} · ${height}` : `▲ ${shown} · ${formatYear(lastYear)} · ${height}`;
 }
 
 /** [recently active, the next MAX_OTHER_LABELS by date of last eruption]. */

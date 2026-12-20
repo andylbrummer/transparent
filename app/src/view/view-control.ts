@@ -606,7 +606,7 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     marks.get(key)?.group.remove();
     const position = markPosition(direction, new THREE.Vector3());
     // Not findable: a mark is a name put on a thing, not a second thing of that name for a label target to stumble on.
-    const group = deps.addLabels({ rank: MARK_RANK, style: MARK_STYLE, frame: 'earth', findable: false, labels: [{ text, priority: 0, position }] });
+    const group = deps.addLabels({ rank: MARK_RANK, style: MARK_STYLE, frame: 'earth', findable: false, terse: false, labels: [{ text, priority: 0, position }] });
     marks.set(key, { target, position, group });
   }
 

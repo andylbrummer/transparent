@@ -69,14 +69,14 @@ export interface LabelData {
 /** Font size per kind, in CSS pixels; width is estimated from it. */
 const FONT_PX: Readonly<Record<LabelKind, number>> = {
   country: 12,
-  state: 11,
-  city: 11,
-  plate: 12,
-  deep: 11,
-  hotspot: 11,
-  quake: 10,
-  subduction: 10,
-  volcano: 10,
+  state: 12,
+  city: 12,
+  plate: 13,
+  deep: 12,
+  hotspot: 12,
+  quake: 12,
+  subduction: 12,
+  volcano: 12,
 };
 /** Kinds drawn uppercase and letter-spaced, so wider glyphs. */
 const WIDE_KINDS: ReadonlySet<LabelKind> = new Set(['country', 'plate']);
@@ -84,9 +84,22 @@ const WIDE_KINDS: ReadonlySet<LabelKind> = new Set(['country', 'plate']);
 const GLYPH_WIDTH_EM = 0.62;
 /** Uppercase, letter-spaced names (WIDE_KINDS): wider glyphs. */
 const COUNTRY_GLYPH_WIDTH_EM = 0.78;
-const LABEL_PADDING_PX = 4;
-/** Bounds per-frame DOM writes; past this the view is unreadable anyway. */
+const LABEL_PADDING_PX = 8;
+/** Less above and below: a name under a marker and one over it must both fit. */
+const LABEL_PADDING_Y_PX = 2;
+/** Names that only give bearings: places. A layer marks its own with `reference`. */
+const REFERENCE_KINDS: ReadonlySet<LabelKind> = new Set(['country', 'state', 'city']);
+/** A lazy layer's names against the size its style asks for: legible on a phone, now that fewer are shown. */
+const GROUP_FONT_SCALE = 1.25;
+/** Bounds per-frame DOM writes; past this the view is unreadable anyway. Reached only when zoomed in (ZOOMED_FOV_DEG). */
 export const MAX_VISIBLE_LABELS = 48;
+/** In a wide view: as many names on the Earth, and on the sky, as can be read rather than as many as fit. */
+export const WIDE_VISIBLE_LABELS = 22;
+export const WIDE_VISIBLE_SKY_LABELS = 16;
+/** Of those, how many may be bearings - countries, bright stars - while the view is about something else (setSubject). */
+export const REFERENCE_LABELS = 7;
+export const REFERENCE_SKY_LABELS = 5;
+const REFERENCE_OPACITY = 0.6;
 /**
  * Sky names have their own allowance: looking down, the ground alone fills
  * MAX_VISIBLE_LABELS, and the Sun or Moon behind the planet would go unnamed.
@@ -98,8 +111,8 @@ export const MAX_VISIBLE_SKY_LABELS = 32;
  * it gets a handful of names - Sun, Moon, planets first - not a chart.
  */
 export const MAX_SKY_LABELS_THROUGH_EARTH = 6;
-/** Narrower than this, the view is a study of one patch: the sky below the horizon is named in full. */
-export const SKY_ZOOMED_FOV_DEG = 30;
+/** Narrower than this, the view is a study of one patch: everything in it is named, in full. */
+export const ZOOMED_FOV_DEG = 30;
 /** Opacity of a sky name below the horizon, echoing the dimmed sky it names. */
 const THROUGH_EARTH_OPACITY = 0.62;
 
@@ -161,7 +174,7 @@ export interface LabelGroupSpec {
   /**
    * What happens below the horizon, where the name is seen through the
    * planet. 'few' (default): it competes for MAX_SKY_LABELS_THROUGH_EARTH.
-   * 'zoomed': it waits until the view is narrower than SKY_ZOOMED_FOV_DEG -
+   * 'zoomed': it waits until the view is narrower than ZOOMED_FOV_DEG -
    * for a layer that is on from the start and would otherwise put star
    * names over the default view of the Earth. Ignored for 'earth'.
    */
@@ -171,6 +184,16 @@ export interface LabelGroupSpec {
    * guide's own marks: a mark put on M31 is not a second M31 to choose from.
    */
   readonly findable?: boolean;
+  /** Names that only give bearings, as a star map's star names do: few and faint while the view is about something else. */
+  readonly reference?: boolean;
+  /**
+   * In a wide view show the name alone, without the figures that follow it
+   * (" · 2026 · 3,357 m"): they come back with a closer look. True unless
+   * set false, for a text whose first part does not stand for the whole.
+   */
+  readonly terse?: boolean;
+  /** Show these only when zoomed in: figures beside something already named. */
+  readonly zoomedOnly?: boolean;
   readonly labels: readonly GroupLabel[];
 }
 
@@ -196,6 +219,8 @@ interface GroupState {
   readonly frame: LabelFrame;
   readonly zoomedOnlyBelowHorizon: boolean;
   readonly findable: boolean;
+  readonly reference: boolean;
+  readonly zoomedOnly: boolean;
   visible: boolean;
 }
 
@@ -210,7 +235,12 @@ interface PlacedLabel {
   readonly priority: number;
   readonly element: HTMLElement;
   readonly position: THREE.Vector3;
-  readonly halfWidth: number;
+  /** The text in full, and in a wide view; one string where they are the same. */
+  readonly fullText: string;
+  readonly wideText: string;
+  /** Width of one character, CSS px. */
+  readonly glyphPx: number;
+  halfWidth: number;
   readonly halfHeight: number;
   /** Added to the projected y: the text's offset from its point. */
   readonly offsetY: number;
@@ -226,8 +256,8 @@ interface PlacedLabel {
   twinX: number;
   twinY: number;
   visible: boolean;
-  /** Drawn faint: a sky name below the horizon. */
-  dimmed: boolean;
+  /** Its opacity now: less than 1 for a sky name seen through the Earth, or a name that only gives bearings. */
+  opacity: number;
   /** The right eye's copy, created on the first setStereo(true). */
   twin: HTMLElement | null;
   twinVisible: boolean;
@@ -254,7 +284,7 @@ export function labelText(label: PlaceLabel): string {
 export function estimateLabelSize(label: PlaceLabel): { width: number; height: number } {
   const font = FONT_PX[label.kind];
   const em = WIDE_KINDS.has(label.kind) ? COUNTRY_GLYPH_WIDTH_EM : GLYPH_WIDTH_EM;
-  return { width: labelText(label).length * font * em + LABEL_PADDING_PX, height: font * 1.3 + LABEL_PADDING_PX };
+  return { width: labelText(label).length * font * em + LABEL_PADDING_PX, height: font * 1.3 + LABEL_PADDING_Y_PX };
 }
 
 /** Stable rank order: by kind, then the source's priority, then source order. */
@@ -262,6 +292,9 @@ export function rankLabels(labels: readonly PlaceLabel[]): PlaceLabel[] {
   const rank = (kind: LabelKind): number => LABEL_KIND_ORDER.indexOf(kind);
   return [...labels].sort((a, b) => rank(a.kind) - rank(b.kind) || a.priority - b.priority);
 }
+
+/** Where a name ends and its figures begin: "Etna · 2026 · 3,357 m". */
+const DETAIL_SEPARATOR = ' · ';
 
 /** A marker before a group label's name: a symbol and a space, as "▲ Etna" or "• Lima". */
 const LEADING_MARKER = /^[^\p{L}\p{N}]+\s+/u;
@@ -297,6 +330,11 @@ export class LabelLayer {
   /** Cosine of the spyglass hole's radius; 2 (no direction that close) with none. */
   private holeCos = 2;
   private skyBelowHorizon: SkyBelowHorizon = 'through-earth';
+  private earthSubject = false;
+  private skySubject = false;
+  private topInset = 0;
+  /** Whether the names stand in full, as in a zoomed view: terse ones change over with the zoom. */
+  private inFull = true;
   private readonly boxes: number[] = [];
   private readonly hiddenKinds = new Set<LabelKind>();
   private rightEyeContainer: HTMLElement | null = null;
@@ -336,6 +374,9 @@ export class LabelLayer {
         priority: label.priority,
         element,
         position,
+        fullText: labelText(label),
+        wideText: labelText(label),
+        glyphPx: FONT_PX[label.kind] * (WIDE_KINDS.has(label.kind) ? COUNTRY_GLYPH_WIDTH_EM : GLYPH_WIDTH_EM),
         halfWidth: size.width / 2,
         halfHeight: size.height / 2,
         offsetY: 0,
@@ -347,7 +388,7 @@ export class LabelLayer {
         twinX: NaN,
         twinY: NaN,
         visible: false,
-        dimmed: false,
+        opacity: 1,
         twin,
         twinVisible: false,
       };
@@ -391,6 +432,21 @@ export class LabelLayer {
   }
 
   /**
+   * Whether the view is about something on the Earth, or on the sky, beyond
+   * the places and stars themselves (ui/emphasis): then those keep a few
+   * names, faint, and leave the room to it.
+   */
+  setSubject(subject: { readonly earthSubject: boolean; readonly skySubject: boolean }): void {
+    this.earthSubject = subject.earthSubject;
+    this.skySubject = subject.skySubject;
+  }
+
+  /** CSS px at the top of the view where something stands over the names (the compass bar): none is placed there. */
+  setTopInset(px: number): void {
+    this.topInset = px;
+  }
+
+  /**
    * How the sky below the horizon is being drawn. Hidden, there is nothing
    * to name: the sky's labels stop at the horizon with it, though things in
    * 'space' are drawn either way. Through the Earth, a few names, faint.
@@ -409,16 +465,21 @@ export class LabelLayer {
       frame: spec.frame,
       zoomedOnlyBelowHorizon: spec.belowHorizon === 'zoomed',
       findable: spec.findable ?? true,
+      reference: spec.reference ?? false,
+      zoomedOnly: spec.zoomedOnly ?? false,
       visible: true,
     };
     const style = spec.style;
-    const em = style.wide ? COUNTRY_GLYPH_WIDTH_EM : GLYPH_WIDTH_EM;
+    const fontPx = style.fontPx * GROUP_FONT_SCALE;
+    const glyphPx = fontPx * (style.wide ? COUNTRY_GLYPH_WIDTH_EM : GLYPH_WIDTH_EM);
     const added: PlacedLabel[] = spec.labels.map((label) => {
+      const wideText = (spec.terse ?? true) ? label.text.split(DETAIL_SEPARATOR, 1)[0] : label.text;
+      const text = this.inFull ? label.text : wideText;
       const element = document.createElement('div');
       element.className = style.ring ? 'place-label place-label--ring' : 'place-label';
-      element.textContent = label.text;
+      element.textContent = text;
       element.style.display = 'none';
-      element.style.fontSize = `${style.fontPx}px`;
+      element.style.fontSize = `${fontPx.toFixed(2)}px`;
       element.style.color = style.color;
       if (style.italic) element.style.fontStyle = 'italic';
       if (style.bold) element.style.fontWeight = '600';
@@ -441,10 +502,13 @@ export class LabelLayer {
         priority: label.priority,
         element,
         position: label.position,
-        halfWidth: (label.text.length * style.fontPx * em + LABEL_PADDING_PX) / 2,
+        fullText: label.text,
+        wideText,
+        glyphPx,
+        halfWidth: (text.length * glyphPx + LABEL_PADDING_PX) / 2,
         // A ring and the text under it lie within 2.6em of the point, above and
         // below: no other name may sit on the ring or on its text.
-        halfHeight: style.ring ? style.fontPx * 2.6 + LABEL_PADDING_PX / 2 : (style.fontPx * 1.3 + LABEL_PADDING_PX) / 2,
+        halfHeight: style.ring ? fontPx * 2.6 + LABEL_PADDING_Y_PX / 2 : (fontPx * 1.3 + LABEL_PADDING_Y_PX) / 2,
         offsetY: style.offsetYPx ?? 0,
         extentDeg: label.extentDeg ?? null,
         target: null,
@@ -454,7 +518,7 @@ export class LabelLayer {
         twinX: NaN,
         twinY: NaN,
         visible: false,
-        dimmed: false,
+        opacity: 1,
         twin,
         twinVisible: false,
       };
@@ -526,7 +590,7 @@ export class LabelLayer {
    */
   nameNearestViewCenter(camera: THREE.Camera, maxAngleRad: number): string | null {
     const best = this.nearestViewCenter(camera, maxAngleRad, () => true);
-    return best ? (best.element.textContent ?? best.name) : null;
+    return best ? best.fullText : null;
   }
 
   /** The shown name on the sky nearest the view's centre, within `maxAngleRad` of it, as a spyglass target. */
@@ -535,7 +599,7 @@ export class LabelLayer {
     if (!best) return null;
     best.target ??= {
       key: best,
-      name: best.element.textContent ?? best.name,
+      name: best.fullText,
       extentDeg: best.extentDeg,
       // ICRS turned onto the world by this frame's sky rotation: the sky turns under a long look.
       directionInto: (out) => out.copy(best.position).applyMatrix4(this.skyRotation).normalize(),
@@ -600,9 +664,16 @@ export class LabelLayer {
     let shown = 0;
     let shownSky = 0;
     let shownThroughEarth = 0;
+    let shownReference = 0;
+    let shownSkyReference = 0;
     // The observer's zenith: the camera stands on the surface, the Earth's centre at the origin.
     this.up.copy(camera.position).normalize();
-    const zoomed = camera.fov < SKY_ZOOMED_FOV_DEG;
+    const zoomed = camera.fov < ZOOMED_FOV_DEG;
+    if (zoomed !== this.inFull) this.setInFull(zoomed);
+    const allowance = zoomed ? MAX_VISIBLE_LABELS : WIDE_VISIBLE_LABELS;
+    const skyAllowance = zoomed ? MAX_VISIBLE_SKY_LABELS : WIDE_VISIBLE_SKY_LABELS;
+    const referenceAllowance = this.earthSubject && !zoomed ? REFERENCE_LABELS : Infinity;
+    const skyReferenceAllowance = this.skySubject && !zoomed ? REFERENCE_SKY_LABELS : Infinity;
     const throughEarthAllowance = zoomed ? MAX_VISIBLE_SKY_LABELS : MAX_SKY_LABELS_THROUGH_EARTH;
 
     for (const placed of this.placed) {
@@ -610,10 +681,14 @@ export class LabelLayer {
       let below = false;
       let x = 0;
       let y = 0;
-      const enabled = placed.label ? !this.hiddenKinds.has(placed.label.kind) : placed.group!.visible;
+      const enabled = placed.label ? !this.hiddenKinds.has(placed.label.kind) : placed.group!.visible && (zoomed || !placed.group!.zoomedOnly);
       const frame = placed.group?.frame ?? 'earth';
       const sky = frame !== 'earth';
-      if ((sky ? shownSky < MAX_VISIBLE_SKY_LABELS : shown < MAX_VISIBLE_LABELS) && enabled) {
+      const reference = placed.label ? REFERENCE_KINDS.has(placed.label.kind) : placed.group!.reference;
+      const room = sky
+        ? shownSky < skyAllowance && (!reference || shownSkyReference < skyReferenceAllowance)
+        : shown < allowance && (!reference || shownReference < referenceAllowance);
+      if (room && enabled) {
         this.worldPoint(placed, camera);
         const inHole = this.holeCos <= 1 && this.toPoint.copy(this.view).sub(camera.position).normalize().dot(this.hole) > this.holeCos;
         if (sky) {
@@ -662,12 +737,18 @@ export class LabelLayer {
         if (sky) {
           shownSky++;
           if (below) shownThroughEarth++;
-        } else shown++;
-        if (below !== placed.dimmed) {
-          placed.dimmed = below;
-          const opacity = below ? String(THROUGH_EARTH_OPACITY) : '';
-          placed.element.style.opacity = opacity;
-          if (placed.twin) placed.twin.style.opacity = opacity;
+          if (reference) shownSkyReference++;
+        } else {
+          shown++;
+          if (reference) shownReference++;
+        }
+        const receding = reference && (sky ? this.skySubject : this.earthSubject);
+        const opacity = below ? THROUGH_EARTH_OPACITY : receding ? REFERENCE_OPACITY : 1;
+        if (opacity !== placed.opacity) {
+          placed.opacity = opacity;
+          const css = opacity === 1 ? '' : String(opacity);
+          placed.element.style.opacity = css;
+          if (placed.twin) placed.twin.style.opacity = css;
         }
       }
       if (show !== placed.visible) {
@@ -675,6 +756,18 @@ export class LabelLayer {
         placed.visible = show;
       }
       if (this.stereo && rightEye && placed.twin) this.placeTwin(placed, placed.twin, show, rightEye, width, height);
+    }
+  }
+
+  /** Give the terse names their figures, or take them away. */
+  private setInFull(inFull: boolean): void {
+    this.inFull = inFull;
+    for (const placed of this.placed) {
+      if (placed.fullText === placed.wideText) continue;
+      const text = inFull ? placed.fullText : placed.wideText;
+      placed.element.textContent = text;
+      if (placed.twin) placed.twin.textContent = text;
+      placed.halfWidth = (text.length * placed.glyphPx + LABEL_PADDING_PX) / 2;
     }
   }
 
@@ -713,7 +806,7 @@ export class LabelLayer {
     return (
       x + placed.halfWidth > 0 &&
       x - placed.halfWidth < width &&
-      y + placed.halfHeight > 0 &&
+      (this.topInset > 0 ? y - placed.halfHeight >= this.topInset : y + placed.halfHeight > 0) &&
       y - placed.halfHeight < height &&
       !this.overlapsPlaced(x, y, placed.halfWidth, placed.halfHeight)
     );

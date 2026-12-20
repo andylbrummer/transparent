@@ -64,7 +64,8 @@
         /* Names sit over the canvas but must never swallow drags. */
         pointer-events: none;
         font-family: system-ui, -apple-system, sans-serif;
-        text-shadow: 0 0 3px #000, 0 1px 2px #000;
+        /* A tight dark edge, doubled, then a soft one: names cross bright ice, cloud and the Milky Way. */
+        text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 5px #000, 0 1px 2px #000;
         white-space: nowrap;
       }
       /* Cardboard: each eye's labels clipped to its half of the screen. */
@@ -88,42 +89,42 @@
         color: #ffe2a0;
       }
       .place-label--state {
-        font-size: 11px;
+        font-size: 12px;
         color: #d4ddff;
       }
       .place-label--city {
-        font-size: 11px;
+        font-size: 12px;
         color: #ffffff;
       }
       /* Geology, coloured to match its lines where it has them. */
       .place-label--plate {
-        font-size: 12px;
+        font-size: 13px;
         font-style: italic;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: #d9c2ff;
       }
       .place-label--deep {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
         color: #ffb38a;
       }
       .place-label--hotspot {
-        font-size: 11px;
+        font-size: 12px;
         color: #ffd166;
       }
       .place-label--subduction {
-        font-size: 10px;
+        font-size: 12px;
         font-style: italic;
         color: #ff8a8a;
       }
       .place-label--quake {
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 600;
         color: #ffffff;
       }
       .place-label--volcano {
-        font-size: 10px;
+        font-size: 12px;
         color: #ff7b54;
       }
       /* A guide's mark: a ring on the point, its text hung beneath. The box is centred on the point, so the text is pushed down and the ring drawn back up. */

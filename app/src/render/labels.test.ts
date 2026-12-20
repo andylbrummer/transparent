@@ -8,7 +8,9 @@ import {
   LabelLayer,
   MAX_SKY_LABELS_THROUGH_EARTH,
   MAX_VISIBLE_LABELS,
-  SKY_ZOOMED_FOV_DEG,
+  REFERENCE_SKY_LABELS,
+  WIDE_VISIBLE_LABELS,
+  ZOOMED_FOV_DEG,
   estimateLabelSize,
   labelText,
   rankLabels,
@@ -346,7 +348,7 @@ describe('LabelLayer groups', () => {
     layer.addGroup({ rank: 9, style, frame: 'sky', labels: [{ text: 'Sun', priority: 0, position: lookDirection.clone() }] });
     layer.update(camera, 4000, 4000, undefined, new THREE.Matrix4());
     const names = layer.visibleNames();
-    expect(names.filter((n) => n === 'g')).toHaveLength(MAX_VISIBLE_LABELS);
+    expect(names.filter((n) => n === 'g')).toHaveLength(WIDE_VISIBLE_LABELS);
     expect(names).toContain('Sun');
     layer.dispose();
   });
@@ -447,7 +449,7 @@ describe('LabelLayer groups', () => {
       expect(shown(ringed, 20)).toEqual(['Mark']);
       expect(shown(style, 20)).toEqual(['Mark', 'Other']);
       // Clear of the ring's box (2.6em) and its own half height.
-      expect(shown(ringed, 40)).toEqual(['Mark', 'Other']);
+      expect(shown(ringed, 50)).toEqual(['Mark', 'Other']);
     });
   });
 
@@ -492,7 +494,7 @@ describe('LabelLayer groups', () => {
 
     it('names them all once the view is zoomed in', () => {
       const { layer, camera, down } = downView();
-      camera.fov = SKY_ZOOMED_FOV_DEG - 10;
+      camera.fov = ZOOMED_FOV_DEG - 10;
       camera.updateProjectionMatrix();
       // Fanned more tightly, to stay inside the narrower view.
       const stars = fan(down, 12).map((position, i) => ({ text: `star ${i}`, priority: i, position: position.lerp(down, 0.7).normalize() }));
@@ -544,6 +546,44 @@ describe('LabelLayer groups', () => {
       layer.setSkyBelowHorizon('through-earth');
       layer.update(camera, WIDTH, HEIGHT, undefined, sky);
       expect(layer.visibleNames()).toEqual(['Sun', 'ISS']);
+      layer.dispose();
+    });
+
+    it('leaves the room to the subject: few star names and faint, until zoomed in', () => {
+      const { parent, layer, camera, down } = downView();
+      const at = (n: number, text: string) => fan(down, n).map((position, i) => ({ text: `${text} ${i}`, priority: i, position }));
+      layer.setSkyBelowHorizon('open');
+      layer.addGroup({ rank: 6.4, style, frame: 'sky', reference: true, labels: at(12, 'star') });
+      layer.update(camera, 4000, 4000, undefined, sky);
+      expect(layer.visibleNames()).toHaveLength(12);
+      layer.setSubject({ earthSubject: false, skySubject: true });
+      layer.update(camera, 4000, 4000, undefined, sky);
+      expect(layer.visibleNames()).toHaveLength(REFERENCE_SKY_LABELS);
+      expect(Number(parent.querySelector<HTMLElement>('.place-label')!.style.opacity)).toBeLessThan(1);
+      layer.dispose();
+    });
+
+    it('gives a terse name its figures, and zoomed-only names their place, when zoomed in', () => {
+      const { parent, layer, camera, down } = downView();
+      layer.setSkyBelowHorizon('open');
+      layer.addGroup({ rank: 6.4, style, frame: 'sky', labels: [{ text: '3C 273 · z 0.158', priority: 0, position: down.clone() }] });
+      layer.addGroup({ rank: 6.5, style: { ...style, offsetYPx: 40 }, frame: 'sky', zoomedOnly: true, labels: [{ text: 'figures', priority: 0, position: down.clone() }] });
+      layer.update(camera, WIDTH, HEIGHT, undefined, sky);
+      expect(parent.querySelector('.place-label')!.textContent).toBe('3C 273');
+      expect(layer.visibleNames()).toEqual(['3C 273 · z 0.158']);
+      camera.fov = ZOOMED_FOV_DEG - 5;
+      camera.updateProjectionMatrix();
+      layer.update(camera, WIDTH, HEIGHT, undefined, sky);
+      expect(parent.querySelector('.place-label')!.textContent).toBe('3C 273 · z 0.158');
+      expect(layer.visibleNames()).toContain('figures');
+      layer.dispose();
+    });
+
+    it('leaves a text whole that asks to be', () => {
+      const { parent, layer, camera, down } = downView();
+      layer.addGroup({ rank: 1, style, frame: 'earth', terse: false, labels: [{ text: 'DXB · Dubai', priority: 0, position: down.clone() }] });
+      layer.update(camera, WIDTH, HEIGHT, undefined, sky);
+      expect(parent.querySelector('.place-label')!.textContent).toBe('DXB · Dubai');
       layer.dispose();
     });
 

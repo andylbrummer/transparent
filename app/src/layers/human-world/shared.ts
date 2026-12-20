@@ -24,6 +24,8 @@ export interface LabelSet {
   readonly rank: number;
   readonly style: LabelStyle;
   readonly labels: readonly GroupLabel[];
+  /** See LabelGroupSpec.terse. */
+  readonly terse?: boolean;
 }
 
 export function labelAt(text: string, priority: number, lon: number, lat: number, altitudeM = 0): GroupLabel {
@@ -132,7 +134,7 @@ export function assembleLayer(
   context.earthRoot.add(group);
   const labels = labelSets
     .filter((set) => set.labels.length > 0)
-    .map((set) => context.addLabels({ rank: set.rank, style: set.style, frame: 'earth', labels: set.labels }));
+    .map((set) => context.addLabels({ rank: set.rank, style: set.style, frame: 'earth', terse: set.terse, labels: set.labels }));
   return {
     setVisible(visible) {
       group.visible = visible;

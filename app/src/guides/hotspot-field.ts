@@ -123,7 +123,7 @@ export function createHotspotField(deps: HotspotFieldDeps): HotspotField {
 
   function markerFor(hotspot: Hotspot, source: HotspotSource): Marker {
     const position = new THREE.Vector3();
-    const group = deps.addLabels({ rank: MARKER_RANK, style: MARKER_STYLE, frame: 'earth', labels: [{ text: `▶ ${hotspot.title}`, priority: 0, position }] });
+    const group = deps.addLabels({ rank: MARKER_RANK, style: MARKER_STYLE, frame: 'earth', terse: false, labels: [{ text: `▶ ${hotspot.title}`, priority: 0, position }] });
     // Hidden until its anchor resolves: before that it has no place to be.
     group.setVisible(false);
     return { hotspot, source, direction: new THREE.Vector3(), position, group, placed: false, shown: false };

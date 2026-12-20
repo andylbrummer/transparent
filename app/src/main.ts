@@ -998,6 +998,7 @@ export function init(): App | null {
       const fuse = spyglass.fuse();
       if (view) view.target.directionInto(spyglassDirection);
       else if (fuse) fuse.target.directionInto(spyglassDirection);
+      labels.setTopInset(0);
       labels.setSpyglassHole(view ? spyglassDirection : null, THREE.MathUtils.degToRad(SPYGLASS_DEG / 2));
       labels.update(stereoRig.left, eyeWidth, height, stereoRig.right, skyRotation);
       pointerEyes.eyeWidth = eyeWidth;
@@ -1030,6 +1031,7 @@ export function init(): App | null {
     } else {
       if (position) {
         globe.update(camera, renderer.domElement.height);
+        labels.setTopInset(compassBar.heightPx(width));
         labels.update(camera, width, height, undefined, skyRotation);
         compassBar.update(camera, position, width);
         gazePointer.update(viewControl.awaitedGaze(), camera, width, height);
