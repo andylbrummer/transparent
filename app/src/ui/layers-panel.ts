@@ -33,8 +33,8 @@ export interface LayerSwitch {
   readonly target: LayerTarget;
   /**
    * Off until the user turns it on. The first view is kept to what reads at
-   * a glance - the far side, the plates' edges, slabs, earthquakes, the
-   * core - and the layers that draw a field of arrows or a tangle of lines
+   * a glance - the far side, where the Earth shakes, the core -
+   * and the layers that draw a field of arrows or a tangle of lines
    * over all of it wait in the panel.
    */
   readonly defaultOff?: boolean;
@@ -95,6 +95,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
   },
   {
     id: 'shell-moho',
+    defaultOff: true,
     label: 'Base of the crust (Moho)',
     section: 'Inside the Earth',
     target: { shell: 'upper mantle' },
@@ -103,6 +104,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
   },
   {
     id: 'shell-670',
+    defaultOff: true,
     label: 'Top of the lower mantle (670 km)',
     section: 'Inside the Earth',
     target: { shell: 'lower mantle' },
@@ -132,6 +134,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
   },
   {
     id: 'plumes',
+    defaultOff: true,
     label: 'Mantle plumes',
     section: 'Inside the Earth',
     target: { interior: 'plumes' },
@@ -140,6 +143,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
   },
   {
     id: 'boundaries',
+    defaultOff: true,
     label: 'Plate boundaries',
     section: 'Surface lines',
     target: { lines: BOUNDARIES },
@@ -148,6 +152,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
   },
   {
     id: 'spreading',
+    defaultOff: true,
     label: 'Seafloor spreading',
     section: 'Surface lines',
     target: { lines: ['spreading'] },
@@ -172,12 +177,12 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
     legend: swatches(lineColors(POLITICAL)),
   },
   { id: 'place-labels', label: 'Places', section: 'Labels', target: { labels: ['country', 'state', 'city'] } },
-  { id: 'plate-labels', label: 'Plates', section: 'Labels', target: { labels: ['plate'] } },
-  { id: 'deep-labels', label: 'Deep structures', section: 'Labels', target: { labels: ['deep'] } },
-  { id: 'hotspot-labels', label: 'Hotspots', section: 'Labels', target: { labels: ['hotspot'] } },
-  { id: 'quake-labels', label: 'Great earthquakes, M8+', section: 'Labels', target: { labels: ['quake'] } },
-  { id: 'subduction-labels', label: 'Subduction zones', section: 'Labels', target: { labels: ['subduction'] } },
-  { id: 'volcano-labels', label: 'Volcanoes', section: 'Labels', target: { labels: ['volcano'] } },
+  { id: 'plate-labels', label: 'Plates', section: 'Labels', defaultOff: true, target: { labels: ['plate'] } },
+  { id: 'deep-labels', label: 'Deep structures', section: 'Labels', defaultOff: true, target: { labels: ['deep'] } },
+  { id: 'hotspot-labels', label: 'Hotspots', section: 'Labels', defaultOff: true, target: { labels: ['hotspot'] } },
+  { id: 'quake-labels', label: 'Great earthquakes, M8+', section: 'Labels', defaultOff: true, target: { labels: ['quake'] } },
+  { id: 'subduction-labels', label: 'Subduction zones', section: 'Labels', defaultOff: true, target: { labels: ['subduction'] } },
+  { id: 'volcano-labels', label: 'Volcanoes', section: 'Labels', defaultOff: true, target: { labels: ['volcano'] } },
 ];
 
 /** The panel's switches for the lazy layers, after the always-loaded ones of their section. */

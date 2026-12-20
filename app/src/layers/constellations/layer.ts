@@ -46,4 +46,16 @@ const grid: LayerDefinition = {
   load: async (context) => (await import('./grid')).createGridLayer(context),
 };
 
-export default [constellations, boundaries, grid];
+const ecliptic: LayerDefinition = {
+  id: 'ecliptic',
+  label: 'Path of the Sun and planets',
+  section: 'Sky',
+  order: 19,
+  legend: '#e0c060',
+  caption: 'the ecliptic: the plane of the Earth’s orbit, which the Sun, the Moon and every planet keep near',
+  // Geometry, not data: nothing to credit.
+  credits: [],
+  load: async (context) => (await import('./grid')).createEclipticLayer(context),
+};
+
+export default [constellations, boundaries, grid, ecliptic];

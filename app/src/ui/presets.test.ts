@@ -29,13 +29,23 @@ describe('LAYER_PRESETS', () => {
     expect(preset('inside').on).not.toContain('globe-surface');
     expect(preset('inside').on).not.toContain('political');
     expect(preset('inside').on).not.toContain('stars');
-    expect(preset('inside').on).toEqual(expect.arrayContaining(['shell-core', 'shell-inner-core', 'quakes']));
-    for (const id of ['solar-system', 'deep-space', 'enhanced-sky', 'stars-and-dust', 'through-the-dust', 'glowing-gas', 'high-energy', 'cosmology']) {
+    expect(preset('inside').on).toEqual(expect.arrayContaining(['shell-core', 'shell-inner-core', 'depth-ladder']));
+    for (const id of ['solar-system', 'deep-space', 'enhanced-sky', 'stars-and-dust', 'through-the-dust', 'glowing-gas', 'high-energy', 'cosmology', 'oldest-light']) {
       expect(preset(id).on.filter((on) => on === 'globe-surface' || on.startsWith('shell-')), id).toEqual([]);
       // Exactly one of the below-horizon switches: they set the same brightness.
       expect(preset(id).on.filter((on) => on === 'sky-below-horizon' || on === 'sky-whole'), id).toHaveLength(1);
     }
     expect(preset('enhanced-sky').on).toContain('sky-whole');
+  });
+});
+
+describe('a preset tells one story', () => {
+  it('turns on few layers beyond the map, the shells and the sky they are drawn on', () => {
+    const context = new Set(['globe-surface', 'political', 'place-labels', 'stars', 'sky-below-horizon', 'sky-whole', 'ecliptic', 'sun', 'moon']);
+    for (const preset of LAYER_PRESETS) {
+      const subjects = preset.on.filter((id) => !context.has(id) && !id.startsWith('shell-'));
+      expect(subjects.length, `${preset.id}: ${subjects.join(' ')}`).toBeLessThanOrEqual(5);
+    }
   });
 });
 

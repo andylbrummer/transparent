@@ -10,9 +10,6 @@ const slabs: LayerDefinition = {
   label: 'Subducting slabs',
   section: 'Inside the Earth',
   order: 10,
-  // On from the start, as the contour lines were: the slabs are half of what
-  // the earthquakes are showing, and the mesh arrives after first paint.
-  defaultOn: true,
   legend: depthRampGradient(700),
   caption: 'plates at their real thickness · depth 0 – 700 km · a line every 20 km, bright every 100',
   credits: [

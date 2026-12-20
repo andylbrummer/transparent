@@ -113,6 +113,30 @@ export function gridLabels(): GroupLabel[] {
   return labels;
 }
 
+/** The ecliptic alone: the one line that ties the Sun, the Moon and the planets together. */
+export function createEclipticLayer(context: LayerContext): LayerInstance {
+  const line = new SkyLines(greatCircle(ECLIPTIC_POLE_ICRS, EQUINOX), 0xe0c060, 0.8, context.skyUniforms, 'ecliptic-path');
+  context.skyRoot.add(line.object);
+  const labels = context.addLabels({
+    rank: 6.39,
+    style: { fontPx: 11, color: '#e8d490', italic: true, offsetYPx: 11 },
+    frame: 'sky',
+    labels: [15, 75, 135, 195, 255, 315].map((lon) =>
+      label('path of the Sun and planets', lon, pointOnGreatCircle(ECLIPTIC_POLE_ICRS, EQUINOX, lon))
+    ),
+  });
+  return {
+    setVisible(visible) {
+      line.object.visible = visible;
+      labels.setVisible(visible);
+    },
+    dispose() {
+      line.dispose();
+      labels.remove();
+    },
+  };
+}
+
 export function createGridLayer(context: LayerContext): LayerInstance {
   const uniforms = context.skyUniforms;
   const lines = [

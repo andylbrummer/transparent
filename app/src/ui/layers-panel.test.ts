@@ -22,12 +22,12 @@ describe('loadLayerVisibility', () => {
     for (const layer of LAYER_SWITCHES) expect(visibility[layer.id]).toBe(!layer.defaultOff);
   });
 
-  it('starts with the map, the plates, slabs and earthquakes, and leaves the arrow fields and faults off', () => {
+  it('starts with the map, earthquakes and the core, and leaves the rest to be asked for', () => {
     const on = Object.entries(loadLayerVisibility(null))
       .filter(([, visible]) => visible)
       .map(([id]) => id);
-    expect(on).toEqual(expect.arrayContaining(['political', 'boundaries', 'spreading', 'quakes', 'plumes', 'place-labels']));
-    expect(on).not.toContain('faults');
+    expect(on).toEqual(expect.arrayContaining(['political', 'quakes', 'shell-core', 'place-labels']));
+    for (const id of ['faults', 'boundaries', 'spreading', 'plumes', 'volcano-labels']) expect(on).not.toContain(id);
   });
 
   it('keeps a saved choice for a layer that is now off by default', () => {
@@ -139,7 +139,7 @@ describe('LayersPanel with lazy layers', () => {
     const { input, switches } = setup();
     expect(input('cmb').checked).toBe(false);
     expect(input('clouds').checked).toBe(true);
-    expect(input('boundaries').checked).toBe(true);
+    expect(input('boundaries').checked).toBe(false);
     expect(input('faults').checked).toBe(false);
     const sections = [...new Set(switches.map((s) => s.section))];
     expect(sections).toEqual(['Weather', 'Surface', 'Surface lines', 'Inside the Earth', 'Sky maps', 'Labels']);

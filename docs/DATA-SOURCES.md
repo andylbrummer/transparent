@@ -171,7 +171,7 @@ files and can be removed without touching other layers.
 |  |  | Cities, for the place nearest the antipode | [Natural Earth](https://www.naturalearthdata.com/) | public domain |
 | Mantle flow (model) (`mantle-flow`) | off | Mantle flow (model) | [hc (Hager & O’Connell 1981) driven by SEMUCB-WM1 (French & Romanowicz 2014)](https://github.com/geodynamics/hc) | model output |
 | Recent earthquakes (live) (`quakes-recent`) | off | Recent earthquakes (live) | [USGS Earthquake Hazards Program, real-time GeoJSON feeds of the ANSS Comprehensive Catalog](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) | public domain |
-| Subducting slabs (`slabs`) | on | Subducting slabs | [Hayes et al. (2018), Slab2, USGS](https://www.sciencebase.gov/catalog/item/5aa1b00ee4b0b1c392e86467) | public domain |
+| Subducting slabs (`slabs`) | off | Subducting slabs | [Hayes et al. (2018), Slab2, USGS](https://www.sciencebase.gov/catalog/item/5aa1b00ee4b0b1c392e86467) | public domain |
 | Notable earthquakes since 1900 (`quakes-notable`) | off | Notable earthquakes: magnitudes, and locations since 1973 | [USGS ANSS Comprehensive Earthquake Catalog (ComCat)](https://earthquake.usgs.gov/data/comcat/) | public domain |
 |  |  | Earthquake locations before 1973, and 0.4 % of the M5+ catalogue | [ISC-GEM Global Instrumental Earthquake Catalogue, International Seismological Centre (2026), via ComCat](https://doi.org/10.31905/D808B825) | CC BY-SA 3.0 |
 | Seismic waves (`seismic-waves`) | off | Seismic travel times and ray paths: the ak135 Earth model | [Kennett, Engdahl & Buland (1995), Geophys. J. Int. 122, 108–124; rays traced with ObsPy TauP (Crotwell, Owens & Ritsema 1999)](https://rses.anu.edu.au/seismology/ak135/intro.html) | no stated licence: a published model, cited as its authors ask; ObsPy (LGPL-3.0) is used offline only |
@@ -248,6 +248,7 @@ files and can be removed without touching other layers.
 | Stars (`stars`) | on | Star positions, magnitudes and colours | [The Hipparcos and Tycho Catalogues, ESA SP-1200 (1997), via CDS VizieR I/239](https://www.cosmos.esa.int/web/hipparcos/catalogues) | free use with acknowledgement |
 |  |  | Positions of seven close binaries Hipparcos could not solve (ξ UMa, ξ Sco and five fainter) | [SIMBAD astronomical database, CDS Strasbourg](https://simbad.cds.unistra.fr/simbad/) | free use with acknowledgement |
 |  |  | Star names | [IAU Catalog of Star Names, IAU Working Group on Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY 4.0 |
+| Path of the Sun and planets (`ecliptic`) | off | computed in the app; no outside data | | |
 | Constellations (`constellations`) | off | Constellation figures and name positions | [d3-celestial by Olaf Frohn, after the IAU / Sky & Telescope constellation charts](https://github.com/ofrohn/d3-celestial) | BSD 3-Clause |
 | Constellation boundaries (`constellation-boundaries`) | off | Constellation boundaries | [Catalogue of Constellation Boundary Data, Davenhall & Leggett 1989 (CDS VI/49), after Delporte 1930](https://vizier.cfa.harvard.edu/ftp/cats/VI/49/) | free use with acknowledgement |
 | Sky grid (`sky-grid`) | off | computed in the app; no outside data | | |

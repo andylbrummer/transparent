@@ -31,9 +31,9 @@ function grid(name: string, vertexCount: number): SlabGrid {
 }
 
 describe('the slab layer', () => {
-  it('keeps the id of the contour lines it replaced, and stays on by default', () => {
+  it('keeps the id of the contour lines it replaced, and waits to be asked for', () => {
     expect(slabs.id).toBe('slabs');
-    expect(slabs.defaultOn).toBe(true);
+    expect(slabs.defaultOn ?? false).toBe(false);
     expect(slabs.section).toBe('Inside the Earth');
   });
 
