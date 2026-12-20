@@ -77,6 +77,7 @@ import { createGuideSession, type GuideStatus } from './guides/guide-session';
 import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control';
 import { indexLabels, type LabelIndex } from './view/targets';
 import { GROUND_EYE_M, createStandingPlace } from './view/standing-place';
+import { HeightControl, heightFromLocation } from './ui/height-control';
 import { earthCoverC, horizonSin } from './render/earth-cover';
 import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
@@ -408,6 +409,7 @@ export function init(): App | null {
   };
   // Where the view stands: the fix, or a place an action set. AR keeps the fix, since its window opens onto the real ground.
   const standing = createStandingPlace(() => sensorState.position);
+  standing.setHeight(heightFromLocation(window.location.search));
 
   // A layer that fails may be code from a build the site no longer serves; one check covers a burst of failures.
   let buildCheck: Promise<BuildCheck> | null = null;
@@ -529,6 +531,7 @@ export function init(): App | null {
   document.getElementById('layers-toggle')?.addEventListener('click', closeGuideList);
   // The play bar marks the page while a guide is open; read from there, as it costs nothing each frame.
   const viewChips = new ViewChips(container, { standing, clock, guideOpen: () => document.body.classList.contains('guide-open') });
+  const heightControl = new HeightControl(container, { target: () => standing.heightTarget(), moveTo: (heightM) => standing.moveHeightTo(heightM) });
   // A link opens the guide's card; one that cannot be read opens it too, to say why.
   const link = guideLink(window.location.search);
   if (link) guideSession.open(link);
@@ -723,6 +726,10 @@ export function init(): App | null {
     const focusKeeps = focused !== null && (focused.matches(FIELDS) || (focused.matches(PRESSABLE) && (e.key === ' ' || e.key === 'Enter')));
     const guideKey = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !focusKeeps;
     if (guideKey && (onClipKey(e.key) || guideSession.onKey(e.key))) {
+      e.preventDefault();
+      return;
+    }
+    if (!focusKeeps && !e.ctrlKey && !e.metaKey && !e.altKey && !document.body.classList.contains('guide-open') && heightControl.onKey(e.key)) {
       e.preventDefault();
       return;
     }
@@ -941,6 +948,8 @@ export function init(): App | null {
     guideSession.update(deltaMs);
     viewControl.update(deltaMs);
     dip.update(deltaMs);
+    standing.update(deltaMs);
+    heightControl.update(standing.height());
     // In AR the camera is the device's, put in the Earth frame where the window was placed.
     if (ar) arRunner.update(frame, camera);
     if (position) {
@@ -1158,6 +1167,7 @@ export function init(): App | null {
       pauseCard.dispose();
       resetButton.removeEventListener('click', onResetClick);
       resetButton.remove();
+      heightControl.remove();
     },
   };
 }

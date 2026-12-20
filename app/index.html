@@ -717,6 +717,53 @@
       #layers-toggle {
         left: calc(env(safe-area-inset-left) + 12px);
       }
+      /* Eye height (ui/height-control.ts): low on the right, clear of the buttons above and the status line below. */
+      #eye-height {
+        position: fixed;
+        z-index: 1;
+        right: calc(env(safe-area-inset-right) + 12px);
+        bottom: calc(env(safe-area-inset-bottom) + 56px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 64px;
+        font: 600 13px/1 system-ui, -apple-system, sans-serif;
+        color: #e8ecff;
+        background: rgba(20, 24, 48, 0.78);
+        border: 1px solid rgba(160, 180, 255, 0.45);
+        border-radius: 22px;
+        overflow: hidden;
+      }
+      .eye-height__step {
+        width: 100%;
+        min-height: 44px;
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      .eye-height__step:active {
+        background: rgba(60, 70, 120, 0.9);
+      }
+      .eye-height__step:disabled {
+        opacity: 0.35;
+      }
+      .eye-height__step:focus-visible {
+        outline: 2px solid #9fdcff;
+        outline-offset: -2px;
+      }
+      .eye-height__label {
+        padding: 4px 2px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      /* A guide stands the viewer on the ground; AR is where the phone really is. */
+      body.guide-open #eye-height,
+      body.ar #eye-height {
+        display: none;
+      }
       #guides-toggle {
         top: calc(env(safe-area-inset-top) + 110px);
         left: calc(env(safe-area-inset-left) + 12px);
@@ -1063,6 +1110,7 @@
       body.stereo #hud,
       body.stereo .compass-bar,
       body.stereo #reset-offset,
+      body.stereo #eye-height,
       body.stereo #layers-toggle,
       body.stereo #layers-panel,
       body.stereo #guides-toggle,
