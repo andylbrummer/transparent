@@ -78,6 +78,7 @@ import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control'
 import { indexLabels, type LabelIndex } from './view/targets';
 import { GROUND_EYE_M, createStandingPlace } from './view/standing-place';
 import { HeightControl, heightFromLocation } from './ui/height-control';
+import { PlacePicker } from './ui/place-picker';
 import { earthCoverC, horizonSin } from './render/earth-cover';
 import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
@@ -525,9 +526,25 @@ export function init(): App | null {
     parent: container,
     load: loadGuides,
     choose: (id) => guideSession.open({ id, at: null }),
-    onOpen: () => layersPanel.setOpen(false),
+    onOpen: () => {
+      layersPanel.setOpen(false);
+      placePicker.setOpen(false);
+    },
   });
-  const closeGuideList = (): void => guideList.setOpen(false);
+  // Under Guides, in the same corner: one open closes the others. Its places are the label names already loaded.
+  const placePicker = new PlacePicker({
+    parent: container,
+    labels: () => labelIndex,
+    stand: (place) => viewControl.perform({ do: 'stand', place }),
+    onOpen: () => {
+      layersPanel.setOpen(false);
+      guideList.setOpen(false);
+    },
+  });
+  const closeGuideList = (): void => {
+    guideList.setOpen(false);
+    placePicker.setOpen(false);
+  };
   document.getElementById('layers-toggle')?.addEventListener('click', closeGuideList);
   // The play bar marks the page while a guide is open; read from there, as it costs nothing each frame.
   const viewChips = new ViewChips(container, { standing, clock, guideOpen: () => document.body.classList.contains('guide-open') });
@@ -574,6 +591,7 @@ export function init(): App | null {
       if (active && cardboard.isActive()) cardboard.exit();
       layersPanel.setOpen(false);
       guideList.setOpen(false);
+      placePicker.setOpen(false);
       // Back from AR: the ordinary camera and canvas size again.
       if (!active) onResize();
     },
@@ -765,6 +783,7 @@ export function init(): App | null {
     }
     layersPanel.setOpen(false);
     guideList.setOpen(false);
+    placePicker.setOpen(false);
     labels.setStereo(stereo);
     // A time-lapse slows to what a headset can bear, and runs at its own rate again outside.
     clock.capRate(stereo ? CARDBOARD_MAX_TIME_RATE : null);
@@ -1163,6 +1182,7 @@ export function init(): App | null {
       clipCaptions.dispose();
       document.getElementById('layers-toggle')?.removeEventListener('click', closeGuideList);
       guideList.dispose();
+      placePicker.dispose();
       captions.dispose();
       stereoNotice.dispose();
       stereoChips.dispose();

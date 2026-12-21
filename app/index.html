@@ -689,6 +689,7 @@
       #reset-offset,
       #layers-toggle,
       #guides-toggle,
+      #places-toggle,
       #cardboard-toggle,
       #cardboard-calibrate,
       #voice-talk,
@@ -768,6 +769,10 @@
         top: calc(env(safe-area-inset-top) + 110px);
         left: calc(env(safe-area-inset-left) + 12px);
       }
+      #places-toggle {
+        top: calc(env(safe-area-inset-top) + 162px);
+        left: calc(env(safe-area-inset-left) + 12px);
+      }
       #cardboard-toggle {
         top: calc(env(safe-area-inset-top) + 110px);
         right: calc(env(safe-area-inset-right) + 12px);
@@ -793,6 +798,8 @@
       #layers-toggle:active,
       #guides-toggle:active,
       #guides-toggle[aria-expanded='true'],
+      #places-toggle:active,
+      #places-toggle[aria-expanded='true'],
       #cardboard-toggle:active,
       #cardboard-calibrate:active,
       #voice-talk.voice-talk--held,
@@ -804,6 +811,9 @@
       #layers-toggle:focus-visible,
       #guides-toggle:focus-visible,
       .guide-list__guide:focus-visible,
+      #places-toggle:focus-visible,
+      .place-list__place:focus-visible,
+      .place-list__search:focus-visible,
       #cardboard-toggle:focus-visible,
       #cardboard-calibrate:focus-visible,
       #voice-talk:focus-visible,
@@ -842,12 +852,16 @@
         body.layers-open #ar-toggle,
         body:has(#guide-list:not([hidden])) #cardboard-calibrate,
         body:has(#guide-list:not([hidden])) #voice-talk,
-        body:has(#guide-list:not([hidden])) #ar-toggle {
+        body:has(#guide-list:not([hidden])) #ar-toggle,
+        body:has(#place-list:not([hidden])) #cardboard-calibrate,
+        body:has(#place-list:not([hidden])) #voice-talk,
+        body:has(#place-list:not([hidden])) #ar-toggle {
           visibility: hidden;
         }
       }
       /* The guide list opens under its button, in the corner the layers panel uses: one open closes the other. */
-      .guide-list {
+      .guide-list,
+      .place-list {
         position: fixed;
         z-index: 2;
         top: calc(env(safe-area-inset-top) + 162px);
@@ -864,22 +878,43 @@
         border: 1px solid rgba(160, 180, 255, 0.35);
         border-radius: 14px;
       }
-      .guide-list__heading {
+      /* The place list opens under its own button, a row lower than the guide list. */
+      .place-list {
+        top: calc(env(safe-area-inset-top) + 214px);
+        max-height: calc(100vh - env(safe-area-inset-top) - 274px);
+      }
+      .guide-list__heading,
+      .place-list__heading {
         margin: 8px 0;
         font-size: 15px;
       }
-      .guide-list__status {
+      .guide-list__status,
+      .place-list__status {
         margin: 6px 0;
         color: #cfd4e8;
       }
-      .guide-list__items {
+      .place-list__search {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+        margin: 0 0 8px;
+        padding: 8px 12px;
+        font: inherit;
+        color: inherit;
+        background: rgb(20, 24, 48);
+        border: 1px solid rgba(160, 180, 255, 0.45);
+        border-radius: 10px;
+      }
+      .guide-list__items,
+      .place-list__items {
         display: grid;
         gap: 8px;
         margin: 0;
         padding: 0;
         list-style: none;
       }
-      .guide-list__guide {
+      .guide-list__guide,
+      .place-list__place {
         display: grid;
         gap: 4px;
         width: 100%;
@@ -893,7 +928,8 @@
         border-radius: 10px;
         -webkit-tap-highlight-color: transparent;
       }
-      .guide-list__guide span {
+      .guide-list__guide span,
+      .place-list__place span {
         color: #cfd4e8;
         font-size: 13px;
       }
@@ -903,6 +939,13 @@
       /* A guide playing or its card showing: the list's button would only start another. */
       body.guide-open #guides-toggle,
       body:has(.guide-card:not([hidden])) #guides-toggle {
+        display: none;
+      }
+      /* A guide stands the view where it is written for; AR is where the phone really is. */
+      body.guide-open #places-toggle,
+      body.guide-open #place-list,
+      body.ar #places-toggle,
+      body.ar #place-list {
         display: none;
       }
       /* Presets: one tap sets every switch; the one the switches stand at is lit. */
@@ -1115,6 +1158,8 @@
       body.stereo #layers-panel,
       body.stereo #guides-toggle,
       body.stereo #guide-list,
+      body.stereo #places-toggle,
+      body.stereo #place-list,
       body.stereo #cardboard-toggle,
       body.stereo #cardboard-calibrate,
       body.stereo #voice-talk,

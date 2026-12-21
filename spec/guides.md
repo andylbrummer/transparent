@@ -41,7 +41,9 @@ commit `0d0bb71`.
   and 2026-12-21): from 1.5 m the land for hundreds of kilometres lies in the
   few pixels under the horizon. A guide is still written for someone on the
   ground: borrowing the view brings the eye back to the ground at once, and
-  ending the borrow sends it back.
+  ending the borrow sends it back. The viewer may also stand at any baked
+  name, or here or the far side, from Places (`ui/place-picker.ts`): a
+  `stand` action, made in the dark like a guide's, with no flight between.
 - No branching guides. Chapters, steps and cues run in order (§5.6).
 - No guides inside an AR session. Labels are already off there
   (`app/src/main.ts:597`) and the camera belongs to the XR session. The guide
