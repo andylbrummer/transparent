@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transparent Earth</title>
+    <!--
+      GitHub Pages answers every path it has no file for with this page. A link to a view there - /transparent/kilauea
+      - is sent on to transparent.sbdev.io, where its Worker answers it with the app and a preview (decided 2026-12-21).
+      transparent.sbdev.io answers its own view paths in the Worker, so there this page is only ever a missing file.
+    -->
+    <script>
+      if (location.hostname.endsWith('github.io')) {
+        // The first segment is the project's path on Pages; the rest is the view.
+        const view = location.pathname.split('/').slice(2).join('/');
+        location.replace(`https://transparent.sbdev.io/${view}${location.search}${location.hash}`);
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 16px/1.4 system-ui, -apple-system, sans-serif;
+        color: #e8ecff;
+        background: #03050d;
+      }
+      a {
+        color: #9fdcff;
+      }
+    </style>
+  </head>
+  <body>
+    <p>There is no page here. <a href="./">Open Transparent Earth</a>.</p>
+  </body>
+</html>

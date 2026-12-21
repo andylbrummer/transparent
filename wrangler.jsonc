@@ -1,12 +1,33 @@
-// transparent.sbdev.io: the built app served as Workers static assets, no
-// Worker code. Cloudflare Workers Builds runs the gate and deploys on every
-// push to main; see AGENTS.md.
+// transparent.sbdev.io: the built app served as Workers static assets, and a
+// Worker (app/worker/index.ts) that answers the paths the app routes - the
+// root and one segment, /kilauea - with index.html, its link-preview tags
+// written for the view the link names. Cloudflare Workers Builds runs the
+// gate and deploys on every push to main; see AGENTS.md.
 {
   "name": "transparent",
+  "main": "./app/worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./app/dist",
-    "not_found_handling": "none"
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    // Only a path that could be a view runs the Worker: every folder of files,
+    // and the files at the top, go straight to the assets, as they always did.
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/geo/*",
+      "!/guides/*",
+      "!/icons/*",
+      "!/media/*",
+      "!/sky/*",
+      "!/space/*",
+      "!/weather/*",
+      "!/sw.js",
+      "!/manifest.webmanifest",
+      "!/index.html",
+      "!/404.html"
+    ]
   },
   "workers_dev": false
 }

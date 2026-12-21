@@ -5,12 +5,22 @@
 | listener | posture | notes |
 |---|---|---|
 | Vite dev server (`npm run dev`) | `loopback` | `127.0.0.1:5173`; pass `--host` only for a one-off phone session |
-| `transparent.sbdev.io` (Cloudflare Worker `transparent`) | `public` | static assets only (`wrangler.jsonc`), no Worker code |
+| `transparent.sbdev.io` (Cloudflare Worker `transparent`) | `public` | static assets, plus `app/worker/index.ts` for view paths (`wrangler.jsonc`) |
 
 The public site is a static build with no authentication, by decision: it
 serves the same files as the GitHub Pages deploy and holds no user data.
-Cloudflare answers only GET/HEAD for an assets-only Worker (POST is 405,
-checked on 2026-11-11). Headers live in `app/public/_headers`.
+Headers live in `app/public/_headers`.
+
+Since 2026-12-21 (decided with the user, for shareable views) a Worker
+answers the paths the app routes - the root and one path segment such as
+`/kilauea` - with `index.html`, its title, description and link-preview tags
+written for the view the link names (`app/src/view/view-link.ts`). It keeps
+no state, reads nothing but the URL, writes what the URL says back into the
+page only as escaped text, cut to 200 characters, and hands anything but GET
+and HEAD straight to the assets. `run_worker_first` keeps every asset folder
+and top-level file away from it; a test holds that list to `app/public`.
+GitHub Pages cannot run code: its `404.html` sends a view path on to
+transparent.sbdev.io.
 
 ## Deploy
 

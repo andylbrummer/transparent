@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["./**/*.ts", "../src/view/view-link.ts", "../src/view/places.ts"]
+}
