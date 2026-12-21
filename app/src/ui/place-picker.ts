@@ -11,6 +11,7 @@
 
 import type { LabelKind, PlaceLabel } from '../render/labels';
 import type { Place } from '../view/actions';
+import { KIND_RANK, featuredPlaces, foldName } from '../view/places';
 import type { LabelIndex } from '../view/targets';
 
 /** One place the panel offers: what it says, and where choosing it stands the view. */
@@ -20,22 +21,6 @@ export interface PlaceChoice {
   readonly detail: string;
   readonly place: Place;
 }
-
-/**
- * The places offered before anything is typed: where what lies under the ground is the point. Each is a baked
- * label, found by its name and kind, so its position is the data's, never typed in twice. `title` is what the panel
- * and the place chip say, when the label's own name would say less.
- */
-export const FEATURED_PLACES: readonly { readonly name: string; readonly kind: LabelKind; readonly title: string; readonly detail: string }[] = [
-  { name: 'Kilauea', kind: 'volcano', title: 'Kīlauea', detail: 'Hawaiʻi’s active volcano, over the hotspot' },
-  { name: 'M9.1 Japan 2011', kind: 'quake', title: 'Japan Trench', detail: 'Where the 2011 Tōhoku rupture began' },
-  { name: 'Yellowstone', kind: 'volcano', title: 'Yellowstone', detail: 'A caldera over a hotspot, under a continent' },
-  { name: 'Iceland', kind: 'hotspot', title: 'Iceland', detail: 'A hotspot under a spreading ridge' },
-  { name: 'Mariana–Pacific subduction', kind: 'subduction', title: 'Mariana Trench', detail: 'The deepest trench, over a steep slab' },
-  { name: 'Nazca–South America subduction', kind: 'subduction', title: 'Chile', detail: 'The Nazca plate sinking under the Andes' },
-  { name: 'Tonga–Pacific subduction', kind: 'subduction', title: 'Tonga', detail: 'Over the deepest earthquakes' },
-  { name: 'Afar', kind: 'hotspot', title: 'Afar', detail: 'Where Africa is splitting apart' },
-];
 
 /** What each kind of label is called in the panel. */
 const KIND_WORDS: Readonly<Record<LabelKind, string>> = {
@@ -50,35 +35,11 @@ const KIND_WORDS: Readonly<Record<LabelKind, string>> = {
   volcano: 'Volcano',
 };
 
-/** Which kinds come first among names that match as well: the ones people mean most often. */
-const KIND_RANK: Readonly<Record<LabelKind, number>> = {
-  country: 0,
-  state: 1,
-  city: 1,
-  hotspot: 2,
-  subduction: 2,
-  plate: 2,
-  volcano: 3,
-  quake: 3,
-  deep: 3,
-};
-
 /** At most this many results: past it, typing more narrows faster than scrolling. */
 export const MAX_RESULTS = 12;
 
 export const HERE_CHOICE: PlaceChoice = { title: 'Where you are', detail: 'Back to your own place', place: { kind: 'here' } };
 export const FAR_SIDE_CHOICE: PlaceChoice = { title: 'The far side', detail: 'Straight through the Earth from you', place: { kind: 'antipode' } };
-
-/** Folded for matching: no accents, okina or apostrophes, dashes as spaces, lower case. "Kīlauea" finds "Kilauea". */
-export function foldName(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f\u02bb\u02bc'’`]/g, '')
-    .replace(/[-–—_.,()/]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-}
 
 /** How well a folded name matches a folded query: 0 the whole name, 1 its start, 2 a word's start, 3 inside; null none. */
 function matchRank(name: string, query: string): number | null {
@@ -88,16 +49,11 @@ function matchRank(name: string, query: string): number | null {
   return name.includes(query) ? 3 : null;
 }
 
-const atLabel = (label: PlaceLabel, title = label.name): Place => ({ kind: 'at', lat: label.lat, lon: label.lon, name: title });
+const atLabel = (label: PlaceLabel): Place => ({ kind: 'at', lat: label.lat, lon: label.lon, name: label.name });
 
-/** The featured places as choices, each found in `index`; one the index lacks is left out rather than guessed. */
+/** The featured places as choices (places.ts), each found in `index`. */
 export function featuredChoices(index: LabelIndex): PlaceChoice[] {
-  const choices: PlaceChoice[] = [];
-  for (const featured of FEATURED_PLACES) {
-    const label = index.get(featured.name)?.find((candidate) => candidate.kind === featured.kind);
-    if (label) choices.push({ title: featured.title, detail: featured.detail, place: atLabel(label, featured.title) });
-  }
-  return choices;
+  return featuredPlaces(index).map(({ title, detail, place }) => ({ title, detail, place }));
 }
 
 /**

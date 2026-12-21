@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import type { LabelData } from '../render/labels';
 import type { Place } from '../view/actions';
 import { indexLabels } from '../view/targets';
-import { FEATURED_PLACES, MAX_RESULTS, PlacePicker, featuredChoices, foldName, searchPlaces } from './place-picker';
+import { FEATURED_PLACES, foldName } from '../view/places';
+import { MAX_RESULTS, PlacePicker, featuredChoices, searchPlaces } from './place-picker';
 
 const baked = (name: string): LabelData => JSON.parse(new TextDecoder().decode(readFileSync(`public/geo/${name}`))) as LabelData;
 const index = indexLabels([baked('labels.json'), baked('geology.json'), baked('quakes.json')]);
@@ -46,8 +47,12 @@ describe('searchPlaces', () => {
   });
 
   it('tells apart places that share a name by their kind', () => {
-    const iceland = searchPlaces(index, 'iceland').filter((choice) => choice.title === 'Iceland');
-    expect(iceland.map((choice) => choice.detail)).toEqual(['A hotspot under a spreading ridge', 'Country']);
+    const iceland = searchPlaces(index, 'iceland').filter((choice) => choice.title.startsWith('Iceland'));
+    expect(iceland.map((choice) => [choice.title, choice.detail])).toEqual([
+      ['Iceland', 'Country'],
+      ['Iceland hotspot', 'A hotspot under a spreading ridge'],
+      ['Iceland ULVZ', 'Deep in the mantle'],
+    ]);
   });
 
   it('lists a featured place once, under its title, and not again under its label', () => {
