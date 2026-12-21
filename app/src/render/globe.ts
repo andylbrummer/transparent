@@ -60,7 +60,8 @@ export const NEAR_SURFACE_MAX = 0.3;
 const NEAR_SURFACE_FADE_M = { start: 2_000, end: 50_000 } as const;
 
 /**
- * How strongly the ground under a raised eye is drawn, 0 to NEAR_SURFACE_MAX: eased in the logarithm of the height.
+ * How strongly the ground under a raised eye is drawn, or over a lowered one, 0 to NEAR_SURFACE_MAX: eased in the
+ * logarithm of the height, or the depth.
  * By 2 km the rays below the horizon meet the ground tens of kilometres off, so a map, not a single texel, fills it.
  */
 export function nearSurfaceStrength(heightM: number): number {
@@ -103,7 +104,8 @@ const FRAGMENT_SHADER = `
   // Sine of the horizon's elevation (negative: a dip below level), from the
   // CPU - in float32, 1 - (R / |camera|)^2 at eye height rounds to zero.
   uniform float uHorizonSin;
-  // How strongly the near side of the surface is drawn: 0 on the ground, rising as the eye is raised (nearSurfaceStrength).
+  // How strongly the near side of the surface is drawn: 0 on the ground, rising as the eye is raised or lowered
+  // (nearSurfaceStrength): the ground under a raised eye, the ground over a lowered one.
   uniform float uNearSurface;
   // Angle one pixel subtends, so the horizon line stays a pixel wide at any zoom.
   uniform float uPixelAngle;
@@ -209,15 +211,18 @@ const FRAGMENT_SHADER = `
         shadeBoundary(i, ro + rd * tEnter, rd, 1.0, color, trans);
       }
     }
+    // With the ground clear, a drawn horizon is what keeps "level" legible.
+    float elevationSin = dot(rd, normalize(ro));
+    // Under the ground every ray leaves through the surface. Looking up it leaves through the ground overhead, a
+    // ceiling, drawn as faintly as the ground under a raised eye; looking down, through the far side, as ever.
+    float exitSurface = uLayerC[SURFACE] < 0.0 ? mix(1.0, uNearSurface, smoothstep(-0.02, 0.02, elevationSin)) : 1.0;
     for (int i = 0; i < LAYERS; i++) {
       if (intersect(b, uLayerC[i], tEnter, tExit) && tExit > 0.0) {
-        shadeBoundary(i, ro + rd * tExit, rd, 1.0, color, trans);
+        shadeBoundary(i, ro + rd * tExit, rd, i == SURFACE ? exitSurface : 1.0, color, trans);
       }
     }
     color += trans * SPACE;
 
-    // With the ground clear, a drawn horizon is what keeps "level" legible.
-    float elevationSin = dot(rd, normalize(ro));
     if (uSkylineReady > 0.5) {
       // The land's own skyline instead of a ring: the hills stand as faint shapes over the far side, outlined.
       float elevation = asin(clamp(elevationSin, -1.0, 1.0));
@@ -473,7 +478,7 @@ export class GlobeRenderer {
     const surfaceRadius = this.layerRadii[LAYER_COUNT - 1];
     const tangentSq = Math.max(0, 1 - (surfaceRadius * surfaceRadius) / distanceSq);
     this.material.uniforms.uHorizonSin.value = -Math.sqrt(tangentSq);
-    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(Math.sqrt(distanceSq) - surfaceRadius);
+    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(Math.abs(Math.sqrt(distanceSq) - surfaceRadius));
 
     // Runs every frame: reuse the scratch matrix rather than allocating.
     this.rotation.makeRotationFromQuaternion(camera.quaternion);

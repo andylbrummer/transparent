@@ -184,4 +184,14 @@ describe('nearSurfaceStrength', () => {
     expect(nearSurfaceStrength(50_000)).toBeCloseTo(NEAR_SURFACE_MAX, 12);
     expect(nearSurfaceStrength(1_000_000)).toBe(NEAR_SURFACE_MAX);
   });
+
+  it('draws the ground overhead of a lowered eye as it draws the ground under a raised one', () => {
+    const globe = new GlobeRenderer();
+    const uniforms = (globe.getMesh().material as THREE.ShaderMaterial).uniforms;
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(EARTH_RADIUS_M - 30_000, 0, 0);
+    globe.update(camera, 800);
+    expect(uniforms.uNearSurface.value).toBeCloseTo(nearSurfaceStrength(30_000), 6);
+    expect((uniforms.uLayerC.value as Float32Array)[PREM_LAYERS.length - 1]).toBeLessThan(0);
+  });
 });
