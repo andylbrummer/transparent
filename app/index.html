@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Transparent Earth</title>
     <meta name="description" content="Point your phone at the ground and see through the planet: the far side, the mantle and core, earthquakes and plates, and the sky below your feet." />
+    <!-- Link previews. On transparent.sbdev.io the Worker (worker/index.ts) writes the title, description and url of the view a link names. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Transparent Earth" />
+    <meta property="og:title" content="Transparent Earth" />
+    <meta property="og:description" content="Point your phone at the ground and see through the planet: the far side, the mantle and core, earthquakes and plates, and the sky below your feet." />
+    <meta property="og:url" content="https://transparent.sbdev.io/" />
+    <meta property="og:image" content="https://transparent.sbdev.io/icons/screen-wide.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Pinned to a home screen it opens full screen, as an app (manifest.webmanifest, sw.js). -->
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#03050d" />
@@ -690,6 +700,7 @@
       #layers-toggle,
       #guides-toggle,
       #places-toggle,
+      #share-view,
       #cardboard-toggle,
       #cardboard-calibrate,
       #voice-talk,
@@ -773,6 +784,26 @@
         top: calc(env(safe-area-inset-top) + 162px);
         left: calc(env(safe-area-inset-left) + 12px);
       }
+      #share-view {
+        top: calc(env(safe-area-inset-top) + 214px);
+        left: calc(env(safe-area-inset-left) + 12px);
+      }
+      /* What Share did, or why a link could not be followed: a line at the top, clear of the chips. */
+      .share-note {
+        position: fixed;
+        z-index: 3;
+        top: calc(env(safe-area-inset-top) + 58px);
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: min(420px, calc(100vw - 24px));
+        padding: 10px 14px;
+        font: 600 14px/1.3 system-ui, -apple-system, sans-serif;
+        color: #e8ecff;
+        overflow-wrap: anywhere;
+        background: rgba(20, 24, 48, 0.92);
+        border: 1px solid rgba(160, 180, 255, 0.45);
+        border-radius: 12px;
+      }
       #cardboard-toggle {
         top: calc(env(safe-area-inset-top) + 110px);
         right: calc(env(safe-area-inset-right) + 12px);
@@ -800,6 +831,7 @@
       #guides-toggle[aria-expanded='true'],
       #places-toggle:active,
       #places-toggle[aria-expanded='true'],
+      #share-view:active,
       #cardboard-toggle:active,
       #cardboard-calibrate:active,
       #voice-talk.voice-talk--held,
@@ -812,6 +844,7 @@
       #guides-toggle:focus-visible,
       .guide-list__guide:focus-visible,
       #places-toggle:focus-visible,
+      #share-view:focus-visible,
       .place-list__place:focus-visible,
       .place-list__search:focus-visible,
       #cardboard-toggle:focus-visible,
@@ -944,8 +977,10 @@
       /* A guide stands the view where it is written for; AR is where the phone really is. */
       body.guide-open #places-toggle,
       body.guide-open #place-list,
+      body.guide-open #share-view,
       body.ar #places-toggle,
-      body.ar #place-list {
+      body.ar #place-list,
+      body.ar #share-view {
         display: none;
       }
       /* Presets: one tap sets every switch; the one the switches stand at is lit. */
@@ -1160,6 +1195,7 @@
       body.stereo #guide-list,
       body.stereo #places-toggle,
       body.stereo #place-list,
+      body.stereo #share-view,
       body.stereo #cardboard-toggle,
       body.stereo #cardboard-calibrate,
       body.stereo #voice-talk,

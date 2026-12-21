@@ -31,9 +31,13 @@ export function heightLabel(heightM: number): string {
   return heightM < 0 ? `\u2212${words}` : words;
 }
 
-/** ?eyeKm=<km> of a location.search, negative under the ground, clamped to the heights there are: GROUND_EYE_M when it names none. */
+/**
+ * ?eye=<km> of a location.search (or ?eyeKm=, as older links have it), negative under the ground, clamped to the
+ * heights there are: GROUND_EYE_M when it names none. Read as the page opens, so the first frame is at the height.
+ */
 export function heightFromLocation(search: string): number {
-  const raw = new URLSearchParams(search).get('eyeKm');
+  const params = new URLSearchParams(search);
+  const raw = params.get('eye') ?? params.get('eyeKm');
   const km = raw === null || raw.trim() === '' ? NaN : Number(raw);
   if (!Number.isFinite(km) || km === 0) return GROUND_EYE_M;
   return Math.min(MAX_EYE_M, Math.max(MIN_EYE_M, km * 1000));

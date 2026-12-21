@@ -62,7 +62,7 @@ import { IDENTIFY_MAX_ANGLE_RAD, VOICE_ZOOM_FACTOR, respondToSpeech } from './vo
 import { findTitle } from './voice/commands';
 import { LAYER_DEFINITIONS } from './layers/registry';
 import { LayerManager } from './layers/manager';
-import type { ViewControl } from './view/actions';
+import type { FoldedView, Place, ViewControl } from './view/actions';
 import { GazePointer, type StereoEyes } from './view/gaze-pointer';
 import { CaptionOverlay } from './guides/captions';
 import { StereoNotice } from './guides/stereo-notice';
@@ -76,9 +76,13 @@ import { GuideList, type GuideListing } from './guides/guide-list';
 import { createGuideSession, type GuideStatus } from './guides/guide-session';
 import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control';
 import { indexLabels, type LabelIndex } from './view/targets';
-import { GROUND_EYE_M, createStandingPlace } from './view/standing-place';
+import { GROUND_EYE_M, MAX_EYE_M, MIN_EYE_M, createStandingPlace } from './view/standing-place';
 import { HeightControl, heightFromLocation } from './ui/height-control';
 import { PlacePicker } from './ui/place-picker';
+import { ShareButton } from './ui/share-button';
+import { placeSlugs, type PlaceSlugs } from './view/places';
+import { linkPreview, SITE_TITLE, type ViewLink } from './view/view-link';
+import { ViewRoute } from './view/view-route';
 import { earthCoverC, horizonSin } from './render/earth-cover';
 import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
@@ -281,6 +285,11 @@ export function init(): App | null {
   const dip = new Dip(container, `#${background.getHexString()}`);
   // The baked labels by name, for a guide's label targets; null until the map data has loaded.
   let labelIndex: LabelIndex | null = null;
+  // Their slugs, for links (view/places.ts); null until then too.
+  let slugs: PlaceSlugs | null = null;
+  // Settled when the map data has loaded or failed: a link naming a place by its slug waits for it.
+  let geoSettled: () => void = () => undefined;
+  const geoDone = new Promise<void>((resolve) => (geoSettled = resolve));
   let geoStatus: 'loading' | 'ready' | 'failed' = 'loading';
   const layerSwitches = switchesWithLazyLayers(LAYER_DEFINITIONS);
   const layerVisibility = loadLayerVisibility(localStorage.getItem(LAYERS_STORAGE_KEY), layerSwitches);
@@ -346,14 +355,17 @@ export function init(): App | null {
       geoRoot.add(quakes.getObject());
       labels.addLabels([placeLabels, geology, quakeData]);
       labelIndex = indexLabels([placeLabels, geology, quakeData]);
+      slugs = placeSlugs(labelIndex);
       for (const layer of LAYER_SWITCHES) applyLayer(layer, layerVisibility[layer.id]);
       geoStatus = 'ready';
       renderHud();
+      geoSettled();
     })
     .catch((error: unknown) => {
       console.error('map data failed to load', error);
       geoStatus = 'failed';
       renderHud();
+      geoSettled();
     });
 
   const look = createLookController();
@@ -545,6 +557,90 @@ export function init(): App | null {
     guideList.setOpen(false);
     placePicker.setOpen(false);
   };
+
+  // The view as a link (view/view-route.ts): the address bar follows it, Back goes back to where it stood, and Share
+  // hands it on. Links are made one path segment under the app's own path, wherever the app is served from.
+  const appRoot = new URL('./', window.location.href).pathname;
+  const lookDirection = new THREE.Vector3();
+  const switchesOn = (): string[] => layerSwitches.filter((layer) => layersPanel.isOn(layer.id)).map((layer) => layer.id);
+  function currentLink(): ViewLink | null {
+    // A guide's view is the guide's, and AR's is where the phone really is: neither is the viewer's to share.
+    if (document.body.classList.contains('guide-open') || arRunner.isActive()) return null;
+    const position = standing.position();
+    if (position === null) return null;
+    // The aim as the camera has it, so a phone's pose is shared as well as a drag.
+    const { e, n, u } = enuBasis({ lat: position.lat, lon: position.lon, alt: 0 });
+    camera.getWorldDirection(lookDirection);
+    const along = (axis: { x: number; y: number; z: number }): number => lookDirection.x * axis.x + lookDirection.y * axis.y + lookDirection.z * axis.z;
+    const altDeg = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(along(u), -1, 1)));
+    const azDeg = THREE.MathUtils.radToDeg(Math.atan2(along(e), along(n)));
+    const on = switchesOn();
+    const preset = presets.find((candidate) => candidate.on.length === on.length && candidate.on.every((id) => on.includes(id)));
+    return {
+      place: standing.place(),
+      eyeM: standing.heightTarget(),
+      look: { azDeg, altDeg, fovDeg: look.getState().fovDeg },
+      timeMs: clock.isLive() ? null : clock.now().getTime(),
+      layers: preset ? { preset: preset.id } : { on },
+    };
+  }
+  /** Put the view where a link says: a part it cannot follow is said, and the rest followed. */
+  async function applyLink(link: ViewLink, first: boolean): Promise<void> {
+    let place: Place = { kind: 'here' };
+    if (link.place.kind !== 'slug') place = link.place;
+    else {
+      const found = slugs?.place(link.place.slug) ?? null;
+      if (found) place = found;
+      else shareButton.say(`No place called “${link.place.slug}”: showing where you are.`);
+    }
+    const aim = link.look ?? currentLink()?.look ?? { azDeg: 0, altDeg: 0, fovDeg: look.getState().fovDeg };
+    let layers: FoldedView['layers'] = { only: switchesOn() };
+    if (link.layers !== null && 'preset' in link.layers) {
+      const { preset } = link.layers;
+      if (presets.some((candidate) => candidate.id === preset)) layers = { preset, on: [], off: [] };
+      else shareButton.say(`This version has no preset called “${preset}”.`);
+    } else if (link.layers !== null) {
+      const known = link.layers.on.filter((id) => layerSwitches.some((layer) => layer.id === id));
+      if (known.length < link.layers.on.length) shareButton.say('Some of the link’s layers are not in this version.');
+      layers = { only: known };
+    }
+    const outcome = await viewControl.restore({
+      layers,
+      place,
+      time: link.timeMs === null ? { to: 'now' } : { to: new Date(link.timeMs).toISOString() },
+      look: { target: { kind: 'horizon', azDeg: ((aim.azDeg % 360) + 360) % 360, altDeg: aim.altDeg }, fovDeg: aim.fovDeg },
+      marks: [],
+    });
+    if (!outcome.ok) shareButton.say(`The link could not be followed: ${outcome.message}`);
+    const eyeM = Math.min(MAX_EYE_M, Math.max(MIN_EYE_M, link.eyeM ?? GROUND_EYE_M));
+    const height = Math.abs(eyeM) < GROUND_EYE_M ? GROUND_EYE_M : eyeM;
+    if (first) standing.setHeight(height);
+    else standing.moveHeightTo(height);
+  }
+  const shareButton = new ShareButton({
+    parent: container,
+    link: () => new URL(route.href(), window.location.href).href,
+    title: () => {
+      const view = currentLink();
+      return view ? linkPreview(view).title : SITE_TITLE;
+    },
+    navigator,
+  });
+  const route = new ViewRoute({
+    location: window.location,
+    history: window.history,
+    root: appRoot,
+    current: currentLink,
+    slugFor: (place) => slugs?.slugFor(place) ?? null,
+    apply: applyLink,
+    onProblem: (message) => shareButton.say(message),
+    written: (view) => {
+      document.title = linkPreview(view).title;
+    },
+  });
+  const onPopState = (): void => void route.onPopState();
+  window.addEventListener('popstate', onPopState);
+  void geoDone.then(() => route.start());
   document.getElementById('layers-toggle')?.addEventListener('click', closeGuideList);
   // The play bar marks the page while a guide is open; read from there, as it costs nothing each frame.
   const viewChips = new ViewChips(container, { standing, clock, guideOpen: () => document.body.classList.contains('guide-open') });
@@ -970,6 +1066,7 @@ export function init(): App | null {
     viewControl.update(deltaMs);
     dip.update(deltaMs);
     standing.update(deltaMs);
+    route.update(nowMs);
     heightControl.update(standing.height());
     // In AR the camera is the device's, put in the Earth frame where the window was placed.
     if (ar) arRunner.update(frame, camera);
@@ -1152,6 +1249,8 @@ export function init(): App | null {
       window.removeEventListener('resize', onResize);
       screen.orientation?.removeEventListener('change', renderHud);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('popstate', onPopState);
+      shareButton.dispose();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);

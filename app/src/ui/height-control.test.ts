@@ -43,6 +43,7 @@ describe('heightFromLocation', () => {
     expect(heightFromLocation('?eyeKm=99999')).toBe(MAX_EYE_M);
     expect(heightFromLocation('?eyeKm=0')).toBe(GROUND_EYE_M);
     expect(heightFromLocation('?eyeKm=-30')).toBe(-30_000);
+    expect(heightFromLocation('?eye=-100')).toBe(-100_000);
     expect(heightFromLocation('?eyeKm=-99999')).toBe(MIN_EYE_M);
     expect(heightFromLocation('?time=now')).toBe(GROUND_EYE_M);
     expect(heightFromLocation('?eyeKm=high')).toBe(GROUND_EYE_M);

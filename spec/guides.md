@@ -44,6 +44,10 @@ commit `0d0bb71`.
   ending the borrow sends it back. The viewer may also stand at any baked
   name, or here or the far side, from Places (`ui/place-picker.ts`): a
   `stand` action, made in the dark like a guide's, with no flight between.
+  The address bar follows the view (`view/view-route.ts`, decided
+  2026-12-21): a move to another place or height is a step Back returns to,
+  and a link opens the view it names. While a guide holds the view the
+  address bar is left alone: a guide is shared by its own `?guide=` link.
 - No branching guides. Chapters, steps and cues run in order (§5.6).
 - No guides inside an AR session. Labels are already off there
   (`app/src/main.ts:597`) and the camera belongs to the XR session. The guide
