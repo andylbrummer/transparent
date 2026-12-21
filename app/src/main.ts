@@ -910,8 +910,10 @@ export function init(): App | null {
     const position = ar ? sensorState.position : standing.position();
     const showEarth = position !== null && (!ar || arRunner.isPlaced());
     globe.getMesh().visible = showEarth;
-    // The skyline is the land's edge seen by someone standing: raised, the horizon ring is the true one.
-    followSkyline(ar || standing.height() <= SKYLINE_EYE_LIMIT_M ? position : null);
+    // The skyline is the land's edge seen by someone standing: raised, the horizon ring is the true one; under the
+    // ground there is no edge, and the ring marks level.
+    const eyeM = standing.height();
+    followSkyline(ar || (eyeM > 0 && eyeM <= SKYLINE_EYE_LIMIT_M) ? position : null);
     // A guide or a clip is watched hands-free, and a phone panned round the sky is moved, never tapped: the screen
     // must not time out under either. Paused, or the phone put down, it may. The camera is last frame's: a frame late.
     const panning = panningWatch.update(!ar && sensors.getAttitude() ? camera.quaternion : null, performance.now());

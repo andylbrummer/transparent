@@ -25,6 +25,13 @@ export const GROUND_EYE_M = 1.5;
 export const MAX_EYE_M = 3_000_000;
 
 /**
+ * Lowest the eye goes, in metres: negative, under the ground. Down d, the ground overhead within about d spreads
+ * over the view above, a ceiling, and the crust and mantle around the place lie level with the eye. A thousand
+ * kilometres down is past the bottom of the deepest slabs.
+ */
+export const MIN_EYE_M = -1_000_000;
+
+/**
  * The world point the view stands at: `heightM` above the drawn sphere, along `up`, the local up as a unit vector.
  * It takes the up, not a position, because the camera works out its local frame every frame and must not do so
  * twice. Written into `out`.
@@ -54,7 +61,7 @@ export interface StandingPlace {
   height(): number;
   /** The height the eye is moving to: the one last asked for. */
   heightTarget(): number;
-  /** Put the eye at `heightM` at once. A height outside GROUND_EYE_M..MAX_EYE_M throws: the control keeps within it. */
+  /** Put the eye at `heightM` at once, negative under the ground. Outside MIN_EYE_M..MAX_EYE_M throws: the control keeps within it. */
   setHeight(heightM: number): void;
   /** Send the eye to `heightM`, eased there by update. Throws as setHeight does. */
   moveHeightTo(heightM: number): void;
@@ -66,18 +73,27 @@ export interface StandingPlace {
 const HEIGHT_EASE_MS = 220;
 
 function checkedHeight(heightM: number): number {
-  if (!(heightM >= GROUND_EYE_M && heightM <= MAX_EYE_M)) throw new RangeError(`no eye height ${heightM} m`);
+  if (!(heightM >= MIN_EYE_M && heightM <= MAX_EYE_M)) throw new RangeError(`no eye height ${heightM} m`);
   return heightM;
 }
 
 /**
+ * The scale the eye eases in: asinh of the height in eye heights. Away from the ground it is the logarithm of the
+ * height, with the sign of the side of the ground the eye is on, and it runs on smoothly through the ground, which
+ * the logarithm cannot.
+ */
+const easeScale = (heightM: number): number => Math.asinh(heightM / GROUND_EYE_M);
+
+/**
  * One frame of the climb from `fromM` toward `toM`: eased in the logarithm of the height, so the last metres of a
- * descent take as long as the first thousand kilometres, and the ground does not rush up at the end. Arrives exactly.
+ * descent take as long as the first thousand kilometres, and the ground does not rush up at the end. Through the
+ * ground, from above it to under it, the same. Arrives exactly.
  */
 export function easedHeight(fromM: number, toM: number, deltaMs: number): number {
-  const gap = Math.log(toM / fromM);
+  const from = easeScale(fromM);
+  const gap = easeScale(toM) - from;
   if (Math.abs(gap) < 0.002) return toM;
-  return fromM * Math.exp(gap * (1 - Math.exp(-deltaMs / HEIGHT_EASE_MS)));
+  return GROUND_EYE_M * Math.sinh(from + gap * (1 - Math.exp(-deltaMs / HEIGHT_EASE_MS)));
 }
 
 /** Whether two places are the one place: standing at it again changes nothing. */

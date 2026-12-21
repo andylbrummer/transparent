@@ -36,10 +36,12 @@ commit `0d0bb71`.
 
 - No orbit view, no globe to spin, no camera flight between places.
   The viewer may raise their own eye straight up over where they stand, to
-  3,000 km (`ui/height-control.ts`, decided 2026-12-20): from 1.5 m the land
-  for hundreds of kilometres lies in the few pixels under the horizon. A guide
-  is still written for someone on the ground: borrowing the view brings the
-  eye down at once, and ending the borrow sends it back up.
+  3,000 km, or take it straight down, to 1,000 km under the ground with the
+  ground overhead as a ceiling (`ui/height-control.ts`, decided 2026-12-20
+  and 2026-12-21): from 1.5 m the land for hundreds of kilometres lies in the
+  few pixels under the horizon. A guide is still written for someone on the
+  ground: borrowing the view brings the eye back to the ground at once, and
+  ending the borrow sends it back.
 - No branching guides. Chapters, steps and cues run in order (§5.6).
 - No guides inside an AR session. Labels are already off there
   (`app/src/main.ts:597`) and the camera belongs to the XR session. The guide

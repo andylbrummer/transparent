@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { EARTH_RADIUS_M, enuBasis } from '@transparent-earth/core';
 import { createLookController } from '../input/look';
 import type { SurfacePosition } from '../sensors';
-import { GROUND_EYE_M, MAX_EYE_M, antipodeOf, createStandingPlace, easedHeight, standingPoint } from './standing-place';
+import { GROUND_EYE_M, MAX_EYE_M, MIN_EYE_M, antipodeOf, createStandingPlace, easedHeight, standingPoint } from './standing-place';
 
 const austin = { lat: 30.27, lon: -97.74 };
 const austinUp = (): THREE.Vector3 => {
@@ -49,6 +49,8 @@ describe('eye height', () => {
     expect(standing.height()).toBe(1_000_000);
     standing.setHeight(MAX_EYE_M);
     expect(standing.height()).toBe(MAX_EYE_M);
+    standing.setHeight(MIN_EYE_M);
+    expect(standing.height()).toBe(MIN_EYE_M);
   });
 
   it('stays with the viewer when the place changes', () => {
@@ -58,10 +60,10 @@ describe('eye height', () => {
     expect(standing.height()).toBe(100_000);
   });
 
-  it('refuses a height below the ground or past the highest and stays where it was', () => {
+  it('refuses a height past the deepest or the highest and stays where it was', () => {
     const standing = createStandingPlace(() => austin);
     standing.setHeight(10_000);
-    for (const bad of [0, GROUND_EYE_M - 0.1, MAX_EYE_M + 1, NaN, Infinity]) {
+    for (const bad of [MIN_EYE_M - 1, MAX_EYE_M + 1, NaN, Infinity, -Infinity]) {
       expect(() => standing.setHeight(bad)).toThrow(RangeError);
       expect(() => standing.moveHeightTo(bad)).toThrow(RangeError);
     }
@@ -85,12 +87,23 @@ describe('eye height', () => {
     expect(standing.height()).toBe(1_000_000);
   });
 
-  it('climbs in the logarithm: a frame covers the same share of a thousandfold climb from any start', () => {
-    const fromGround = Math.log(easedHeight(1, 1000, 100)) / Math.log(1000);
-    const fromHigh = Math.log(easedHeight(1000, 1_000_000, 100) / 1000) / Math.log(1000);
-    expect(fromGround).toBeCloseTo(fromHigh, 12);
+  it('climbs in the logarithm: a frame covers the same share of a thousandfold climb from any start, up or down', () => {
+    const share = (from: number, to: number): number => Math.log(easedHeight(from, to, 100) / from) / Math.log(to / from);
+    expect(share(300, 300_000)).toBeCloseTo(share(1000, 1_000_000), 5);
+    expect(share(-1000, -1_000_000)).toBeCloseTo(share(1000, 1_000_000), 12);
     expect(easedHeight(1000, 1, 100)).toBeLessThan(1000);
     expect(easedHeight(1000, 1000.5, 16)).toBe(1000.5);
+  });
+
+  it('goes down through the ground without a jump, and arrives exactly', () => {
+    let height = GROUND_EYE_M;
+    const path: number[] = [];
+    for (let frame = 0; frame < 600 && height !== -30_000; frame++) path.push((height = easedHeight(height, -30_000, 16)));
+    expect(height).toBe(-30_000);
+    for (let i = 1; i < path.length; i++) expect(path[i]).toBeLessThan(path[i - 1]);
+    // Crossing the ground takes frames of a few metres, not one frame of kilometres.
+    const crossing = path.findIndex((h) => h < 0);
+    expect(path[crossing - 1] - path[crossing]).toBeLessThan(10);
   });
 });
 
