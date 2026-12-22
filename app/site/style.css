@@ -1,0 +1,316 @@
+/*
+ * The landing page: one scroll straight down through the Earth. Each stop is a slab of solid colour with a real frame of
+ * the app fixed behind its window, so what crosses the screen between two stops is the boundary itself, as strata do.
+ * The one typeface is set narrower the deeper the stop, as if by the pressure, and wide again on the far side.
+ */
+@font-face {
+  font-family: Archivo;
+  src: url('./fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: Archivo;
+  src: url('./fonts/archivo-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BB-02C5, U+1E00-1E9F;
+}
+
+:root {
+  --ink: #05060f;
+  --paper: #f2f6ef;
+  --panel: 42vw;
+  --rail: 14px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--paper);
+  background: var(--ink);
+  font: 400 1.125rem/1.55 Archivo, system-ui, sans-serif;
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  font-weight: 650;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2px;
+}
+a:hover {
+  text-decoration-thickness: 4px;
+}
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+.button {
+  display: inline-block;
+  padding: 0.85em 1.3em;
+  color: var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+}
+.button:hover {
+  background: #fff;
+}
+.button:focus-visible {
+  outline-color: var(--paper);
+}
+
+/* The descent */
+.descent {
+  position: relative;
+}
+.stop {
+  position: relative;
+  min-height: 130vh;
+  /* Cuts the fixed picture to this stop: its edge is the boundary that travels up the screen. */
+  clip-path: inset(0);
+  background: var(--ground);
+}
+.stop picture {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--panel));
+  height: 100vh;
+}
+.stop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.panel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  width: var(--panel);
+  height: 100vh;
+  min-height: 34rem;
+  padding: 2rem calc(var(--rail) + 3.5vw) 2rem 5vw;
+}
+.panel > p {
+  max-width: 34rem;
+}
+.stop h1,
+.stop h2 {
+  font-size: calc(var(--size) * 1vw);
+  font-stretch: var(--wide);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 0.5rem;
+}
+.where {
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  font-stretch: var(--wide);
+}
+#top { --ground: #05060f; --wide: 125%; --size: 4.1; }
+#sea { --ground: #12306e; --wide: 118%; --size: 4.2; }
+#quakes { --ground: #7d3f0d; --wide: 106%; --size: 4.7; }
+#slab { --ground: #1f5230; --wide: 94%; --size: 5.1; }
+#core { --ground: #7a2412; --wide: 78%; --size: 5.8; }
+#centre { --ground: #5b4c10; --wide: 62%; --size: 7; }
+#far { --ground: #2b1030; --wide: 125%; --size: 4.2; }
+
+/* The rail: 9,000 km of sky and the whole Earth to one scale, on the seam between the words and the picture. */
+.rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.core {
+  position: sticky;
+  top: 0;
+  left: calc(var(--panel) - var(--rail));
+  width: var(--rail);
+  height: 100vh;
+  /* 21,742 km: surface at 41.4%, core at 54.7%, inner core at 65.1%, centre 70.7%, and out the same way. */
+  background: linear-gradient(
+    #1a2036 0 41.4%, #b3432a 41.4% 54.7%, #d98a2b 54.7% 65.1%, #f2cf5b 65.1% 76.3%, #d98a2b 76.3% 86.7%, #b3432a 86.7% 100%
+  );
+}
+.here {
+  position: absolute;
+  top: calc(3px + var(--at, 0) * (100% - 6px));
+  left: -9px;
+  width: calc(var(--rail) + 18px);
+  height: 6px;
+  margin-top: -3px;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* Out on the far side, in daylight */
+.after {
+  color: #0b1a2b;
+  background: #dfe9ec;
+}
+.inner {
+  display: grid;
+  grid-template-columns: calc(var(--panel) - 5vw) minmax(0, 44rem);
+  row-gap: 1.5rem;
+  padding: 7rem 5vw 0;
+}
+#sources .inner {
+  padding-bottom: 7rem;
+}
+.inner > :not(h2) {
+  grid-column: 2;
+}
+.inner h2 {
+  grid-row: 1 / span 3;
+  padding-right: 4vw;
+  font-size: clamp(2.25rem, 3.6vw, 4rem);
+  font-stretch: 112%;
+}
+dl {
+  margin: 0;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.25rem 2rem;
+  padding-bottom: 1.75rem;
+}
+dt {
+  font-weight: 700;
+}
+dd {
+  margin: 0;
+}
+.guides a {
+  display: block;
+  width: fit-content;
+  margin-top: 0.75rem;
+}
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5rem;
+  padding: 8rem 5vw;
+  background: #12306e;
+}
+.end h2 {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 6.4vw, 7rem);
+  font-stretch: 125%;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  padding: 2.5rem 5vw;
+  font-size: 1rem;
+}
+footer p {
+  max-width: 42rem;
+}
+
+/* A phone: the picture above, and the words sliding up over it. */
+@media (max-width: 819px) {
+  :root {
+    --panel: 100vw;
+    --rail: 10px;
+    --window: 54svh;
+  }
+  #top {
+    --window: 42svh;
+  }
+  .stop {
+    min-height: 0;
+  }
+  .stop picture {
+    position: sticky;
+    display: block;
+    width: 100vw;
+    height: var(--window);
+  }
+  .panel {
+    position: relative;
+    height: auto;
+    min-height: calc(100svh - var(--window));
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 1.5rem 3rem calc(var(--rail) + 1.25rem);
+    background: var(--ground);
+  }
+  .stop h1,
+  .stop h2 {
+    font-size: calc(var(--size) * 2.15vw);
+  }
+  .where {
+    font-size: 1.125rem;
+  }
+  .core {
+    left: 0;
+    height: 100svh;
+  }
+  .here {
+    left: 0;
+    width: calc(var(--rail) + 8px);
+  }
+  .inner {
+    display: block;
+    padding: 4rem 1.5rem 0;
+  }
+  #sources .inner {
+    padding-bottom: 4rem;
+  }
+  .inner > * + * {
+    margin-top: 1.5rem;
+  }
+  dl div {
+    display: block;
+  }
+  .end {
+    padding: 5rem 1.5rem;
+  }
+  footer {
+    padding: 2rem 1.5rem;
+  }
+}
+
+/* Nothing held still while the page moves, for whoever asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .stop picture {
+    position: absolute;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 819px) {
+  .stop picture {
+    position: static;
+  }
+}

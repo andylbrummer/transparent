@@ -4,8 +4,10 @@
  * ../vite.config.ts then builds into app/dist/app without touching this.
  */
 
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { fillWords } from './words';
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -13,5 +15,13 @@ export default defineConfig({
   root: here('.'),
   // Relative, so the same build works at the top of a domain and under /transparent/ on GitHub Pages.
   base: './',
+  plugins: [
+    {
+      name: 'words',
+      transformIndexHtml: { order: 'pre', handler: (html) => fillWords(html, JSON.parse(readFileSync(here('copy.json'), 'utf8'))) },
+    },
+  ],
+  // Exposure: loopback, as the app's own dev server.
+  server: { host: '127.0.0.1', port: 5174 },
   build: { outDir: here('../dist'), emptyOutDir: true },
 });

@@ -1,0 +1,87 @@
+{
+ "metaTitle": "Transparent Earth | Look inside the planet",
+ "metaDescription": "See where earthquakes began and follow the sea floor into the mantle with Transparent Earth. It’s free in your browser, with no account needed.",
+ "open": "Open Transparent Earth",
+ "skip": "How to look around",
+ "stops": {
+  "top": {
+   "heading": "Look straight through the Earth",
+   "text": "Point your phone down to see where earthquakes began. Look farther, through the planet, to the stars. Transparent Earth is a free web app with nothing to install.",
+   "alt": "The globe with North America facing you. Lines trace coasts and state borders. Labels name volcanoes and fracture zones on the sea floor."
+  },
+  "sea": {
+   "heading": "Hawaiʻi without the water",
+   "text": "With the water gone, you can trace the slopes of Hawaiʻi Island from the peaks to the sea floor. Orange and red balls mark where earthquakes began.",
+   "link": "Open the Hawaiʻi view",
+   "alt": "The Hawaiian Islands rise like mountains from the blue slopes of the sea floor. Orange and red balls mark earthquakes around Hawaiʻi Island."
+  },
+  "quakes": {
+   "heading": "The ground is your ceiling",
+   "text": "Beneath Japan’s Tōhoku coast, near the Japan Trench, hundreds of earthquakes surround you. The larger the ball, the greater the magnitude. Colour shows how deep each quake began. Labels name the faults and show which way they slope.",
+   "link": "Look up beneath Japan",
+   "alt": "Looking up and west towards the Tōhoku coast, hundreds of coloured balls mark earthquakes. Fault labels show names and directions of slope."
+  },
+  "slab": {
+   "heading": "Where the sea floor goes",
+   "text": "Deeper down, a sheet of old Pacific sea floor sinks into the mantle beneath Tonga. Colour shows depth, from yellow at the shallow end to violet at the deepest. Each line traces a single depth.",
+   "link": "Follow the sinking sea floor",
+   "alt": "A sheet crossed by depth lines slopes down beneath Tonga. Its colour changes from yellow through green and blue to violet."
+  },
+  "core": {
+   "heading": "Solid below, liquid all around",
+   "text": "You’re in the liquid outer core. The golden ball below represents the solid inner core. The red shapes above you mark places at the base of the mantle where earthquake waves travel more slowly.",
+   "link": "Enter the outer core",
+   "alt": "A golden sphere fills the view below. Red shapes hang overhead where the mantle meets the liquid outer core."
+  },
+  "centre": {
+   "heading": "Every direction is up",
+   "text": "At the centre of the Earth, look back the way you came. You’re looking up through the solid inner core. Turn to face the opposite way. You’re still looking up.",
+   "link": "Go to Earth’s centre",
+   "alt": "From Earth’s centre, you look up through the solid inner core towards its curved outer edge."
+  },
+  "far": {
+   "heading": "The sky under your feet",
+   "text": "Keep looking past the far side of the Earth. That band of light is the Milky Way. Allow location access and point your phone down to see which stars lie beneath your feet.",
+   "link": "See the sky below",
+   "alt": "Beyond the far side of Earth, the Milky Way stretches across the sky, with patches of light marking nebulae."
+  }
+ },
+ "depth": {
+  "up": "up",
+  "down": "down"
+ },
+ "use": {
+  "heading": "How to look around",
+  "phone": {
+   "name": "Phone",
+   "text": "Point your phone down and the view follows. Allow location, or start in Austin, Texas. Beta: we have tested phones and headsets only lightly."
+  },
+  "computer": {
+   "name": "Computer",
+   "text": "Drag to look around and scroll to zoom. The up and down buttons take you from high above the ground to Earth’s centre."
+  },
+  "cardboard": {
+   "name": "Cardboard headset",
+   "text": "Slip your phone into a cardboard headset for a stereo view."
+  },
+  "ar": {
+   "name": "Augmented reality",
+   "text": "On an Android phone with ARCore, switch to AR to open a window in your floor onto the Earth below."
+  },
+  "guides": {
+   "text": "Choose a narrated guide. Down through the Earth takes about three minutes. A night at the North Pole takes about two."
+  }
+ },
+ "sources": {
+  "heading": "How we draw the Earth",
+  "text": "We draw the deep Earth from measurements. Every point, line and image comes from a published dataset. Our sources include USGS, NASA, NOAA and ESA. You can check each source and its licence across more than 170 layers.",
+  "link": "See sources and licences"
+ },
+ "end": {
+  "heading": "Now look beneath your own feet"
+ },
+ "footer": {
+  "code": "Source code",
+  "privacy": "We count which parts of the app people use. We use no cookies or identifiers. Your phone or computer never sends us your position."
+ }
+}

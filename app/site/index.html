@@ -1,11 +1,173 @@
 <!doctype html>
+<!-- Every word on this page is in copy.json, put in by vite.config.ts: a name in double braces is a path into it. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Transparent Earth</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{{metaTitle}}</title>
+    <meta name="description" content="{{metaDescription}}" />
+    <meta name="theme-color" content="#05060f" />
+    <link rel="canonical" href="https://transparent.curvatureofthemind.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://transparent.curvatureofthemind.com/" />
+    <meta property="og:title" content="{{metaTitle}}" />
+    <meta property="og:description" content="{{metaDescription}}" />
+    <meta property="og:image" content="https://transparent.curvatureofthemind.com/app/icons/screen-wide.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      // The app's home was this address until 2026-12-22: one added to a home screen then still opens here, with no
+      // browser around it. Send it on to the app before anything is drawn.
+      if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) location.replace('app/' + location.search);
+    </script>
   </head>
   <body>
-    <a href="app/">Transparent Earth</a>
+    <main>
+      <div class="descent">
+        <section class="stop" id="top" data-km="9000">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/top-phone.webp" width="960" height="1120" />
+            <img src="./shots/top-wide.webp" width="1680" height="1760" alt="{{stops.top.alt}}" fetchpriority="high" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">9,000 km {{depth.up}}</p>
+            <h1>{{stops.top.heading}}</h1>
+            <p>{{stops.top.text}}</p>
+            <p class="actions">
+            <a class="button" href="app/" data-count="open">{{open}}</a>
+            <a href="#use">{{skip}}</a>
+          </p>
+          </div>
+        </section>
+
+        <section class="stop" id="sea" data-km="60">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/sea-phone.webp" width="960" height="1120" />
+            <img src="./shots/sea-wide.webp" width="1680" height="1760" alt="{{stops.sea.alt}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">60 km {{depth.up}}</p>
+            <h2>{{stops.sea.heading}}</h2>
+            <p>{{stops.sea.text}}</p>
+            <p class="actions"><a href="app/kilauea?eye=60&amp;look=330,-35,80&amp;time=2026-12-20T22:00Z&amp;preset=underground" data-count="sea">{{stops.sea.link}}</a></p>
+          </div>
+        </section>
+
+        <section class="stop" id="quakes" data-km="-90">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/quakes-phone.webp" width="960" height="1120" />
+            <img src="./shots/quakes-wide.webp" width="1680" height="1760" alt="{{stops.quakes.alt}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">90 km {{depth.down}}</p>
+            <h2>{{stops.quakes.heading}}</h2>
+            <p>{{stops.quakes.text}}</p>
+            <p class="actions"><a href="app/japan-trench?eye=-90&amp;look=270,20,90&amp;time=2026-12-20T18:00Z&amp;preset=underground" data-count="quakes">{{stops.quakes.link}}</a></p>
+          </div>
+        </section>
+
+        <section class="stop" id="slab" data-km="-450">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/slab-phone.webp" width="960" height="1120" />
+            <img src="./shots/slab-wide.webp" width="1680" height="1760" alt="{{stops.slab.alt}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">450 km {{depth.down}}</p>
+            <h2>{{stops.slab.heading}}</h2>
+            <p>{{stops.slab.text}}</p>
+            <p class="actions"><a href="app/tonga-trench?eye=-450&amp;look=250,5,95&amp;time=2026-12-20T18:00Z&amp;preset=sinking-plates" data-count="slab">{{stops.slab.link}}</a></p>
+          </div>
+        </section>
+
+        <section class="stop" id="core" data-km="-4500">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/core-phone.webp" width="960" height="1120" />
+            <img src="./shots/core-wide.webp" width="1680" height="1760" alt="{{stops.core.alt}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">4,500 km {{depth.down}}</p>
+            <h2>{{stops.core.heading}}</h2>
+            <p>{{stops.core.text}}</p>
+            <p class="actions"><a href="app/?eye=-4500&amp;look=0,-35,90&amp;time=2026-12-20T18:00Z&amp;preset=inside" data-count="core">{{stops.core.link}}</a></p>
+          </div>
+        </section>
+
+        <section class="stop" id="centre" data-km="-6371">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/centre-phone.webp" width="960" height="1120" />
+            <img src="./shots/centre-wide.webp" width="1680" height="1760" alt="{{stops.centre.alt}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">6,371 km {{depth.down}}</p>
+            <h2>{{stops.centre.heading}}</h2>
+            <p>{{stops.centre.text}}</p>
+            <p class="actions"><a href="app/@30.27,-97.74?eye=-6371&amp;look=0,40,95&amp;time=2026-12-20T18:00Z&amp;preset=inside" data-count="centre">{{stops.centre.link}}</a></p>
+          </div>
+        </section>
+
+        <section class="stop" id="far" data-km="-12742">
+          <picture>
+            <source media="(max-width: 819px)" srcset="./shots/far-phone.webp" width="960" height="1120" />
+            <img src="./shots/far-wide.webp" width="1680" height="1760" alt="{{stops.far.alt}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="panel">
+            <p class="where">12,742 km {{depth.down}}</p>
+            <h2>{{stops.far.heading}}</h2>
+            <p>{{stops.far.text}}</p>
+            <p class="actions"><a href="app/far-side?eye=0&amp;look=180,10,95&amp;time=2026-12-20T14:00Z&amp;preset=enhanced-sky" data-count="far">{{stops.far.link}}</a></p>
+          </div>
+        </section>
+
+        <div class="rail" aria-hidden="true"><div class="core"><span class="here"></span></div></div>
+      </div>
+
+      <section class="after" id="use">
+        <div class="inner">
+          <h2>{{use.heading}}</h2>
+          <dl>
+            <div>
+              <dt>{{use.phone.name}}</dt>
+              <dd>{{use.phone.text}}</dd>
+            </div>
+            <div>
+              <dt>{{use.computer.name}}</dt>
+              <dd>{{use.computer.text}}</dd>
+            </div>
+            <div>
+              <dt>{{use.cardboard.name}}</dt>
+              <dd>{{use.cardboard.text}}</dd>
+            </div>
+            <div>
+              <dt>{{use.ar.name}}</dt>
+              <dd>{{use.ar.text}}</dd>
+            </div>
+          </dl>
+          <p class="guides">
+            {{use.guides.text}}
+            <a href="app/?guide=down-through-the-earth" data-count="guide-down">Down through the Earth</a>
+            <a href="app/?guide=a-night-at-the-north-pole" data-count="guide-pole">A night at the North Pole</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="after" id="sources">
+        <div class="inner">
+          <h2>{{sources.heading}}</h2>
+          <p>{{sources.text}}</p>
+          <p><a href="https://github.com/andylbrummer/transparent/blob/main/docs/DATA-SOURCES.md" data-count="sources">{{sources.link}}</a></p>
+        </div>
+      </section>
+
+      <section class="end">
+        <h2>{{end.heading}}</h2>
+        <a class="button" href="app/" data-count="open-end">{{open}}</a>
+      </section>
+    </main>
+    <footer>
+      <p>{{footer.privacy}}</p>
+      <a href="https://github.com/andylbrummer/transparent" data-count="code">{{footer.code}}</a>
+    </footer>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>
