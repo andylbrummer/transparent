@@ -14,7 +14,7 @@
  * Bump VERSION to drop every kept copy on the next visit.
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2'; // v1 was the app at the site's root, retired by site/public/sw.js
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const DATA = `data-${VERSION}`;
@@ -52,6 +52,8 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin === self.location.origin) {
     const scope = new URL(self.registration.scope);
+    // The landing page and its files, above this scope, are not the app's to keep.
+    if (!url.pathname.startsWith(scope.pathname)) return;
     const path = url.pathname.slice(scope.pathname.length);
     if (path === 'sw.js') return;
     event.respondWith(path.startsWith('assets/') ? cacheFirst(request, ASSETS) : staleWhileRevalidate(event, request, DATA));

@@ -14,7 +14,8 @@ export default defineConfig({
     alias: [{ find: /^@transparent-earth\/core(.*)$/, replacement: `${coreSrc}$1` }],
   },
   build: {
-    outDir: 'dist',
+    // The app is one part of the site: the landing page (site/vite.config.ts) is built first, into dist itself.
+    outDir: 'dist/app',
     emptyOutDir: true,
     rollupOptions: {
       output: {

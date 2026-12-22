@@ -1,7 +1,8 @@
-// transparent.curvatureofthemind.com: the built app served as Workers static assets, and a
-// Worker (app/worker/index.ts) that answers the paths the app routes - the
-// root and one segment, /kilauea - with index.html, its link-preview tags
-// written for the view the link names. Cloudflare Workers Builds runs the
+// transparent.curvatureofthemind.com: the landing page at / and the app at /app/, served as
+// Workers static assets, and a Worker (app/worker/index.ts) that answers the
+// paths the app routes - /app/ and one segment, /app/kilauea - with the app's
+// page, its link-preview tags written for the view the link names, sends links
+// from before the app moved on to it, and counts use. Cloudflare Workers Builds runs the
 // gate and deploys on every push to main; see AGENTS.md.
 {
   "name": "transparent",
@@ -11,23 +12,33 @@
     "directory": "./app/dist",
     "binding": "ASSETS",
     "not_found_handling": "none",
-    // Only a path that could be a view runs the Worker: every folder of files,
-    // and the files at the top, go straight to the assets, as they always did.
+    // Only a path that could be a view, or one from before the app moved under
+    // /app/, runs the Worker: the app's folders of files, and the files at the
+    // top of each, go straight to the assets.
     "run_worker_first": [
       "/*",
       "!/assets/*",
-      "!/geo/*",
-      "!/guides/*",
-      "!/icons/*",
-      "!/media/*",
-      "!/sky/*",
-      "!/space/*",
-      "!/weather/*",
+      "!/shots/*",
       "!/sw.js",
-      "!/manifest.webmanifest",
       "!/index.html",
-      "!/404.html"
+      "!/404.html",
+      "!/app/assets/*",
+      "!/app/geo/*",
+      "!/app/guides/*",
+      "!/app/icons/*",
+      "!/app/media/*",
+      "!/app/sky/*",
+      "!/app/space/*",
+      "!/app/weather/*",
+      "!/app/sw.js",
+      "!/app/manifest.webmanifest",
+      "!/app/index.html"
     ]
   },
+  // Which parts of the site are used (app/worker/count.ts): counts only, no
+  // cookie, address or position. Read with: npm run usage
+  "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "transparent_usage" }],
+  // From one address, per Cloudflare location; a page load counts a thing once.
+  "ratelimits": [{ "name": "COUNT_LIMIT", "namespace_id": "26122201", "simple": { "limit": 60, "period": 60 } }],
   "workers_dev": false
 }

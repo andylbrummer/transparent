@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "dev:site": "vite --config site/vite.config.ts",
+    "build": "tsc && vite build --config site/vite.config.ts && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint 'src/**/*.ts' 'scripts/**/*.ts' 'worker/**/*.ts'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts && tsc --noEmit -p worker",
+    "lint": "eslint 'src/**/*.ts' 'scripts/**/*.ts' 'worker/**/*.ts' 'site/**/*.ts'",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts && tsc --noEmit -p worker && tsc --noEmit -p site",
     "docs:sources": "vite-node scripts/data-sources.ts",
     "guides:schema": "vite-node scripts/guide-schema.ts",
     "guides:put-video": "vite-node scripts/put-video.ts --",
+    "usage": "node scripts/usage.mjs",
     "guides:check-media": "vite-node scripts/check-media.ts"
   },
   "dependencies": {

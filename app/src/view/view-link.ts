@@ -3,6 +3,8 @@
  * what the site's Worker reads to name a link in its preview. Pure, no DOM: the app (view-route.ts) and the Worker
  * (worker/index.ts) share it.
  *
+ * Under the app's root (/app/ on the site):
+ *
  *   /                          where the viewer is
  *   /far-side                  the far side from the viewer
  *   /kilauea                   a named place, by its slug (places.ts)
@@ -41,6 +43,18 @@ export interface ViewLink {
 
 /** The keys this file reads and writes; every other is left to its owner. */
 export const LINK_KEYS = ['eye', 'eyeKm', 'look', 'time', 'preset', 'layers', 'name'] as const;
+
+/** Every key the app reads: these, a guide's, and the layers' own (wave playback, continents, ice sheets, core field). */
+export const APP_KEYS: readonly string[] = [...LINK_KEYS, 'guide', 'step', 'quake', 'shadows', 'cutaway', 'ma', 'ice', 'core'];
+
+/**
+ * Whether a search is the app's. The app was at the site's root until 2026-12-22, so a link to / with one of its keys
+ * is a link to a view, and one without - tracking keys a mail or a social site adds included - is to the landing page.
+ */
+export function isAppSearch(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return APP_KEYS.some((key) => params.has(key));
+}
 
 const LAYER_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

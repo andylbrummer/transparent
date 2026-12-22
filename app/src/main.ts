@@ -81,8 +81,9 @@ import { GROUND_EYE_M, MAX_EYE_M, MIN_EYE_M, createStandingPlace } from './view/
 import { HeightControl, heightFromLocation } from './ui/height-control';
 import { PlacePicker } from './ui/place-picker';
 import { ShareButton } from './ui/share-button';
+import { countControls, createUsage } from './usage';
 import { placeSlugs, type PlaceSlugs } from './view/places';
-import { linkPreview, SITE_TITLE, type ViewLink } from './view/view-link';
+import { isAppSearch, linkPreview, SITE_TITLE, type ViewLink } from './view/view-link';
 import { ViewRoute } from './view/view-route';
 import { earthCoverC, horizonSin } from './render/earth-cover';
 import { EYE_LIFT, updateEyeLift } from './render/eye-lift';
@@ -554,11 +555,20 @@ export function init(): App | null {
     storage: localStorage,
     clips: { unlock: () => clipPlayer.unlock(), isOpen: () => clipPlayer.isOpen(), showHotspots: (source) => hotspotField.set('guide', source) },
   });
+  // Where the app is served from: /app/, or a project's path on GitHub Pages.
+  const appRoot = new URL('./', window.location.href).pathname;
+  // Which parts of the app are used, and nothing about who uses them (usage.ts).
+  const count = createUsage({ hostname: window.location.hostname, navigator, url: `${appRoot}count` });
+  const stopCounting = countControls(document.body, count);
+  count('open', isAppSearch(window.location.search) || window.location.pathname !== appRoot ? 'link' : 'app');
   // The list shares the top-left corner with the layers panel: one open closes the other.
   const guideList = new GuideList({
     parent: container,
     load: loadGuides,
-    choose: (id) => guideSession.open({ id, at: null }),
+    choose: (id) => {
+      count('guide', id);
+      return guideSession.open({ id, at: null });
+    },
     onOpen: () => {
       layersPanel.setOpen(false);
       placePicker.setOpen(false);
@@ -568,7 +578,11 @@ export function init(): App | null {
   const placePicker = new PlacePicker({
     parent: container,
     labels: () => labelIndex,
-    stand: (place) => viewControl.perform({ do: 'stand', place }),
+    stand: (place) => {
+      const slug = slugs?.slugFor(place);
+      count('place', FEATURED_PLACES.find((featured) => featured.slug === slug)?.slug ?? 'other');
+      return viewControl.perform({ do: 'stand', place });
+    },
     onOpen: () => {
       layersPanel.setOpen(false);
       guideList.setOpen(false);
@@ -581,7 +595,6 @@ export function init(): App | null {
 
   // The view as a link (view/view-route.ts): the address bar follows it, Back goes back to where it stood, and Share
   // hands it on. Links are made one path segment under the app's own path, wherever the app is served from.
-  const appRoot = new URL('./', window.location.href).pathname;
   const lookDirection = new THREE.Vector3();
   const switchesOn = (): string[] => layerSwitches.filter((layer) => layersPanel.isOn(layer.id)).map((layer) => layer.id);
   function currentLink(): ViewLink | null {
@@ -1339,6 +1352,7 @@ export function init(): App | null {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('popstate', onPopState);
       shareButton.dispose();
+      stopCounting();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);

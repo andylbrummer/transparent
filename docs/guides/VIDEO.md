@@ -1,7 +1,7 @@
 # Guide video: the owner's steps
 
 Video clips are code-complete: the schema, the validator, the player, the
-`media-src` policy in `app/public/_headers`, and the `guides:put-video` and
+`media-src` policy in `app/site/public/_headers`, and the `guides:put-video` and
 `guides:check-media` scripts. Nothing is hosted yet. The bucket, its domain,
 its CORS and the token's permission are left for the owner, by decision
 (spec/guides.md §10, Q10). Until they exist, no guide can ship a video: a

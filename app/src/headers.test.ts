@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MEDIA_ORIGIN } from './guides/media-origin';
 
-/** public/_headers as rules: each path pattern and its headers, in order, comments dropped. */
+/** site/public/_headers as rules: each path pattern and its headers, in order, comments dropped. */
 function readHeaders(text: string): { path: string; headers: [name: string, value: string][] }[] {
   const rules: { path: string; headers: [string, string][] }[] = [];
   for (const line of text.split('\n')) {
@@ -17,7 +17,7 @@ function readHeaders(text: string): { path: string; headers: [name: string, valu
   return rules;
 }
 
-const RULES = readHeaders(readFileSync('public/_headers', 'utf8'));
+const RULES = readHeaders(readFileSync('site/public/_headers', 'utf8'));
 const policies = RULES.flatMap((rule) => rule.headers.filter(([name]) => name === 'content-security-policy').map(([, value]) => ({ path: rule.path, value })));
 
 describe('the headers the site is served with', () => {

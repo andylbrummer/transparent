@@ -9,6 +9,7 @@ interface Image {
 }
 
 const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')) as {
+  id: string;
   start_url: string;
   scope: string;
   display: string;
@@ -43,6 +44,11 @@ describe('the web app manifest', () => {
     expect(manifest.start_url).toBe('./');
     expect(manifest.scope).toBe('./');
     expect(manifest.display).toBe('fullscreen');
+  });
+
+  it('keeps the identity it was installed under before the app moved to app/', () => {
+    // An id resolves against start_url's origin; this one is the site's root, which was the app's own address.
+    expect(new URL(manifest.id, 'https://x.test/app/').pathname).toBe('/');
   });
 
   it('has the 192 and 512 icons an install asks for, and a maskable one, each the size it says', () => {

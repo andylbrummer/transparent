@@ -13,7 +13,7 @@ beneath you, all where they really are.
 ![Three.js + WebXR](https://img.shields.io/badge/Three.js-WebXR-black?logo=three.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 
-**[Open the live app →](https://andylbrummer.github.io/transparent/)** · mirror at [transparent.curvatureofthemind.com](https://transparent.curvatureofthemind.com/)
+**[Open the live app →](https://transparent.curvatureofthemind.com/app/)** · mirror on [GitHub Pages](https://andylbrummer.github.io/transparent/)
 
 <img src="docs/images/through-the-earth.jpg" alt="Looking straight down from Texas through a transparent Earth: the Indian Ocean, Australia and Africa on the far side, plate boundaries and subduction zones drawn on them, the core in the middle" width="820">
 
@@ -89,10 +89,12 @@ npm run dev          # http://localhost:5173
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Dev server with hot reload |
+| `npm run dev` | The app, with hot reload |
+| `npm run dev:site` | The landing page, with hot reload |
 | `npm test` | Unit tests (Vitest) for `packages/core` and `app` |
 | `npm run lint` · `npm run typecheck` | ESLint and TypeScript |
 | `npm run build` | Production build into `app/dist/` |
+| `npm run usage` | What the live site has counted (needs a Cloudflare token, see [AGENTS.md](AGENTS.md)) |
 | `npm run docs:sources` | Regenerates `docs/DATA-SOURCES.md` from the layers' credits |
 
 The baked data is already committed, so you don't need Python to run the app. To rebuild a

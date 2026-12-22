@@ -840,9 +840,9 @@ request body. The caps are Cloudflare's.
 
 ### 10.3 CSP
 
-**There is no CSP today.** `app/public/_headers` sets `X-Content-Type-Options`
+**There is no CSP today.** `app/site/public/_headers` sets `X-Content-Type-Options`
 and `Referrer-Policy` and a cache rule, and nothing else
-(`app/public/_headers:4-6`, `:9-10`). So "reflect the media origin in the
+(`app/site/public/_headers:4-6`, `:9-10`). So "reflect the media origin in the
 CSP" means writing the first one.
 
 A full policy is a job of its own: the layers fetch from many outside
@@ -934,7 +934,7 @@ Each was checked in the code.
 | 11 | The spyglass exists only in Cardboard. | It is updated only when `stereo` (`app/src/main.ts:619`). | Nothing. `look` narrows the camera's field of view elsewhere (§2.5). |
 | 12 | The wake word collides with narration. | The wake word is "earth" (`app/src/voice/commands.ts:19`). Heard speech is dropped only while the app's own reply is speaking (`app/src/voice/voice-control.ts:204`, `:244-252`). A narrated sentence that starts "Earth is…" parses as a command, fails, and the app says "I heard…" over the narrator (`app/src/voice/respond.ts:80`). | While narration or a clip plays, the voice adapter accepts only the guide's own commands and drops everything else without a reply. Whether the phone's microphone hears its own speaker enough to matter has to be measured (Q7). |
 | 13 | Labels take no taps. | `.place-labels { pointer-events: none }` (`app/index.html`). Pointer events go to the look controller (`app/src/main.ts:455-489`). | The hotspot field tests a tap's direction (§8.3). |
-| 14 | No CSP. | `app/public/_headers:1-10`. | §10.3. |
+| 14 | No CSP. | `app/site/public/_headers:1-10`. | §10.3. |
 | 15 | Credits come only from layers. | `allCredits(definitions)` (`app/src/ui/credits.ts:73-83`). `docs/DATA-SOURCES.md` is generated from the same. | Guide credits join the in-app list under a "Guides" heading, and the generator writes a guides section. |
 
 One existing practice to flag, not a gap in this design: without a location
