@@ -1,0 +1,459 @@
+{
+  "$schema": "../guide.schema.json",
+  "formatVersion": 1,
+  "id": "when-stars-die",
+  "title": "When stars die",
+  "summary": "The star that will explode, the blasts that already reached us, the brightest flash ever recorded, and the end of our own Sun. Under three minutes.",
+  "language": "en",
+  "topics": [
+    "sky"
+  ],
+  "authors": [
+    {
+      "name": "Transparent Earth contributors",
+      "url": "https://github.com/andylbrummer/transparent"
+    }
+  ],
+  "licence": "CC BY 4.0",
+  "credits": [
+    {
+      "what": "Script",
+      "source": "Transparent Earth contributors",
+      "licence": "CC BY 4.0",
+      "url": "https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/when-stars-die.md"
+    },
+    {
+      "what": "Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie)",
+      "source": "Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)",
+      "licence": "MIT (voice model); recording CC BY 4.0",
+      "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high"
+    },
+    {
+      "what": "Betelgeuse: distance",
+      "source": "Harper, G.M. et al. (2017), Astronomical Journal 154, 11",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.3847/1538-3881/aa6ff9"
+    },
+    {
+      "what": "Betelgeuse: how bright its supernova would be, and when",
+      "source": "Astronomy magazine, on simulations by J. Goldberg and E. Bauer",
+      "licence": "facts from the source",
+      "url": "https://www.astronomy.com/science/when-betelgeuse-goes-supernova-what-will-it-look-like-from-earth/"
+    },
+    {
+      "what": "Where the near supernovae went off",
+      "source": "Breitschwerdt, D. et al. (2016), Nature 532, 73–76",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1038/nature17424"
+    },
+    {
+      "what": "Iron from supernovae on the sea floor",
+      "source": "Wallner, A. et al. (2016), Nature 532, 69–72",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1038/nature17196"
+    },
+    {
+      "what": "How near a supernova is dangerous",
+      "source": "Thomas, B.C. & Yelland, A.M. (2023), Astrophysical Journal 950, 41",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.3847/1538-4357/accf8a"
+    },
+    {
+      "what": "The flare of 27 December 2004",
+      "source": "Palmer, D.M. et al. (2005), Nature 434, 1107–1109",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1038/nature03525"
+    },
+    {
+      "what": "What the flare did to the upper atmosphere",
+      "source": "Inan, U.S. et al. (2007), Geophysical Research Letters 34, L08103",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2006gl029145"
+    },
+    {
+      "what": "The brightest gamma-ray burst",
+      "source": "Burns, E. et al. (2023), Astrophysical Journal Letters 946, L31",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.3847/2041-8213/acc39c"
+    },
+    {
+      "what": "Gamma-ray bursts and the ozone layer",
+      "source": "Thomas, B.C. et al. (2005), Astrophysical Journal 634, 509–533",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1086/496914"
+    },
+    {
+      "what": "The Sun as a red giant",
+      "source": "Schröder, K.-P. & Smith, R.C. (2008), Monthly Notices of the Royal Astronomical Society 386, 155–163",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1111/j.1365-2966.2008.13022.x"
+    },
+    {
+      "what": "Andromeda: the odds of a crash",
+      "source": "Sawala, T. et al. (2025), Nature Astronomy",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1038/s41550-025-02563-1"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "betelgeuse",
+      "title": "Betelgeuse",
+      "scene": {
+        "layers": [
+          "stars",
+          "sky-below-horizon",
+          "globe-surface",
+          "terrain",
+          "constellations"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2026-12-21T23:30:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "sky",
+            "raDeg": 88.793,
+            "decDeg": 7.407,
+            "name": "Betelgeuse"
+          },
+          "fovDeg": 40
+        }
+      },
+      "steps": [
+        {
+          "id": "betelgeuse",
+          "narration": {
+            "audio": "audio/01-betelgeuse.m4a",
+            "captions": "audio/01-betelgeuse.vtt"
+          },
+          "cues": [
+            {
+              "at": 0.3,
+              "do": "mark",
+              "target": {
+                "kind": "sky",
+                "raDeg": 88.793,
+                "decDeg": 7.407,
+                "name": "Betelgeuse"
+              },
+              "text": "Betelgeuse"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "iron",
+      "title": "Iron on the sea floor",
+      "scene": {
+        "layers": [
+          "stars",
+          "sky-below-horizon",
+          "globe-surface",
+          "terrain",
+          "near-blasts",
+          "milky-way"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": -33.9,
+          "lon": 18.4,
+          "name": "Cape Town"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2026-07-01T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "sky",
+            "raDeg": 230,
+            "decDeg": -35,
+            "name": "Two old supernovae"
+          },
+          "fovDeg": 70
+        }
+      },
+      "steps": [
+        {
+          "id": "iron-on-the-sea-floor",
+          "narration": {
+            "audio": "audio/02-iron-on-the-sea-floor.m4a",
+            "captions": "audio/02-iron-on-the-sea-floor.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "flash",
+      "title": "The flash of 2004",
+      "scene": {
+        "layers": [
+          "stars",
+          "sky-below-horizon",
+          "globe-surface",
+          "terrain",
+          "near-blasts",
+          "milky-way"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 21.3,
+          "lon": -157.9,
+          "name": "Honolulu"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2004-12-27T21:30:26Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "sky",
+            "raDeg": 272.164,
+            "decDeg": -20.411,
+            "name": "Magnetar SGR 1806-20"
+          },
+          "fovDeg": 90
+        }
+      },
+      "steps": [
+        {
+          "id": "the-flash-of-2004",
+          "narration": {
+            "audio": "audio/03-the-flash-of-2004.m4a",
+            "captions": "audio/03-the-flash-of-2004.vtt"
+          },
+          "cues": [
+            {
+              "at": 7.02,
+              "do": "look",
+              "target": {
+                "kind": "sky",
+                "raDeg": 272.164,
+                "decDeg": -20.411,
+                "name": "Magnetar SGR 1806-20"
+              },
+              "fovDeg": 40
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "brightest",
+      "title": "The brightest ever",
+      "scene": {
+        "layers": [
+          "stars",
+          "sky-below-horizon",
+          "globe-surface",
+          "terrain",
+          "gamma-ray-bursts"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2026-10-09T20:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "sky",
+            "raDeg": 288.265,
+            "decDeg": 19.773,
+            "name": "GRB 221009A"
+          },
+          "fovDeg": 100
+        }
+      },
+      "steps": [
+        {
+          "id": "the-brightest-ever",
+          "narration": {
+            "audio": "audio/04-the-brightest-ever.m4a",
+            "captions": "audio/04-the-brightest-ever.vtt"
+          },
+          "cues": [
+            {
+              "at": 11.92,
+              "do": "look",
+              "target": {
+                "kind": "sky",
+                "raDeg": 288.265,
+                "decDeg": 19.773,
+                "name": "GRB 221009A"
+              },
+              "fovDeg": 35
+            },
+            {
+              "at": 11.92,
+              "do": "mark",
+              "target": {
+                "kind": "sky",
+                "raDeg": 288.265,
+                "decDeg": 19.773,
+                "name": "GRB 221009A"
+              },
+              "text": "GRB 221009A"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "our-star",
+      "title": "Our own star",
+      "scene": {
+        "layers": [
+          "stars",
+          "sky-below-horizon",
+          "sun"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 0,
+          "lon": 0,
+          "name": "The equator"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2026-12-21T09:30:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "body",
+            "body": "sun"
+          },
+          "fovDeg": 40
+        }
+      },
+      "steps": [
+        {
+          "id": "our-own-star",
+          "narration": {
+            "audio": "audio/05-our-own-star.m4a",
+            "captions": "audio/05-our-own-star.vtt"
+          },
+          "cues": [
+            {
+              "at": 7.07,
+              "do": "layers",
+              "on": [
+                "sun-red-giant"
+              ]
+            },
+            {
+              "at": 7.07,
+              "do": "look",
+              "target": {
+                "kind": "body",
+                "body": "sun"
+              },
+              "fovDeg": 100
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "andromeda",
+      "title": "Andromeda",
+      "scene": {
+        "layers": [
+          "stars",
+          "sky-below-horizon",
+          "survey-dss"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2026-12-21T23:30:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "sky",
+            "raDeg": 10.685,
+            "decDeg": 41.269,
+            "name": "Andromeda galaxy"
+          },
+          "fovDeg": 6
+        }
+      },
+      "steps": [
+        {
+          "id": "andromeda",
+          "narration": {
+            "audio": "audio/06-andromeda.m4a",
+            "captions": "audio/06-andromeda.vtt"
+          },
+          "cues": [
+            {
+              "at": 16.32,
+              "do": "layers",
+              "off": [
+                "survey-dss"
+              ],
+              "on": [
+                "constellations",
+                "globe-surface",
+                "terrain"
+              ]
+            },
+            {
+              "at": 16.32,
+              "do": "look",
+              "target": {
+                "kind": "sky",
+                "raDeg": 88.793,
+                "decDeg": 7.407,
+                "name": "Betelgeuse"
+              },
+              "fovDeg": 40
+            },
+            {
+              "at": 16.32,
+              "do": "mark",
+              "target": {
+                "kind": "sky",
+                "raDeg": 88.793,
+                "decDeg": 7.407,
+                "name": "Betelgeuse"
+              },
+              "text": "Betelgeuse"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    }
+  ]
+}
