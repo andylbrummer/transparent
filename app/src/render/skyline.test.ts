@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
-import { ElevationMosaic, TILE_PX, skylineProfile, skylineProfileSliced, terrariumMetres, tileBlock, tileXY } from './skyline';
+import { ElevationMosaic, TILE_PX, layeredSampler, seaFloorSampler, skylineProfile, skylineProfileSliced, terrariumMetres, tileBlock, tileXY } from './skyline';
 
 const DEG = Math.PI / 180;
 
@@ -31,6 +31,21 @@ describe('the tiles', () => {
     const block = { z: 0, x0: 0, y0: 0, cols: 1, rows: 1 };
     expect(new ElevationMosaic(block, new Float32Array(TILE_PX * TILE_PX).fill(250)).sample(10, 20)).toBeCloseTo(250, 6);
     expect(new ElevationMosaic(block, new Float32Array(TILE_PX * TILE_PX).fill(NaN)).sample(10, 20)).toBeNaN();
+  });
+});
+
+describe('the sea floor', () => {
+  const level = (metres: number): ElevationMosaic => new ElevationMosaic(tileBlock(10, 20, 6, 1_000), new Float32Array(TILE_PX * TILE_PX).fill(metres));
+
+  it('asks a coarser tile where the finest has the sea at 0', () => {
+    expect(seaFloorSampler([level(0), level(-840)])(10, 20)).toBeCloseTo(-840, 6);
+    expect(layeredSampler([level(0), level(-840)])(10, 20)).toBe(0);
+  });
+
+  it('keeps the finest height where it is one, and 0 where no other says it is under water', () => {
+    expect(seaFloorSampler([level(12), level(-840)])(10, 20)).toBeCloseTo(12, 6);
+    expect(seaFloorSampler([level(0), level(3)])(10, 20)).toBe(0);
+    expect(seaFloorSampler([level(NaN), level(NaN)])(10, 20)).toBeNaN();
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * The land round a place as a mesh: rings of points out from the place, each ring a little further on than the last,
+ * The land round a place, and the sea floor, as a mesh: rings of points out from the place, each ring a little further on than the last,
  * so the detail is where the eye is. Heights are true, with no exaggeration, measured from the ground at the place:
  * the eye's height is given over that ground (view/standing-place.ts), so a peak above the eye stands above it.
  */
@@ -9,17 +9,20 @@ import type { ElevationSampler } from '../../render/skyline';
 
 const DEG = Math.PI / 180;
 
-export const RELIEF = { rings: 220, spokes: 360, nearestM: 60, radiusM: 150_000 } as const;
+/** Far enough to take in the edge of a wide continental shelf: 200 km out from Houston. */
+export const RELIEF = { rings: 260, spokes: 360, nearestM: 60, radiusM: 400_000 } as const;
 
 export interface ReliefMesh {
   /** Metres from the place's point on the sphere, ECEF axes. */
   readonly positions: Float32Array;
-  /** Per point: height over the sea in metres, the slope to the east and to the north, and the distance from the place in metres. */
+  /** Per point: height over the sea in metres, negative on the sea floor, the slope to the east and to the north, and the distance from the place in metres. */
   readonly land: Float32Array;
   readonly indices: Uint32Array;
   /** Height of the ground at the place, metres; the sea counts as 0. */
   readonly groundM: number;
-  /** Highest less lowest within REGION_M, metres: how much relief there is to shade. */
+  /** Lowest land within REGION_M, metres; the sea counts as 0. */
+  readonly lowestM: number;
+  /** Highest less lowest land within REGION_M, metres: how much relief there is to shade. */
   readonly reliefM: number;
 }
 
@@ -56,8 +59,8 @@ export async function buildRelief(
   const positions = new Float32Array(count * 3);
   const land = new Float32Array(count * 4);
   heights[0] = at;
-  let low = at;
-  let high = at;
+  let low = groundM;
+  let high = groundM;
   for (let ring = 0; ring < rings; ring++) {
     const d = ringDistanceM(ring, options);
     const sinD = Math.sin(d / EARTH_RADIUS_M);
@@ -76,10 +79,10 @@ export async function buildRelief(
       const h = Number.isNaN(sampled) ? heights[ring === 0 ? 0 : i - spokes] : sampled;
       heights[i] = h;
       if (d < REGION_M) {
-        low = Math.min(low, h);
+        low = Math.min(low, Math.max(0, h));
         high = Math.max(high, h);
       }
-      const rise = Math.max(0, h) - groundM;
+      const rise = h - groundM;
       for (let axis = 0; axis < 3; axis++) {
         const direction = axis === 0 ? x : axis === 1 ? y : z;
         positions[i * 3 + axis] = EARTH_RADIUS_M * (east[axis] * e + north[axis] * n - up[axis] * drop) + direction * rise;
@@ -90,8 +93,7 @@ export async function buildRelief(
     if (ring % 16 === 15) await pause();
   }
 
-  // Slopes from the neighbours in and out and either side, turned to east and north. The sea is flat.
-  const dry = (i: number): number => Math.max(0, heights[i]);
+  // Slopes from the neighbours in and out and either side, turned to east and north.
   for (let ring = 0; ring < rings; ring++) {
     const d = ringDistanceM(ring, options);
     const inner = ring === 0 ? 0 : ringDistanceM(ring - 1, options);
@@ -101,15 +103,17 @@ export async function buildRelief(
       const i = 1 + ring * spokes + spoke;
       const inward = ring === 0 ? 0 : i - spokes;
       const outward = ring === rings - 1 ? i : i + spokes;
-      const radial = (dry(outward) - dry(inward)) / (outer - inner);
+      const radial = (heights[outward] - heights[inward]) / (outer - inner);
       const base = 1 + ring * spokes;
-      const along = (dry(base + ((spoke + 1) % spokes)) - dry(base + ((spoke + spokes - 1) % spokes))) / across;
+      const along = (heights[base + ((spoke + 1) % spokes)] - heights[base + ((spoke + spokes - 1) % spokes)]) / across;
       const azimuth = (spoke / spokes) * 2 * Math.PI;
       land[i * 4 + 1] = radial * Math.sin(azimuth) + along * Math.cos(azimuth);
       land[i * 4 + 2] = radial * Math.cos(azimuth) - along * Math.sin(azimuth);
     }
   }
   land[0] = at;
+  // Standing at sea the eye is over the water: the floor lies its depth below.
+  for (let axis = 0; axis < 3; axis++) positions[axis] = up[axis] * (at - groundM);
 
   const indices = new Uint32Array((spokes + (rings - 1) * spokes * 2) * 3);
   let k = 0;
@@ -123,5 +127,5 @@ export async function buildRelief(
       k += 6;
     }
   }
-  return { positions, land, indices, groundM, reliefM: high - low };
+  return { positions, land, indices, groundM, lowestM: low, reliefM: high - low };
 }

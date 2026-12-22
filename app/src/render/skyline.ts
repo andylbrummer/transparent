@@ -99,6 +99,24 @@ export function layeredSampler(mosaics: readonly ElevationMosaic[]): ElevationSa
   };
 }
 
+/**
+ * The same with the sea floor. The finest tiles have the open sea at 0 in many places where coarser ones have its depth:
+ * there a 0 is no height, and the next mosaic is asked.
+ */
+export function seaFloorSampler(mosaics: readonly ElevationMosaic[]): ElevationSampler {
+  return (lat, lon) => {
+    let level = NaN;
+    for (const mosaic of mosaics) {
+      const value = mosaic.sample(lat, lon);
+      if (Number.isNaN(value)) continue;
+      if (Number.isNaN(level)) level = value;
+      if (level !== 0) return level;
+      if (value < 0) return value;
+    }
+    return level;
+  };
+}
+
 export interface SkylineOptions {
   readonly bins?: number;
   readonly maxDistanceM?: number;
