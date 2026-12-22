@@ -184,6 +184,17 @@
         background: rgba(5, 5, 16, 0.78);
         white-space: nowrap;
       }
+      /* A narrow screen: they keep to the space between the buttons in the two top corners, on more lines. */
+      @media (max-width: 560px) {
+        .view-chips {
+          max-width: calc(100vw - 250px);
+        }
+        .view-chip {
+          white-space: normal;
+          text-align: center;
+          text-wrap: balance;
+        }
+      }
       .view-chip[hidden],
       .view-chips[hidden] {
         display: none;
