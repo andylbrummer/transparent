@@ -6,8 +6,7 @@
  "stops": {
   "top": {
    "heading": "Look straight through the Earth",
-   "text": "Point your phone down to see where earthquakes began. Look farther, through the planet, to the stars. Transparent Earth is a free web app with nothing to install.",
-   "alt": "The globe with North America facing you. Lines trace coasts and state borders. Labels name volcanoes and fracture zones on the sea floor."
+   "text": "Point your phone down to see where earthquakes began. Look farther, through the planet, to the stars. Transparent Earth is a free web app with nothing to install."
   },
   "sea": {
    "heading": "Hawaiʻi without the water",
@@ -74,8 +73,10 @@
  },
  "sources": {
   "heading": "How we draw the Earth",
-  "text": "We draw the deep Earth from measurements. Every point, line and image comes from a published dataset. Our sources include USGS, NASA, NOAA and ESA. You can check each source and its licence across more than 170 layers.",
-  "link": "See sources and licences"
+  "text": "We draw the deep Earth from measurements. In the app, every point, line and image comes from a published dataset. Our sources include USGS, NASA, NOAA and ESA. You can check each source and its licence across more than 170 layers.",
+  "link": "See sources and licences",
+  "film": "In the film, we simulate the earthquake wave, the Sun’s boiling cells and the flow of the solar wind. We draw in the water, the platform’s smaller steel parts, the people and the dusk light. Sizes and places are true except where the captions say otherwise, and we shorten the distances between planets.",
+  "credits": "Orion Nebula pictures: ESO/G. Beccari; NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team."
  },
  "end": {
   "heading": "Now look beneath your own feet"
@@ -83,5 +84,136 @@
  "footer": {
   "code": "Source code",
   "privacy": "We count which parts of the app people use. We use no cookies or identifiers. Your phone or computer never sends us your position."
+ },
+ "reels": {
+  "los-angeles": {
+   "alt": "From deep beneath Los Angeles, the ground overhead ripples with a simulated earthquake wave. Around you are mapped fault surfaces and balls marking recorded earthquakes.",
+   "captions": {
+    "over": "You’re low over Los Angeles at dusk, the lights below, heading towards the San Gabriel Mountains.",
+    "under": "Under the mountains, you’re among mapped faults, including the San Andreas. Balls mark 45 years of earthquakes.",
+    "wave": "We simulate the waves live: first the magnitude 6.7 Northridge quake, about 18 km down, then seven of its largest aftershocks.",
+    "pond": "From above, we greatly magnify the ripples. The ground moved less than a metre, and those aftershocks really came over two months."
+   },
+   "labels": {
+    "los-angeles": "Los Angeles",
+    "mount-wilson": "Mount Wilson",
+    "mount-baldy": "Mount Baldy",
+    "san-andreas": "San Andreas fault",
+    "northridge": "1994 Northridge quake"
+   }
+  },
+  "platform": {
+   "heading": "529 metres of steel at sea",
+   "alt": "The tall steel legs of the Bullwinkle oil platform stand on the sea floor, with walls of water held back all round.",
+   "captions": {
+    "sea": "The Bullwinkle oil platform was set in the Gulf of Mexico in 1988.",
+    "drain": "The water draws back to reveal the steel frame, built in one piece. The decks were added at sea.",
+    "floor": "Here, 412 metres down, people stand beside the foundation piles for scale.",
+    "wells": "Below, 68 wells drilled between 1988 and 2014 follow their surveyed paths. They are drawn wider than life.",
+    "bearing": "Each light marks where drillers reported oil or gas. The deepest well ends nearly 4 km below the sea."
+   },
+   "labels": {
+    "platform-height": "529 m tall",
+    "platform-people": "People, 1.75 m",
+    "platform-piles": "Steel foundation piles",
+    "platform-1km": "1 km",
+    "platform-2km": "2 km",
+    "platform-3km": "3 km",
+    "platform-itself": "Bullwinkle, same scale",
+    "platform-deepest": "Deepest well",
+    "platform-farthest": "3.2 km sideways"
+   }
+  },
+  "mount-fuji": {
+   "heading": "Two plates sink beneath Japan",
+   "alt": "From beneath Japan looking up, a cloud of earthquakes traces two sinking plates of sea floor, the Pacific plate far below the Philippine Sea plate.",
+   "captions": {
+    "over": "You’re flying low towards Mount Fuji. Those lights beyond it are Tokyo.",
+    "under": "Decades of earthquakes trace two sinking plates of sea floor. The Philippine Sea plate sits above, the Pacific over 100 km down."
+   },
+   "labels": {
+    "mount-fuji": "Mount Fuji",
+    "tokyo": "Tokyo",
+    "pacific-plate": "Pacific plate",
+    "philippine-plate": "Philippine Sea plate"
+   }
+  },
+  "everest": {
+   "heading": "What raised the Himalaya?",
+   "alt": "From beneath the Himalaya, you look up at the mountains overhead. Below you, the Indian plate slopes down beneath Tibet.",
+   "captions": {
+    "over": "The peaks of the Himalaya pass beneath you. Mount Everest is straight ahead.",
+    "under": "The Indian plate slides beneath Tibet, raising the Himalaya. Quakes of uncertain depth are listed at 10 km, creating that flat layer."
+   },
+   "labels": {
+    "everest": "Mount Everest",
+    "indian-plate": "Indian plate"
+   }
+  },
+  "sun": {
+   "heading": "From the Sun to Neptune",
+   "alt": "Earth sits inside its magnetic field, with field lines curving round the planet as the solar wind streams past.",
+   "captions": {
+    "corona": "On 9 May 2024, two spacecraft photographed this flare in the Sun’s outer atmosphere. Chosen colours show light your eyes can’t see.",
+    "sunspots": "In ordinary light, you see the sunspots of that flare.",
+    "granulation": "Gas rises in cells over 1,000 km across. Simulated live, 100 times faster than in reality.",
+    "earth-for-scale": "We’ve put Earth alongside at true size. It was never there.",
+    "solar-wind": "The solar wind is gas blown past the planets at about 400 km a second.",
+    "magnetosphere": "Earth’s magnetic field holds that wind off about 69,000 km out. We simulate the flow live.",
+    "jupiter": "Jupiter’s magnetic bubble starts about 5.3 million km out from the planet, on the side facing the Sun.",
+    "saturn": "Saturn’s starts about 1.6 million km out.",
+    "uranus": "Uranus’s magnetic field tilts 59 degrees from its spin.",
+    "neptune": "Neptune’s tilts 47 degrees.",
+    "side-by-side": "All five, true size, not true distance."
+   },
+   "labels": {
+    "earth": "Earth",
+    "magnetopause": "Wind held off",
+    "bow-shock": "Wind slows sharply",
+    "magnetotail": "Magnetic tail",
+    "jupiter": "Jupiter",
+    "saturn": "Saturn",
+    "uranus": "Uranus",
+    "neptune": "Neptune",
+    "earth-magnetosphere": "Earth’s bubble"
+   }
+  },
+  "sky": {
+   "heading": "More than starlight",
+   "alt": "At the heart of the Orion Nebula, pink and gold clouds of gas surround the young stars that light them.",
+   "captions": {
+    "orion": "Orion hangs above Mount Fuji. The stars are real, and we’ve drawn in the lines between them.",
+    "sword": "You close in on Orion’s sword, where stars are being born.",
+    "nebula": "Inside the Orion Nebula, pictures from European telescopes in Chile and Hubble in orbit sit at their true place and size.",
+    "pull-back": "The ground falls away, leaving the whole sky round you.",
+    "radio": "Radio waves. Colours stand for invisible light.",
+    "hydrogen": "Cold hydrogen gas between the stars.",
+    "dust": "Warm dust, seen in far infrared.",
+    "near-infrared": "In near infrared, starlight gets through dust.",
+    "visible": "Visible light, what your eyes could see.",
+    "x-ray": "X-rays from gas at millions of degrees.",
+    "gamma": "Gamma rays, the most energetic light.",
+    "background-even": "Light from the hot early universe, now 2.7 kelvin.",
+    "background-motion": "It looks warmer ahead because we’re moving at 370 km a second.",
+    "background-raised": "Subtract our motion. That band is the Milky Way.",
+    "background-planck": "Planck’s map, Milky Way removed. Temperatures differ by 1 part in 26,000."
+   },
+   "labels": {
+    "betelgeuse": "Betelgeuse",
+    "rigel": "Rigel",
+    "orions-belt": "Orion’s belt",
+    "orion-nebula": "Orion Nebula",
+    "orion": "Orion",
+    "large-magellanic-cloud": "Large Magellanic Cloud",
+    "vela-remnant": "Exploded star (Vela)",
+    "galactic-centre": "Galactic centre",
+    "trapezium": "Young Trapezium stars",
+    "dipole-toward": "Way we’re moving",
+    "dipole-away": "Side we’re leaving"
+   }
+  }
+ },
+ "film": {
+  "play": "Play film"
  }
 }

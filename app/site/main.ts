@@ -1,4 +1,4 @@
-/** The landing page's two moving parts: the mark on the rail, and the counts (src/usage.ts). The page works without either. */
+/** The landing page's moving parts: the film (scene/film.ts), the mark on the rail, and the counts (src/usage.ts). The page reads without any of them. */
 
 import { createUsage } from '../src/usage';
 
@@ -35,6 +35,14 @@ function onMove(): void {
 addEventListener('scroll', onMove, { passive: true });
 addEventListener('resize', onMove);
 placeMark();
+
+// The first still is on the screen before the film's code, most of it three.js, is asked for.
+const reels = [...document.querySelectorAll<HTMLElement>('.reel')];
+function showFilm(): void {
+  import('./scene/film').then(({ startFilm }) => { startFilm(reels); }, (problem: unknown) => { console.error(problem); });
+}
+if (document.readyState === 'complete') showFilm();
+else addEventListener('load', showFilm, { once: true });
 
 const count = createUsage({ hostname: location.hostname, navigator, url: 'app/count' });
 count('landing', 'page');

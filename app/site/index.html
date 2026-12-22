@@ -24,23 +24,140 @@
   </head>
   <body>
     <main>
-      <div class="descent">
-        <section class="stop" id="top" data-km="9000">
-          <picture>
-            <source media="(max-width: 819px)" srcset="./shots/top-phone.webp" width="960" height="1120" />
-            <img src="./shots/top-wide.webp" width="1680" height="1760" alt="{{stops.top.alt}}" fetchpriority="high" decoding="async" />
-          </picture>
-          <div class="panel">
-            <p class="where">9,000 km {{depth.up}}</p>
+      <!-- reels:before -->
+        <section class="reel" id="los-angeles" data-chapter="los-angeles">
+          <div class="frame">
+            <picture>
+              <source media="(max-width: 819px)" srcset="./reels/los-angeles-phone.webp" width="780" height="1688" />
+              <img src="./reels/los-angeles.webp" width="1920" height="1080" alt="{{reels.los-angeles.alt}}" fetchpriority="high" decoding="async" />
+            </picture>
+          </div>
+          <div class="names" aria-hidden="true">
+              <span data-label="los-angeles">{{reels.los-angeles.labels.los-angeles}}</span>
+              <span data-label="mount-wilson">{{reels.los-angeles.labels.mount-wilson}}</span>
+              <span data-label="mount-baldy">{{reels.los-angeles.labels.mount-baldy}}</span>
+              <span data-label="san-andreas">{{reels.los-angeles.labels.san-andreas}}</span>
+              <span data-label="northridge">{{reels.los-angeles.labels.northridge}}</span>
+          </div>
+          <div class="lead">
             <h1>{{stops.top.heading}}</h1>
             <p>{{stops.top.text}}</p>
+          </div>
+          <div class="words">
+            <div class="captions">
+              <p data-caption="over">{{reels.los-angeles.captions.over}}</p>
+              <p data-caption="under">{{reels.los-angeles.captions.under}}</p>
+              <p data-caption="wave">{{reels.los-angeles.captions.wave}}</p>
+              <p data-caption="pond">{{reels.los-angeles.captions.pond}}</p>
+            </div>
             <p class="actions">
-            <a class="button" href="app/" data-count="open">{{open}}</a>
-            <a href="#use">{{skip}}</a>
-          </p>
+              <a class="button" href="app/" data-count="open">{{open}}</a>
+              <a href="#use">{{skip}}</a>
+            </p>
+            <div class="controls">
+              <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
+                <svg class="starting" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" /></svg>
+                <svg class="pausing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" /></svg>
+              </button>
+              <span class="km" aria-hidden="true"></span>
+            </div>
           </div>
         </section>
 
+        <section class="reel" id="platform" data-chapter="platform">
+          <div class="frame">
+            <picture>
+              <source media="(max-width: 819px)" srcset="./reels/platform-phone.webp" width="780" height="1688" />
+              <img src="./reels/platform.webp" width="1920" height="1080" alt="{{reels.platform.alt}}" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <div class="names" aria-hidden="true">
+              <span data-label="platform-height">{{reels.platform.labels.platform-height}}</span>
+              <span data-label="platform-people">{{reels.platform.labels.platform-people}}</span>
+              <span data-label="platform-piles">{{reels.platform.labels.platform-piles}}</span>
+              <span data-label="platform-1km">{{reels.platform.labels.platform-1km}}</span>
+              <span data-label="platform-2km">{{reels.platform.labels.platform-2km}}</span>
+              <span data-label="platform-3km">{{reels.platform.labels.platform-3km}}</span>
+              <span data-label="platform-itself">{{reels.platform.labels.platform-itself}}</span>
+              <span data-label="platform-deepest">{{reels.platform.labels.platform-deepest}}</span>
+              <span data-label="platform-farthest">{{reels.platform.labels.platform-farthest}}</span>
+          </div>
+          <div class="words">
+            <h2>{{reels.platform.heading}}</h2>
+            <div class="captions">
+              <p data-caption="sea">{{reels.platform.captions.sea}}</p>
+              <p data-caption="drain">{{reels.platform.captions.drain}}</p>
+              <p data-caption="floor">{{reels.platform.captions.floor}}</p>
+              <p data-caption="wells">{{reels.platform.captions.wells}}</p>
+              <p data-caption="bearing">{{reels.platform.captions.bearing}}</p>
+            </div>
+            <div class="controls">
+              <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
+                <svg class="starting" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" /></svg>
+                <svg class="pausing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" /></svg>
+              </button>
+              <span class="km" aria-hidden="true"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="reel" id="mount-fuji" data-chapter="mount-fuji">
+          <div class="frame">
+            <picture>
+              <source media="(max-width: 819px)" srcset="./reels/mount-fuji-phone.webp" width="780" height="1688" />
+              <img src="./reels/mount-fuji.webp" width="1920" height="1080" alt="{{reels.mount-fuji.alt}}" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <div class="names" aria-hidden="true">
+              <span data-label="mount-fuji">{{reels.mount-fuji.labels.mount-fuji}}</span>
+              <span data-label="tokyo">{{reels.mount-fuji.labels.tokyo}}</span>
+              <span data-label="pacific-plate">{{reels.mount-fuji.labels.pacific-plate}}</span>
+              <span data-label="philippine-plate">{{reels.mount-fuji.labels.philippine-plate}}</span>
+          </div>
+          <div class="words">
+            <h2>{{reels.mount-fuji.heading}}</h2>
+            <div class="captions">
+              <p data-caption="over">{{reels.mount-fuji.captions.over}}</p>
+              <p data-caption="under">{{reels.mount-fuji.captions.under}}</p>
+            </div>
+            <div class="controls">
+              <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
+                <svg class="starting" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" /></svg>
+                <svg class="pausing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" /></svg>
+              </button>
+              <span class="km" aria-hidden="true"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="reel" id="everest" data-chapter="everest">
+          <div class="frame">
+            <picture>
+              <source media="(max-width: 819px)" srcset="./reels/everest-phone.webp" width="780" height="1688" />
+              <img src="./reels/everest.webp" width="1920" height="1080" alt="{{reels.everest.alt}}" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <div class="names" aria-hidden="true">
+              <span data-label="everest">{{reels.everest.labels.everest}}</span>
+              <span data-label="indian-plate">{{reels.everest.labels.indian-plate}}</span>
+          </div>
+          <div class="words">
+            <h2>{{reels.everest.heading}}</h2>
+            <div class="captions">
+              <p data-caption="over">{{reels.everest.captions.over}}</p>
+              <p data-caption="under">{{reels.everest.captions.under}}</p>
+            </div>
+            <div class="controls">
+              <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
+                <svg class="starting" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" /></svg>
+                <svg class="pausing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" /></svg>
+              </button>
+              <span class="km" aria-hidden="true"></span>
+            </div>
+          </div>
+        </section>
+      <!-- /reels -->
+      <div class="descent">
         <section class="stop" id="sea" data-km="60">
           <picture>
             <source media="(max-width: 819px)" srcset="./shots/sea-phone.webp" width="960" height="1120" />
@@ -122,6 +239,99 @@
         <div class="rail" aria-hidden="true"><div class="core"><span class="here"></span></div></div>
       </div>
 
+      <!-- reels:after -->
+        <section class="reel" id="sun" data-chapter="sun">
+          <div class="frame">
+            <picture>
+              <source media="(max-width: 819px)" srcset="./reels/sun-phone.webp" width="780" height="1688" />
+              <img src="./reels/sun.webp" width="1920" height="1080" alt="{{reels.sun.alt}}" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <div class="names" aria-hidden="true">
+              <span data-label="earth">{{reels.sun.labels.earth}}</span>
+              <span data-label="magnetopause">{{reels.sun.labels.magnetopause}}</span>
+              <span data-label="bow-shock">{{reels.sun.labels.bow-shock}}</span>
+              <span data-label="magnetotail">{{reels.sun.labels.magnetotail}}</span>
+              <span data-label="jupiter">{{reels.sun.labels.jupiter}}</span>
+              <span data-label="saturn">{{reels.sun.labels.saturn}}</span>
+              <span data-label="uranus">{{reels.sun.labels.uranus}}</span>
+              <span data-label="neptune">{{reels.sun.labels.neptune}}</span>
+              <span data-label="earth-magnetosphere">{{reels.sun.labels.earth-magnetosphere}}</span>
+          </div>
+          <div class="words">
+            <h2>{{reels.sun.heading}}</h2>
+            <div class="captions">
+              <p data-caption="corona">{{reels.sun.captions.corona}}</p>
+              <p data-caption="sunspots">{{reels.sun.captions.sunspots}}</p>
+              <p data-caption="granulation">{{reels.sun.captions.granulation}}</p>
+              <p data-caption="earth-for-scale">{{reels.sun.captions.earth-for-scale}}</p>
+              <p data-caption="solar-wind">{{reels.sun.captions.solar-wind}}</p>
+              <p data-caption="magnetosphere">{{reels.sun.captions.magnetosphere}}</p>
+              <p data-caption="jupiter">{{reels.sun.captions.jupiter}}</p>
+              <p data-caption="saturn">{{reels.sun.captions.saturn}}</p>
+              <p data-caption="uranus">{{reels.sun.captions.uranus}}</p>
+              <p data-caption="neptune">{{reels.sun.captions.neptune}}</p>
+              <p data-caption="side-by-side">{{reels.sun.captions.side-by-side}}</p>
+            </div>
+            <div class="controls">
+              <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
+                <svg class="starting" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" /></svg>
+                <svg class="pausing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" /></svg>
+              </button>
+              <span class="km" aria-hidden="true"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="reel" id="sky" data-chapter="sky">
+          <div class="frame">
+            <picture>
+              <source media="(max-width: 819px)" srcset="./reels/sky-phone.webp" width="780" height="1688" />
+              <img src="./reels/sky.webp" width="1920" height="1080" alt="{{reels.sky.alt}}" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <div class="names" aria-hidden="true">
+              <span data-label="betelgeuse">{{reels.sky.labels.betelgeuse}}</span>
+              <span data-label="rigel">{{reels.sky.labels.rigel}}</span>
+              <span data-label="orions-belt">{{reels.sky.labels.orions-belt}}</span>
+              <span data-label="orion-nebula">{{reels.sky.labels.orion-nebula}}</span>
+              <span data-label="orion">{{reels.sky.labels.orion}}</span>
+              <span data-label="large-magellanic-cloud">{{reels.sky.labels.large-magellanic-cloud}}</span>
+              <span data-label="vela-remnant">{{reels.sky.labels.vela-remnant}}</span>
+              <span data-label="galactic-centre">{{reels.sky.labels.galactic-centre}}</span>
+              <span data-label="trapezium">{{reels.sky.labels.trapezium}}</span>
+              <span data-label="dipole-toward">{{reels.sky.labels.dipole-toward}}</span>
+              <span data-label="dipole-away">{{reels.sky.labels.dipole-away}}</span>
+          </div>
+          <div class="words">
+            <h2>{{reels.sky.heading}}</h2>
+            <div class="captions">
+              <p data-caption="orion">{{reels.sky.captions.orion}}</p>
+              <p data-caption="sword">{{reels.sky.captions.sword}}</p>
+              <p data-caption="nebula">{{reels.sky.captions.nebula}}</p>
+              <p data-caption="pull-back">{{reels.sky.captions.pull-back}}</p>
+              <p data-caption="radio">{{reels.sky.captions.radio}}</p>
+              <p data-caption="hydrogen">{{reels.sky.captions.hydrogen}}</p>
+              <p data-caption="dust">{{reels.sky.captions.dust}}</p>
+              <p data-caption="near-infrared">{{reels.sky.captions.near-infrared}}</p>
+              <p data-caption="visible">{{reels.sky.captions.visible}}</p>
+              <p data-caption="x-ray">{{reels.sky.captions.x-ray}}</p>
+              <p data-caption="gamma">{{reels.sky.captions.gamma}}</p>
+              <p data-caption="background-even">{{reels.sky.captions.background-even}}</p>
+              <p data-caption="background-motion">{{reels.sky.captions.background-motion}}</p>
+              <p data-caption="background-raised">{{reels.sky.captions.background-raised}}</p>
+              <p data-caption="background-planck">{{reels.sky.captions.background-planck}}</p>
+            </div>
+            <div class="controls">
+              <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
+                <svg class="starting" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" /></svg>
+                <svg class="pausing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" /></svg>
+              </button>
+              <span class="km" aria-hidden="true"></span>
+            </div>
+          </div>
+        </section>
+      <!-- /reels -->
       <section class="after" id="use">
         <div class="inner">
           <h2>{{use.heading}}</h2>
@@ -155,7 +365,9 @@
         <div class="inner">
           <h2>{{sources.heading}}</h2>
           <p>{{sources.text}}</p>
+          <p>{{sources.film}}</p>
           <p><a href="https://github.com/andylbrummer/transparent/blob/main/docs/DATA-SOURCES.md" data-count="sources">{{sources.link}}</a></p>
+          <p class="credits">{{sources.credits}}</p>
         </div>
       </section>
 

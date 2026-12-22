@@ -1,0 +1,170 @@
+{
+ "los-angeles": [
+  {
+   "at": 0,
+   "caption": "over"
+  },
+  {
+   "at": 9,
+   "caption": "under"
+  },
+  {
+   "at": 17.5,
+   "caption": "wave"
+  },
+  {
+   "at": 33,
+   "caption": "pond"
+  }
+ ],
+ "platform": [
+  {
+   "at": 0,
+   "caption": "sea"
+  },
+  {
+   "at": 6,
+   "caption": "drain"
+  },
+  {
+   "at": 17,
+   "caption": "floor"
+  },
+  {
+   "at": 23,
+   "caption": "wells"
+  },
+  {
+   "at": 31,
+   "caption": "bearing"
+  }
+ ],
+ "mount-fuji": [
+  {
+   "at": 0,
+   "caption": "over"
+  },
+  {
+   "at": 7.6,
+   "caption": "under"
+  }
+ ],
+ "everest": [
+  {
+   "at": 0,
+   "caption": "over"
+  },
+  {
+   "at": 8.4,
+   "caption": "under"
+  }
+ ],
+ "sun": [
+  {
+   "at": 0,
+   "caption": "corona"
+  },
+  {
+   "at": 8,
+   "caption": "sunspots"
+  },
+  {
+   "at": 12,
+   "caption": "granulation"
+  },
+  {
+   "at": 17.5,
+   "caption": "earth-for-scale"
+  },
+  {
+   "at": 21.5,
+   "caption": "solar-wind"
+  },
+  {
+   "at": 27,
+   "caption": "magnetosphere"
+  },
+  {
+   "at": 32.5,
+   "caption": "jupiter"
+  },
+  {
+   "at": 41.6,
+   "caption": "saturn"
+  },
+  {
+   "at": 46.2,
+   "caption": "uranus"
+  },
+  {
+   "at": 49.7,
+   "caption": "neptune"
+  },
+  {
+   "at": 52.6,
+   "caption": "side-by-side"
+  }
+ ],
+ "sky": [
+  {
+   "at": 0,
+   "caption": "orion"
+  },
+  {
+   "at": 9.5,
+   "caption": "sword"
+  },
+  {
+   "at": 15.5,
+   "caption": "nebula"
+  },
+  {
+   "at": 22.6,
+   "caption": "pull-back"
+  },
+  {
+   "at": 27.8,
+   "caption": "radio"
+  },
+  {
+   "at": 30.3,
+   "caption": "hydrogen"
+  },
+  {
+   "at": 32.7,
+   "caption": "dust"
+  },
+  {
+   "at": 35.1,
+   "caption": "near-infrared"
+  },
+  {
+   "at": 37.5,
+   "caption": "visible"
+  },
+  {
+   "at": 39.9,
+   "caption": "x-ray"
+  },
+  {
+   "at": 42.2,
+   "caption": "gamma"
+  },
+  {
+   "at": 44.4,
+   "caption": "background-even"
+  },
+  {
+   "at": 47.4,
+   "caption": "background-motion"
+  },
+  {
+   "at": 51,
+   "caption": "background-raised"
+  },
+  {
+   "at": 53.8,
+   "caption": "background-planck"
+  }
+ ]
+}

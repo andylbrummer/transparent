@@ -19,6 +19,8 @@
       "/*",
       "!/assets/*",
       "!/shots/*",
+      "!/scene/*",
+      "!/reels/*",
       "!/sw.js",
       "!/index.html",
       "!/404.html",
