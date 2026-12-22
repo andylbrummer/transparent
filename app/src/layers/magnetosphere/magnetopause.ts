@@ -4,31 +4,22 @@
  * solar wind SWPC measures at L1 right now and pointed at where the Sun
  * really is. The real boundary ripples and breathes around it; this is
  * its average place for the present wind.
- *
- * Drawn as a wire cage: a bullet nose about ten Earth radii sunward,
- * flaring back into the tail, which is cut off at TAIL_ANGLE.
  */
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M, sunGeocentricAu } from '@transparent-earth/core';
-import { SpaceLines, skyDirectionOf } from '../../render/space-lines';
+import { skyDirectionOf } from '../../render/space-lines';
 import { MovingLabel } from '../sun/moving-label';
 import type { LayerContext, LayerInstance } from '../types';
+import { MagnetopauseCage } from './cage';
 import {
   dynamicPressureNPa,
   readingStatus,
   shueMagnetopause,
-  shueRadius,
   type SolarWind,
 } from './space-weather';
 import { createWindFeed } from './wind-feed';
 
-const MERIDIANS = 24;
-const STEPS = 56;
-const RINGS = 9;
-const RING_SEGMENTS = 64;
-/** The tail is drawn out to this angle from the Sun's direction: about 40 Earth radii downwind. */
-const TAIL_ANGLE = (148 * Math.PI) / 180;
 const SUN_INTERVAL_MS = 1000;
 const COLOR = [1, 0.72, 0.5] as const;
 
@@ -47,61 +38,25 @@ export function windText(wind: SolarWind): string {
 const STATUS_INTERVAL_MS = 1000;
 
 export async function createMagnetopauseLayer(context: LayerContext): Promise<LayerInstance> {
-  const segments = MERIDIANS * STEPS + RINGS * RING_SEGMENTS;
-  const positions = new Float32Array(segments * 6);
-  const colors = new Float32Array(segments * 6);
-  const alphas = new Float32Array(segments * 2);
-  for (let v = 0; v < segments * 2; v++) colors.set(COLOR, v * 3);
-  const lines = new SpaceLines(positions, colors, alphas, context.skyUniforms, { name: 'magnetopause', dynamic: true });
-  // Inertial axes; turned each second so that its own +x looks at the Sun.
-  context.inertialRoot.add(lines.object);
+  const cage = new MagnetopauseCage('magnetopause', COLOR, context.skyUniforms);
+  // Inertial axes; turned each second so that its nose looks at the Sun.
+  context.inertialRoot.add(cage.object);
   const label = new MovingLabel(context, 6.325, { fontPx: 11, color: '#ffc8a8' });
 
   const nose = new THREE.Vector3();
   const noseWorld = new THREE.Vector3();
   const sunDir = new THREE.Vector3(1, 0, 0);
   const toInertial = new THREE.Quaternion();
-  const X = new THREE.Vector3(1, 0, 0);
   let shown: { wind: SolarWind; fromNetwork: boolean } | null = null;
   let noseRadii = 10;
   let lastSunMs = NaN;
   let status = '';
 
-  function build(wind: SolarWind): void {
-    const model = shueMagnetopause(wind.bzNt, dynamicPressureNPa(wind.densityCm3, wind.speedKmS));
-    noseRadii = model.r0;
-    let v = 0;
-    const put = (theta: number, phi: number): void => {
-      const r = shueRadius(model, theta) * EARTH_RADIUS_M;
-      const sin = Math.sin(theta);
-      positions[v * 3] = r * Math.cos(theta);
-      positions[v * 3 + 1] = r * sin * Math.cos(phi);
-      positions[v * 3 + 2] = r * sin * Math.sin(phi);
-      // Strong at the nose, thinning down the tail.
-      alphas[v] = 0.85 * (1 - 0.8 * (theta / TAIL_ANGLE));
-      v++;
-    };
-    for (let m = 0; m < MERIDIANS; m++) {
-      const phi = (m / MERIDIANS) * 2 * Math.PI;
-      for (let i = 0; i < STEPS; i++) {
-        put((i / STEPS) * TAIL_ANGLE, phi);
-        put(((i + 1) / STEPS) * TAIL_ANGLE, phi);
-      }
-    }
-    for (let ring = 1; ring <= RINGS; ring++) {
-      const theta = (ring / RINGS) * TAIL_ANGLE;
-      for (let i = 0; i < RING_SEGMENTS; i++) {
-        put(theta, (i / RING_SEGMENTS) * 2 * Math.PI);
-        put(theta, ((i + 1) / RING_SEGMENTS) * 2 * Math.PI);
-      }
-    }
-    lines.positions.needsUpdate = true;
-    lines.alphas.needsUpdate = true;
-  }
-
   function show(wind: SolarWind, fromNetwork: boolean): void {
     shown = { wind, fromNetwork };
-    build(wind);
+    const model = shueMagnetopause(wind.bzNt, dynamicPressureNPa(wind.densityCm3, wind.speedKmS));
+    noseRadii = model.r0;
+    cage.build(model);
     status = '';
   }
 
@@ -109,9 +64,9 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
   try {
     await feed.first;
   } catch (error) {
-    // The lines are already in the scene: a failed load must not leave a set behind for each retry.
+    // The cage is already in the scene: a failed load must not leave one behind for each retry.
     feed.dispose();
-    lines.dispose();
+    cage.dispose();
     label.dispose();
     throw error;
   }
@@ -119,7 +74,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
 
   return {
     setVisible(visible) {
-      lines.object.visible = visible;
+      cage.object.visible = visible;
       label.setVisible(visible);
     },
     update(frame) {
@@ -130,7 +85,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
         lastSunMs = dateMs;
         const sun = sunGeocentricAu(frame.date);
         sunDir.set(sun[0], sun[1], sun[2]).normalize();
-        lines.object.quaternion.setFromUnitVectors(X, sunDir);
+        cage.face(sunDir);
       }
       if (shown && wall - lastStatusWall > STATUS_INTERVAL_MS) {
         lastStatusWall = wall;
@@ -149,7 +104,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
     },
     dispose() {
       feed.dispose();
-      lines.dispose();
+      cage.dispose();
       label.dispose();
     },
   };
