@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { paramProblems } from '../params';
 import type { NotableQuakeData } from '../quakes-notable/notable';
 import type { WaveManifest } from './data';
-import { presetEvents } from './events';
+import { IMPACT, presetEvents } from './events';
 import { parseUrlPlayback, spanFor, urlParams } from './waves';
 import seismicWaves, { SEISMIC_WAVE_PARAMS } from './layer';
 
@@ -66,7 +66,7 @@ describe('urlParams', () => {
 describe('the settings', () => {
   it('offers every fixed earthquake the baked data have, and only those', () => {
     const events = presetEvents(json<NotableQuakeData>('public/geo/quakes-notable.json'), json<WaveManifest>('public/geo/seismic-waves.json').deepEvents);
-    expect(SEISMIC_WAVE_PARAMS.quake.values).toEqual(events.map((event) => event.key));
+    expect(SEISMIC_WAVE_PARAMS.quake.values).toEqual([...events, IMPACT].map((event) => event.key));
     expect(SEISMIC_WAVE_PARAMS.quake.values).toContain('tohoku2011');
   });
 

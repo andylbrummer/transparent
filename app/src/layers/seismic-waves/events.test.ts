@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import type { EventRecord } from '@transparent-earth/core';
 import type { NotableQuakeData } from '../quakes-notable/notable';
 import type { BakedEvent } from './data';
-import { DEEP_PRESETS, LATEST_KEY, PRESETS, latestLargeEvent, originText, presetEvents } from './events';
+import { DEEP_PRESETS, IMPACT, LATEST_KEY, PRESETS, latestLargeEvent, originText, presetEvents, sizeText } from './events';
 
 // As in app/public/geo/quakes-notable.json and seismic-waves.json (USGS ComCat).
 const NOTABLE: NotableQuakeData = {
@@ -65,5 +66,18 @@ describe('latestLargeEvent', () => {
 describe('originText', () => {
   it('states the real origin time in UTC', () => {
     expect(originText('2011-03-11T05:46:24.120Z')).toBe('11 Mar 2011, 05:46:24 UTC');
+  });
+});
+
+describe('IMPACT', () => {
+  it('is where the crater is', () => {
+    const { craters } = JSON.parse(readFileSync('public/geo/craters.json', 'utf8')) as { craters: { name: string; lat: number; lon: number }[] };
+    const crater = craters.find((candidate) => candidate.name === 'Chicxulub')!;
+    expect([IMPACT.lat, IMPACT.lon]).toEqual([crater.lat, crater.lon]);
+  });
+
+  it('says its size and age in words, never a catalogue magnitude or a date', () => {
+    expect(sizeText(IMPACT)).toBe('Mw about 10 to 11');
+    expect(IMPACT.when).toContain('66 million years ago');
   });
 });

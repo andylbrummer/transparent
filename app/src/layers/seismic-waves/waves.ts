@@ -13,7 +13,7 @@
  *
  *   ?quake=tohoku2011   the earthquake, by key (events.ts: tohoku2011,
  *                       sumatra2004, valdivia1960, sanfrancisco1906,
- *                       turkiye2023, okhotsk2013, bolivia1994, latest)
+ *                       turkiye2023, okhotsk2013, bolivia1994, chicxulub, latest)
  *   &t=600              seconds since the origin; given, playback starts paused there
  *   &speed=120          compression (30, 60, 120, 600)
  *   &shadows=0          leave the shadow-zone tints off
@@ -58,7 +58,7 @@ import {
   type WaveManifest,
   type WaveSlice,
 } from './data';
-import { LATEST_KEY, latestLargeEvent, originText, presetEvents, type WaveEvent } from './events';
+import { IMPACT, LATEST_KEY, latestLargeEvent, originText, presetEvents, sizeText, type WaveEvent } from './events';
 import { placeReadout } from './readout';
 import { SIMULATED_QUAKES, SurfaceShaking, parseSurfaceSim, type SimManifest } from './surface-sim';
 import { WAVE_COLORS, WaveRenderer, shadowEdges, sourceFrame } from './render';
@@ -156,6 +156,7 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
   const data: WaveData = parseWaveData(manifest, binary);
   let events: WaveEvent[] = presetEvents(notable, manifest.deepEvents);
   if (events.length === 0) throw new Error('seismic waves: no earthquakes to play');
+  events.push(IMPACT);
 
   const url = parseUrlPlayback(window.location.search);
   const renderer = new WaveRenderer(data);
@@ -305,7 +306,7 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
       frame: 'earth',
       labels: [
         {
-          text: `M${selected.mag.toFixed(1)} ${selected.name} · ${Math.round(Math.max(0, selected.depthKm))} km`,
+          text: selected.size ? `${selected.name} · ${selected.size}` : `${sizeText(selected)} ${selected.name} · ${Math.round(Math.max(0, selected.depthKm))} km`,
           priority: 0,
           position: new THREE.Vector3().copy(frame.axis).multiplyScalar(EARTH_RADIUS_M - Math.max(0, selected.depthKm) * 1000),
         },
@@ -413,7 +414,9 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
       elapsedS: t,
       spanS: state.spanS,
       speed: playbackSpeed(state),
-      origin: `M${selected.mag.toFixed(1)} · ${Math.round(Math.max(0, selected.depthKm))} km deep · ${originText(selected.time)}`,
+      origin: selected.when
+        ? `${sizeText(selected)} · ${selected.when}`
+        : `${sizeText(selected)} · ${Math.round(Math.max(0, selected.depthKm))} km deep · ${originText(selected.time)}`,
       hereTitle: observer ? `Here, ${hereDeg.toFixed(1)}° away` : 'Here',
       hereNext: observer ? here.next : 'waiting for your location',
       hereTimetable: observer ? here.timetable : '',

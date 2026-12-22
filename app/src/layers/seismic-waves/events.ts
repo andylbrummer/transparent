@@ -18,6 +18,9 @@ export interface WaveEvent extends EventRecord {
   readonly key: string;
   /** What the picker shows. */
   readonly label: string;
+  /** Its size and when it was, in words, for one with no catalogue entry to print them from. */
+  readonly size?: string;
+  readonly when?: string;
 }
 
 /** The presets of spec/seismic.md, by ComCat event id as in quakes-notable.json. */
@@ -34,6 +37,31 @@ export const DEEP_PRESETS: readonly { readonly key: string; readonly comcatId: s
   { key: 'okhotsk2013', comcatId: 'usb000h4jh', label: 'Sea of Okhotsk 2013' },
   { key: 'bolivia1994', comcatId: 'usp0006dzc', label: 'Bolivia 1994' },
 ];
+
+/**
+ * The impact that ended the Cretaceous, as a source of waves: the crater's place (geo/craters.json, Schmieder & Kring 2020) and
+ * the size DePalma et al. (2019) give it, Mw about 10 to 11. Its waves are timed through today's Earth and from
+ * where the crater is today; the inside of the Earth has hardly changed since.
+ */
+export const IMPACT: WaveEvent = {
+  key: 'chicxulub',
+  id: 'chicxulub',
+  // Never printed: `when` stands for it.
+  time: '1970-01-01T00:00:00.000Z',
+  lat: 21.333,
+  lon: -89.5,
+  depthKm: 0,
+  mag: 10,
+  name: 'Chicxulub impact',
+  label: 'Chicxulub impact, 66 million years ago',
+  size: 'Mw about 10 to 11',
+  when: '66 million years ago, timed through today’s Earth',
+};
+
+/** "M9.1", or the words an event has for its size. */
+export function sizeText(event: WaveEvent): string {
+  return event.size ?? `M${event.mag.toFixed(1)}`;
+}
 
 /** The live entry is offered for earthquakes at least this large. */
 export const LATEST_MIN_MAGNITUDE = 6;

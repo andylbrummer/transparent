@@ -1,6 +1,6 @@
 import { PLAYBACK_SPANS_S, PLAYBACK_SPEEDS } from '../../ui/timeline';
 import type { LayerDefinition, LayerParams } from '../types';
-import { DEEP_PRESETS, PRESETS } from './events';
+import { DEEP_PRESETS, IMPACT, PRESETS } from './events';
 
 /**
  * What a guide or a link may set (waves.ts setParams). The earthquakes are the fixed ones: the latest large one comes
@@ -11,7 +11,7 @@ export const SEISMIC_WAVE_PARAMS = {
   quake: {
     type: 'string',
     description: 'The earthquake, by key. Choosing one goes back to its origin and plays, unless `t` or `playing` says otherwise.',
-    values: [...PRESETS, ...DEEP_PRESETS].map((preset) => preset.key),
+    values: [...PRESETS, ...DEEP_PRESETS, IMPACT].map((preset) => preset.key),
   },
   t: {
     type: 'number',
@@ -60,6 +60,12 @@ const seismicWaves: LayerDefinition = {
       source: 'USGS ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds',
       licence: 'public domain',
       url: 'https://earthquake.usgs.gov/data/comcat/',
+    },
+    {
+      what: 'Size of the Chicxulub impact as an earthquake (Mw about 10 to 11)',
+      source: 'DePalma, R.A. et al. (2019): A seismically induced onshore surge deposit at the KPg boundary, North Dakota, PNAS 116(17), 8190–8199',
+      licence: 'no stated licence: a published figure, cited',
+      url: 'https://doi.org/10.1073/pnas.1817407116',
     },
     {
       what: 'Simulated surface shaking of the 2011 Tōhoku earthquake (full wavefield, model prem_a_10s, anisotropic PREM)',
