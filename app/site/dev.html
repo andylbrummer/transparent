@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- One chapter alone, for working on it: /dev.html?chapter=los-angeles&t=12. Not built into the site. -->
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #labels span { position: absolute; color: #fff; font: 14px system-ui; }
+  #said { position: absolute; left: 12px; bottom: 8px; color: #fff; font: 13px system-ui; }
+</style>
+<canvas></canvas>
+<div id="labels"></div>
+<div id="said"></div>
+<script type="module">
+  import * as THREE from 'three';
+  const query = new URLSearchParams(location.search);
+  const { chapter } = await import(/* @vite-ignore */ `/scene/${query.get('chapter') ?? 'los-angeles'}/index.ts`);
+  const canvas = document.querySelector('canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1);
+  renderer.setSize(innerWidth, innerHeight, false);
+  const scene = await chapter.load(renderer, './scene/');
+  const draw = (t) => {
+    const frame = scene.draw(t, { yaw: 0, pitch: 0, aspect: innerWidth / innerHeight });
+    document.querySelector('#labels').innerHTML = frame.labels.map((l) => `<span style="left:${l.x * 100}%;top:${l.y * 100}%;opacity:${l.shown}">${l.id}</span>`).join('');
+    document.querySelector('#said').textContent = `${t.toFixed(2)} s · ${frame.km.toFixed(2)} km · ${frame.caption}`;
+    return frame;
+  };
+  window.stage = { chapter, draw, renderer };
+  if (query.has('t')) draw(Number(query.get('t')));
+  else {
+    const start = performance.now();
+    renderer.setAnimationLoop(() => draw(((performance.now() - start) / 1000) % chapter.seconds));
+  }
+  document.title = 'ready';
+</script>

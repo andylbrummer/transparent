@@ -480,6 +480,7 @@ files and can be removed without touching other layers.
 - [Events, hazards and small bodies: data sources and verification](data-sources/events.md)
 - [Stars, the sky frame and the always-loaded map: data sources and verification](data-sources/foundation.md)
 - [The human world: data sources and verification](data-sources/human-world.md)
+- [The landing page's flights: data sources and verification](data-sources/landing-places.md)
 - [Near space: data sources and verification](data-sources/near-space.md)
 - [Planets close up: data sources and verification](data-sources/planet-discs.md)
 - [Planets' magnetic fields: data sources and verification](data-sources/planet-magnetospheres.md)
