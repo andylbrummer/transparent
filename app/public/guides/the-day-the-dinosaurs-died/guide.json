@@ -1,0 +1,620 @@
+{
+  "$schema": "../guide.schema.json",
+  "formatVersion": 1,
+  "id": "the-day-the-dinosaurs-died",
+  "title": "The day the dinosaurs died",
+  "summary": "The asteroid that ended the Cretaceous: the crater, the impact as a computer simulation has it, and what it did to the rest of the world. About four minutes.",
+  "language": "en",
+  "topics": [
+    "geology"
+  ],
+  "authors": [
+    {
+      "name": "Transparent Earth contributors",
+      "url": "https://github.com/andylbrummer/transparent"
+    }
+  ],
+  "licence": "CC BY 4.0",
+  "credits": [
+    {
+      "what": "Script",
+      "source": "Transparent Earth contributors",
+      "licence": "CC BY 4.0",
+      "url": "https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/the-day-the-dinosaurs-died.md"
+    },
+    {
+      "what": "Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie)",
+      "source": "Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)",
+      "licence": "MIT (voice model); recording CC BY 4.0",
+      "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high"
+    },
+    {
+      "what": "Crater’s place, size and age",
+      "source": "Schmieder, M. & Kring, D.A. (2020), Astrobiology 20(1), 91–141",
+      "licence": "CC BY 4.0",
+      "url": "https://doi.org/10.1089/ast.2019.2085"
+    },
+    {
+      "what": "Course of the impact, its debris and its aftermath",
+      "source": "Morgan, J.V. et al. (2022), The Chicxulub impact and its environmental consequences, Nature Reviews Earth & Environment 3, 338–354",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1038/s43017-022-00283-y"
+    },
+    {
+      "what": "Rock of the peak ring",
+      "source": "Morgan, J.V. et al. (2016), The formation of peak rings in large impact craters, Science 354, 878–882",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1126/science.aah6561"
+    },
+    {
+      "what": "Size of the shaking; what fell at Tanis, and when",
+      "source": "DePalma, R.A. et al. (2019), PNAS 116(17), 8190–8199",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1073/pnas.1817407116"
+    },
+    {
+      "what": "Season of the impact; share of species lost",
+      "source": "During, M.A.D. et al. (2022), The Mesozoic terminated in boreal spring, Nature 603, 91–94",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1038/s41586-022-04446-1"
+    },
+    {
+      "what": "Tsunami model quoted",
+      "source": "Range, M.M. et al. (2022), The Chicxulub Impact Produced a Powerful Global Tsunami, AGU Advances 3, e2021AV000627",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2021AV000627"
+    },
+    {
+      "what": "Iridium at Gubbio and Stevns Klint",
+      "source": "Alvarez, L.W., Alvarez, W., Asaro, F. & Michel, H.V. (1980), Extraterrestrial cause for the Cretaceous–Tertiary extinction, Science 208, 1095–1108",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1126/science.208.4448.1095"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "the-crater",
+      "title": "The crater",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political",
+          "impact-craters"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 17.5,
+          "lon": -86.5,
+          "name": "South-east of Yucatán"
+        },
+        "heightM": 700000,
+        "time": {
+          "to": "2026-12-20T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "ground",
+            "lat": 20.2,
+            "lon": -89,
+            "name": "South of the crater"
+          },
+          "fovDeg": 50
+        }
+      },
+      "steps": [
+        {
+          "id": "the-ring",
+          "narration": {
+            "audio": "audio/01-the-ring.m4a",
+            "captions": "audio/01-the-ring.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        },
+        {
+          "id": "another-map",
+          "narration": {
+            "audio": "audio/02-another-map.m4a",
+            "captions": "audio/02-another-map.vtt"
+          },
+          "cues": [
+            {
+              "at": 0.3,
+              "do": "layers",
+              "off": [
+                "terrain",
+                "impact-craters",
+                "political",
+                "globe-surface"
+              ],
+              "on": [
+                "continents-through-time"
+              ],
+              "params": {
+                "continents-through-time": {
+                  "ma": 66,
+                  "playing": false
+                }
+              }
+            },
+            {
+              "at": 0.3,
+              "do": "stand",
+              "place": {
+                "kind": "at",
+                "lat": 18,
+                "lon": -52,
+                "name": "The Atlantic, 66 million years ago"
+              }
+            },
+            {
+              "at": 0.3,
+              "do": "height",
+              "heightM": 3000000
+            },
+            {
+              "at": 0.3,
+              "do": "look",
+              "target": {
+                "kind": "horizon",
+                "azDeg": 0,
+                "altDeg": -90
+              },
+              "fovDeg": 85
+            },
+            {
+              "at": 11.26,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 24.98,
+                "lon": -62.13,
+                "name": "The impact site then"
+              },
+              "text": "The impact site"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-impact",
+      "title": "The impact",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "chicxulub-impact"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 20.3,
+          "lon": -88.35,
+          "name": "South-east of the crater"
+        },
+        "heightM": 70000,
+        "time": {
+          "to": "2026-12-20T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 315,
+            "altDeg": -24
+          },
+          "fovDeg": 70
+        }
+      },
+      "steps": [
+        {
+          "id": "the-impactor",
+          "narration": {
+            "audio": "audio/03-the-impactor.m4a",
+            "captions": "audio/03-the-impactor.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "chicxulub-impact"
+              ],
+              "params": {
+                "chicxulub-impact": {
+                  "frame": "0"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        },
+        {
+          "id": "twenty-seconds",
+          "narration": {
+            "audio": "audio/04-twenty-seconds.m4a",
+            "captions": "audio/04-twenty-seconds.vtt"
+          },
+          "cues": [
+            {
+              "at": 0.3,
+              "do": "layers",
+              "on": [
+                "chicxulub-impact"
+              ],
+              "params": {
+                "chicxulub-impact": {
+                  "frame": "20"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        },
+        {
+          "id": "the-collapse",
+          "narration": {
+            "audio": "audio/05-the-collapse.m4a",
+            "captions": "audio/05-the-collapse.vtt"
+          },
+          "cues": [
+            {
+              "at": 2.57,
+              "do": "layers",
+              "on": [
+                "chicxulub-impact"
+              ],
+              "params": {
+                "chicxulub-impact": {
+                  "frame": "180"
+                }
+              }
+            },
+            {
+              "at": 6.9,
+              "do": "layers",
+              "on": [
+                "chicxulub-impact"
+              ],
+              "params": {
+                "chicxulub-impact": {
+                  "frame": "300"
+                }
+              }
+            },
+            {
+              "at": 11.18,
+              "do": "layers",
+              "on": [
+                "chicxulub-impact"
+              ],
+              "params": {
+                "chicxulub-impact": {
+                  "frame": "final"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-shaking",
+      "title": "The shaking",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "political",
+          "seismic-waves"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 0,
+          "lon": -60,
+          "name": "South America"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2026-12-20T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 320,
+            "altDeg": -72
+          },
+          "fovDeg": 80
+        }
+      },
+      "steps": [
+        {
+          "id": "the-shaking",
+          "narration": {
+            "audio": "audio/06-the-shaking.m4a",
+            "captions": "audio/06-the-shaking.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "seismic-waves"
+              ],
+              "params": {
+                "seismic-waves": {
+                  "quake": "chicxulub",
+                  "t": 0,
+                  "speed": 60,
+                  "playing": true,
+                  "cutaway": false
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        },
+        {
+          "id": "tanis",
+          "narration": {
+            "audio": "audio/07-tanis.m4a",
+            "captions": "audio/07-tanis.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "seismic-waves"
+              ],
+              "params": {
+                "seismic-waves": {
+                  "t": 180,
+                  "speed": 60,
+                  "playing": true,
+                  "cutaway": false
+                }
+              }
+            },
+            {
+              "at": 0.2,
+              "do": "stand",
+              "place": {
+                "kind": "at",
+                "lat": 30,
+                "lon": -88,
+                "name": "The Gulf coast"
+              }
+            },
+            {
+              "at": 0.2,
+              "do": "height",
+              "heightM": 2000000
+            },
+            {
+              "at": 0.2,
+              "do": "look",
+              "target": {
+                "kind": "ground",
+                "lat": 34,
+                "lon": -94,
+                "name": "Between the crater and Tanis"
+              },
+              "fovDeg": 85
+            },
+            {
+              "at": 1.0,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 46,
+                "lon": -103.2,
+                "name": "Tanis"
+              },
+              "text": "Tanis"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-world",
+      "title": "The whole world",
+      "scene": {
+        "layers": [
+          "continents-through-time"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 18,
+          "lon": -52,
+          "name": "The Atlantic, 66 million years ago"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2026-12-20T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 85
+        }
+      },
+      "steps": [
+        {
+          "id": "round-the-world",
+          "narration": {
+            "audio": "audio/08-round-the-world.m4a",
+            "captions": "audio/08-round-the-world.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "continents-through-time"
+              ],
+              "params": {
+                "continents-through-time": {
+                  "ma": 66,
+                  "playing": false
+                }
+              }
+            },
+            {
+              "at": 0.3,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 24.98,
+                "lon": -62.13,
+                "name": "The impact site then"
+              },
+              "text": "The impact site"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-dark",
+      "title": "The dark",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "sun"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 19,
+          "lon": -99,
+          "name": "Central Mexico, today"
+        },
+        "heightM": 300,
+        "time": {
+          "to": "2026-12-20T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 169,
+            "altDeg": 24
+          },
+          "fovDeg": 75
+        }
+      },
+      "steps": [
+        {
+          "id": "the-dark",
+          "narration": {
+            "audio": "audio/09-the-dark.m4a",
+            "captions": "audio/09-the-dark.vtt"
+          },
+          "cues": [
+            {
+              "at": 2.0,
+              "do": "layers",
+              "off": [
+                "sun"
+              ]
+            },
+            {
+              "at": 4.4,
+              "do": "layers",
+              "off": [
+                "terrain"
+              ]
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-line",
+      "title": "The line in the rock",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 40,
+          "lon": 14,
+          "name": "Southern Italy"
+        },
+        "heightM": 1500000,
+        "time": {
+          "to": "2026-12-20T18:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "ground",
+            "lat": 44.5,
+            "lon": 12.5,
+            "name": "Europe"
+          },
+          "fovDeg": 70
+        }
+      },
+      "steps": [
+        {
+          "id": "the-line",
+          "narration": {
+            "audio": "audio/10-the-line.m4a",
+            "captions": "audio/10-the-line.vtt"
+          },
+          "cues": [
+            {
+              "at": 4,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 43.35,
+                "lon": 12.58,
+                "name": "Gubbio"
+              },
+              "text": "Gubbio"
+            },
+            {
+              "at": 9,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 55.28,
+                "lon": 12.42,
+                "name": "Stevns Klint"
+              },
+              "text": "Stevns Klint"
+            }
+          ],
+          "advance": "auto"
+        },
+        {
+          "id": "after",
+          "narration": {
+            "audio": "audio/11-after.m4a",
+            "captions": "audio/11-after.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    }
+  ]
+}
