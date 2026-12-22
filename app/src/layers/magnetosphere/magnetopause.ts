@@ -15,17 +15,13 @@ import { SpaceLines, skyDirectionOf } from '../../render/space-lines';
 import { MovingLabel } from '../sun/moving-label';
 import type { LayerContext, LayerInstance } from '../types';
 import {
-  SOLAR_WIND_PATH,
   dynamicPressureNPa,
-  fetchSwpcJson,
-  loadSpaceWeatherSnapshot,
-  parseSolarWind,
-  parseSwpcTime,
   readingStatus,
   shueMagnetopause,
   shueRadius,
   type SolarWind,
 } from './space-weather';
+import { createWindFeed } from './wind-feed';
 
 const MERIDIANS = 24;
 const STEPS = 56;
@@ -33,7 +29,6 @@ const RINGS = 9;
 const RING_SEGMENTS = 64;
 /** The tail is drawn out to this angle from the Sun's direction: about 40 Earth radii downwind. */
 const TAIL_ANGLE = (148 * Math.PI) / 180;
-const REFRESH_MS = 5 * 60 * 1000;
 const SUN_INTERVAL_MS = 1000;
 const COLOR = [1, 0.72, 0.5] as const;
 
@@ -69,10 +64,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
   const X = new THREE.Vector3(1, 0, 0);
   let shown: { wind: SolarWind; fromNetwork: boolean } | null = null;
   let noseRadii = 10;
-  let lastFetch = -Infinity;
   let lastSunMs = NaN;
-  let busy = false;
-  let disposed = false;
   let status = '';
 
   function build(wind: SolarWind): void {
@@ -108,37 +100,17 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
   }
 
   function show(wind: SolarWind, fromNetwork: boolean): void {
-    if (disposed) return;
     shown = { wind, fromNetwork };
     build(wind);
     status = '';
   }
 
-  async function refresh(): Promise<void> {
-    if (busy || disposed) return;
-    busy = true;
-    try {
-      const wind = parseSolarWind(await fetchSwpcJson(context, SOLAR_WIND_PATH));
-      if (!wind) throw new Error('no complete solar wind reading');
-      show(wind, true);
-    } catch (error) {
-      // A reading already showing stays: an older real one beats the snapshot.
-      if (shown === null) {
-        console.error('magnetopause: live solar wind unavailable, using the baked snapshot', error);
-        const snapshot = (await loadSpaceWeatherSnapshot(context)).solarWind;
-        show({ timeMs: parseSwpcTime(snapshot.time), speedKmS: snapshot.speedKmS, densityCm3: snapshot.densityCm3, bzNt: snapshot.bzNt }, false);
-      }
-    } finally {
-      busy = false;
-    }
-  }
-
-  lastFetch = performance.now();
+  const feed = createWindFeed(context, 'magnetopause', show);
   try {
-    await refresh();
-    if (shown === null) throw new Error('no solar wind, live or baked');
+    await feed.first;
   } catch (error) {
     // The lines are already in the scene: a failed load must not leave a set behind for each retry.
+    feed.dispose();
     lines.dispose();
     label.dispose();
     throw error;
@@ -152,10 +124,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
     },
     update(frame) {
       const wall = performance.now();
-      if (wall - lastFetch > REFRESH_MS) {
-        lastFetch = wall;
-        void refresh();
-      }
+      feed.tick(wall);
       const dateMs = frame.date.getTime();
       if (!(Math.abs(dateMs - lastSunMs) < SUN_INTERVAL_MS)) {
         lastSunMs = dateMs;
@@ -179,7 +148,7 @@ export async function createMagnetopauseLayer(context: LayerContext): Promise<La
       skyDirectionOf(noseWorld, frame.camera, toInertial, label.position);
     },
     dispose() {
-      disposed = true;
+      feed.dispose();
       lines.dispose();
       label.dispose();
     },
