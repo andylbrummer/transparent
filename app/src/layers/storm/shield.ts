@@ -6,17 +6,16 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M, sunGeocentricAu } from '@transparent-earth/core';
-import { SpaceLines, skyDirectionOf } from '../../render/space-lines';
+import { skyDirectionOf } from '../../render/space-lines';
 import { MagnetopauseCage } from '../magnetosphere/cage';
 import { dynamicPressureNPa, shueMagnetopause } from '../magnetosphere/space-weather';
+import { GEOSTATIONARY_M, createGeostationaryRing } from '../satellites/geostationary-ring';
 import { formatImageDate, formatImageTime } from '../sun/products';
 import { MovingLabel } from '../sun/moving-label';
 import type { LayerContext, LayerInstance } from '../types';
 import { StormChoice } from './control';
 import { STORM_FOLDER, windAt, windTimeMs, type ShieldKey, type StormData, type WindRow } from './data';
 
-const GEOSTATIONARY_M = 42_164_000;
-const RING_SEGMENTS = 256;
 const SUN_INTERVAL_MS = 1000;
 
 const QUIET = { bzNt: 0, speedKmS: 400, densityCm3: 5 };
@@ -48,15 +47,7 @@ export async function createStormShieldLayer(context: LayerContext): Promise<Lay
   const quiet = new MagnetopauseCage('storm-shield-quiet', [0.32, 0.46, 0.8], context.skyUniforms);
   quiet.build(modelOf(QUIET));
 
-  const ringPositions = new Float32Array(RING_SEGMENTS * 6);
-  for (let i = 0; i < RING_SEGMENTS * 2; i++) {
-    const angle = (Math.ceil(i / 2) / RING_SEGMENTS) * 2 * Math.PI;
-    // The Earth's equator, in inertial axes.
-    ringPositions.set([GEOSTATIONARY_M * Math.cos(angle), GEOSTATIONARY_M * Math.sin(angle), 0], i * 3);
-  }
-  const ringColors = new Float32Array(RING_SEGMENTS * 6);
-  for (let i = 0; i < RING_SEGMENTS * 2; i++) ringColors.set([0.5, 1, 0.85], i * 3);
-  const ring = new SpaceLines(ringPositions, ringColors, new Float32Array(RING_SEGMENTS * 2).fill(1), context.skyUniforms, { name: 'geostationary-ring' });
+  const ring = createGeostationaryRing(context.skyUniforms);
 
   group.add(quiet.object, ...cages.map((cage) => cage.object), ring.object);
   context.inertialRoot.add(group);
