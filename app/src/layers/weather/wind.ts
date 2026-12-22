@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { EYE_LIFT, FAR_LIGHT_GLSL } from '../../render/eye-lift';
 import type { LayerContext, LayerInstance } from '../types';
 import { cacheStore, ProductWatcher } from './live';
 import { rampStrip, type RampStop, WIND_10M_RAMP, WIND_250HPA_RAMP } from './ramps';
@@ -39,6 +40,8 @@ const VERTEX_SHADER = `
   uniform vec2 uSpeedRange;
   uniform vec3 uObserverUp;
   uniform vec2 uNearFadeCos;
+  uniform float uNearClear;
+  ${FAR_LIGHT_GLSL}
   uniform sampler2D uRamp;
 
   varying float vSide;
@@ -48,11 +51,11 @@ const VERTEX_SHADER = `
   void main() {
     // Slots since this segment was the newest (see segmentAge in wind-field.ts).
     float age = mod(uHead - aSlot - 1.0 + uSlots, uSlots);
-    // Clear round the user, as the shells are. This is also what keeps the frame
+    // Clear round a user on the ground, as the shells are. This is also what keeps the frame
     // rate: a segment a few km overhead would otherwise be a quad across the
     // whole screen, shaded to nothing a dozen times over.
-    float nearStart = 1.0 - smoothstep(uNearFadeCos.y, uNearFadeCos.x, dot(aStart.xyz, uObserverUp));
-    float nearEnd = 1.0 - smoothstep(uNearFadeCos.y, uNearFadeCos.x, dot(aEnd.xyz, uObserverUp));
+    float nearStart = 1.0 - uNearClear * smoothstep(uNearFadeCos.y, uNearFadeCos.x, dot(aStart.xyz, uObserverUp));
+    float nearEnd = 1.0 - uNearClear * smoothstep(uNearFadeCos.y, uNearFadeCos.x, dot(aEnd.xyz, uObserverUp));
     // Not drawn: the seam of the ring, a jump to a respawn, the clear zone.
     if (age > uSlots - 1.5 || aEnd.w < 0.0 || nearStart + nearEnd <= 0.0) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -79,7 +82,7 @@ const VERTEX_SHADER = `
     float startAge = age + uPhase;
     float endAge = age < 0.5 ? 0.0 : age - 1.0 + uPhase;
     float fade = 1.0 - mix(startAge, endAge, position.x) / (uSlots - 1.0);
-    float near = mix(nearStart, nearEnd, position.x);
+    float near = mix(nearStart, nearEnd, position.x) * farLight(aEnd.xyz * uRadius);
     float speed = mix(max(aStart.w, 0.0), aEnd.w, position.x);
     float onRamp = clamp((speed - uSpeedRange.x) / (uSpeedRange.y - uSpeedRange.x), 0.0, 1.0);
     // Coloured here, per vertex: the trails cover a great many pixels, and
@@ -222,6 +225,8 @@ export class WindTrails {
         uWidthPx: { value: trailWidthCss(style.widthPx, pixelRatio) },
         uSpeedRange: { value: new THREE.Vector2(style.ramp[0][0], style.ramp[style.ramp.length - 1][0]) },
         uObserverUp: observerUp,
+        uNearClear: EYE_LIFT.uNearClear,
+        uFarLight: EYE_LIFT.uFarLight,
         // The same clear zone round the user as the draped shells: 2° to 5°.
         uNearFadeCos: { value: new THREE.Vector2(Math.cos((2 * Math.PI) / 180), Math.cos((5 * Math.PI) / 180)) },
         uRamp: { value: this.rampTexture },

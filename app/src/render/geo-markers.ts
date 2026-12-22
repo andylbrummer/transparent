@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { EYE_LIFT, FAR_LIGHT_GLSL } from './eye-lift';
 import { RENDER_ORDER } from './order';
 import { SPECK_SIZE_PX, THINNING_GLSL, markerTangents } from './thinning';
 
@@ -88,9 +89,10 @@ const VERTEX_SHADER = `
   varying float vShape;
   varying float vSizePx;
   ${THINNING_GLSL}
+  ${FAR_LIGHT_GLSL}
   void main() {
     float share = markerShare(aMarkerTangent);
-    vColor = vec4(aColor.rgb, aColor.a * mix(${GROUND_SPECK_STRENGTH.toFixed(2)}, 1.0, share));
+    vColor = vec4(aColor.rgb, aColor.a * mix(${GROUND_SPECK_STRENGTH.toFixed(2)}, 1.0, share) * farLight(position));
     // A speck is a dot whatever it stands for.
     vShape = share > 0.0 ? aStyle.y : 0.0;
     // Room round the shape for its dark rim.
@@ -151,7 +153,7 @@ export class GeoMarkers {
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
-      uniforms: { uPixelRatio: pixelRatio },
+      uniforms: { uPixelRatio: pixelRatio, uFarLight: EYE_LIFT.uFarLight },
       transparent: true,
       depthTest: false,
       depthWrite: false,

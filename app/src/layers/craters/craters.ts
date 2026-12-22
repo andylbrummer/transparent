@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { dimLinesOnFarSide } from '../../render/eye-lift';
 import { GeoMarkers, ecefAtAltitude, groundCircleSegments, type GeoMarker } from '../../render/geo-markers';
 import { LABEL_KIND_ORDER, type GroupLabel } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
@@ -113,14 +114,14 @@ export async function createCraterLayer(context: LayerContext): Promise<LayerIns
 
   const ringGeometry = new LineSegmentsGeometry();
   ringGeometry.setPositions(craterRingPositions(data));
-  const ringMaterial = new LineMaterial({
+  const ringMaterial = dimLinesOnFarSide(new LineMaterial({
     color: CRATER_COLOR,
     linewidth: 1.6,
     transparent: true,
     opacity: 0.95,
     depthTest: false,
     depthWrite: false,
-  });
+  }));
   const rings = new LineSegments2(ringGeometry, ringMaterial);
   rings.name = 'impact-crater-rings';
   rings.frustumCulled = false;

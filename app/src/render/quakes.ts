@@ -15,6 +15,7 @@
  */
 
 import * as THREE from 'three';
+import { EYE_LIFT, FAR_LIGHT_GLSL } from './eye-lift';
 import type { LabelData } from './labels';
 import { depthColor, ecefAtDepth } from './interior';
 import { RENDER_ORDER } from './order';
@@ -73,9 +74,12 @@ const VERTEX_SHADER = `
   attribute vec3 aColor;
   uniform float uPixelRatio;
   varying vec3 vColor;
+  varying float vFarLight;
   ${SLAB_DEPTH_GLSL}
+  ${FAR_LIGHT_GLSL}
   void main() {
     vColor = aColor;
+    vFarLight = farLight(position);
     vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * viewPosition;
     // On the slabs' own depth scale, to be tested against what they wrote. A
@@ -90,10 +94,11 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   uniform float uStrength;
   varying vec3 vColor;
+  varying float vFarLight;
   void main() {
     // Round, with a soft edge so 2 px points do not alias into squares.
     float r = length(gl_PointCoord - 0.5) * 2.0;
-    float alpha = 0.8 * uStrength * (1.0 - smoothstep(0.7, 1.0, r));
+    float alpha = 0.8 * uStrength * vFarLight * (1.0 - smoothstep(0.7, 1.0, r));
     if (alpha <= 0.0) discard;
     gl_FragColor = vec4(vColor, alpha);
     // THREE.Color holds DEPTH_RAMP in linear light; without this the points
@@ -145,7 +150,7 @@ export class QuakeLayer {
         new THREE.ShaderMaterial({
           vertexShader: VERTEX_SHADER,
           fragmentShader: FRAGMENT_SHADER,
-          uniforms: { uPixelRatio: pixelRatio, uStrength: { value: strength } },
+          uniforms: { uPixelRatio: pixelRatio, uStrength: { value: strength }, uFarLight: EYE_LIFT.uFarLight },
           transparent: true,
           depthTest: true,
           depthFunc,

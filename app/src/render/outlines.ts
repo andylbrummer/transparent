@@ -25,6 +25,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { EYE_LIFT, FAR_LIGHT_GLSL, dimLinesOnFarSide, dimMeshOnFarSide } from './eye-lift';
 import { RENDER_ORDER } from './order';
 import { DETAIL_MIN_SEGMENTS, DetailSwitch, buildOutlineCells } from './outline-detail';
 
@@ -401,7 +402,10 @@ const RIBBON_VERTEX_SHADER = `
   uniform float uMinHalfPx;
   varying float vAcross;
   varying float vRate;
+  varying float vFarLight;
+  ${FAR_LIGHT_GLSL}
   void main() {
+    vFarLight = farLight(position);
     vAcross = aAcross;
     vRate = aRate;
     vec4 axis = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -429,6 +433,7 @@ const RIBBON_FRAGMENT_SHADER = `
   uniform float uOpacity;
   varying float vAcross;
   varying float vRate;
+  varying float vFarLight;
   vec3 spreadingRamp(float rate) {
     vec3 color = ${srgbVec3(SPREADING_RAMP[0].color)};
 ${SPREADING_RAMP.slice(1)
@@ -445,7 +450,7 @@ ${SPREADING_RAMP.slice(1)
     float edgePx = (1.0 - across) / max(fwidth(vAcross), 1.0e-6);
     float edge = 1.0 - smoothstep(0.5, 1.5, edgePx);
     float fill = mix(0.58, 0.10, smoothstep(0.0, 1.0, across));
-    gl_FragColor = vec4(spreadingRamp(vRate), max(fill, edge * 0.8) * uOpacity);
+    gl_FragColor = vec4(spreadingRamp(vRate), max(fill, edge * 0.8) * uOpacity * vFarLight);
   }
 `;
 
@@ -514,6 +519,7 @@ export class OutlineLayer {
   private readonly group = new THREE.Group();
   private readonly materials: LineMaterial[] = [];
   private readonly materialByName = new Map<OutlineLayerName, LineMaterial>();
+  private receding = 0;
   /** CSS-pixel viewport, shared with the ribbon's shader. */
   private readonly ribbonResolution = new THREE.Vector2(1, 1);
   /** CSS-pixel height of the viewport, for the dense sets' choice of detail. */
@@ -525,14 +531,14 @@ export class OutlineLayer {
       if (!polylines) continue;
       const style = OUTLINE_STYLES[name];
       const positions = outlineSegmentPositions(polylines, data.quantumPerDegree);
-      const material = new LineMaterial({
+      const material = dimLinesOnFarSide(new LineMaterial({
         color: style.color,
         linewidth: style.width,
         transparent: style.opacity < 1,
         opacity: style.opacity,
         depthTest: false,
         depthWrite: false,
-      });
+      }));
       const renderOrder = name === 'subduction' ? TRENCH_RENDER_ORDER : OUTLINE_RENDER_ORDER;
       const drawLines = (segments: Float32Array, culled: boolean): LineSegments2 => {
         const geometry = new LineSegmentsGeometry();
@@ -586,6 +592,7 @@ export class OutlineLayer {
         fragmentShader: RIBBON_FRAGMENT_SHADER,
         uniforms: {
           uOpacity: { value: 1 },
+          uFarLight: EYE_LIFT.uFarLight,
           uResolution: { value: this.ribbonResolution },
           uMinHalfPx: { value: SPREADING_RIBBON_MIN_HALF_PX },
         },
@@ -604,14 +611,14 @@ export class OutlineLayer {
     const style = OUTLINE_STYLES.spreading;
     const arrowGeometry = new LineSegmentsGeometry();
     arrowGeometry.setPositions(spreadingArrows(polylines, steps, quantumPerDegree));
-    const arrowMaterial = new LineMaterial({
+    const arrowMaterial = dimLinesOnFarSide(new LineMaterial({
       color: style.color,
       linewidth: style.width,
       transparent: true,
       opacity: style.opacity,
       depthTest: false,
       depthWrite: false,
-    });
+    }));
     const arrows = new LineSegments2(arrowGeometry, arrowMaterial);
     arrows.name = 'spreading';
     arrows.frustumCulled = false;
@@ -626,14 +633,16 @@ export class OutlineLayer {
     geometry.setAttribute('position', new THREE.BufferAttribute(trenchTeeth(polylines, overriding, quantumPerDegree), 3));
     const mesh = new THREE.Mesh(
       geometry,
-      new THREE.MeshBasicMaterial({
-        color: style.color,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: style.opacity,
-        depthTest: false,
-        depthWrite: false,
-      })
+      dimMeshOnFarSide(
+        new THREE.MeshBasicMaterial({
+          color: style.color,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: style.opacity,
+          depthTest: false,
+          depthWrite: false,
+        })
+      )
     );
     mesh.name = 'subduction';
     mesh.frustumCulled = false;
@@ -645,11 +654,13 @@ export class OutlineLayer {
     return this.group;
   }
 
-  /** Step the political lines back behind what is drawn over them, or bring them forward again. */
-  setReceding(receding: boolean): void {
+  /** Step the political lines back behind what is drawn over them, 0 (forward) to 1. Written only on a change. */
+  setReceding(receding: number): void {
+    if (receding === this.receding) return;
+    this.receding = receding;
     for (const [name, material] of this.materialByName) {
       const share = RECEDING_OPACITY[name];
-      if (share !== undefined) material.opacity = OUTLINE_STYLES[name].opacity * (receding ? share : 1);
+      if (share !== undefined) material.opacity = OUTLINE_STYLES[name].opacity * (1 + (share - 1) * receding);
     }
   }
 

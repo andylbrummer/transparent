@@ -84,6 +84,7 @@ import { placeSlugs, type PlaceSlugs } from './view/places';
 import { linkPreview, SITE_TITLE, type ViewLink } from './view/view-link';
 import { ViewRoute } from './view/view-route';
 import { earthCoverC, horizonSin } from './render/earth-cover';
+import { EYE_LIFT, updateEyeLift } from './render/eye-lift';
 import { PanningWatch, ScreenAwake } from './ui/screen-awake';
 import { OffsetIndicator } from './ui/offset-indicator';
 import { loadSkyline } from './render/skyline-loader';
@@ -299,7 +300,6 @@ export function init(): App | null {
     emphasis = emphasisOf(layerVisibility, layerSwitches);
     globe.setSurfaceReceding(emphasis.earthSubject);
     globe.setShellsReceding(emphasis.interiorSubject);
-    for (const outline of outlineLayers) outline.setReceding(emphasis.earthSubject);
     skyUniforms.uStarLight.value = emphasis.skySubject ? RECEDING_STAR_LIGHT : 1;
     labels.setSubject(emphasis);
   }
@@ -1068,6 +1068,9 @@ export function init(): App | null {
     standing.update(deltaMs);
     route.update(nowMs);
     heightControl.update(standing.height());
+    updateEyeLift(ar ? GROUND_EYE_M : standing.height(), globe.shellStrength('crust'));
+    // The borders come forward again as the view becomes a globe's, whatever is drawn on it.
+    for (const outline of outlineLayers) outline.setReceding(emphasis.earthSubject ? 1 - EYE_LIFT.globeness : 0);
     // In AR the camera is the device's, put in the Earth frame where the window was placed.
     if (ar) arRunner.update(frame, camera);
     if (position) {
@@ -1132,7 +1135,9 @@ export function init(): App | null {
     if (imageryStatus !== 'ready' && globe.hasSurfaceImagery() !== imageryShown) renderHud();
     // Dimmed only by an Earth that is there: the surface switched off leaves the whole sky at full strength.
     const earthShown = globe.shellStrength('crust');
-    const belowHorizon = belowHorizonLight(skyBelowHorizon.brightness, earthShown);
+    // From up high the globe closes, and the sky behind it goes with the far side; the whole sky, asked for, stays.
+    const skyAsked = skyBelowHorizon.brightness;
+    const belowHorizon = belowHorizonLight(skyAsked, earthShown) * (skyAsked < WHOLE_SKY_BRIGHTNESS ? EYE_LIFT.uFarLight.value : 1);
     skyUniforms.uEarthShown.value = earthShown;
     skyUniforms.uBelowHorizon.value = belowHorizon;
     labels.setSkyBelowHorizon(belowHorizon === 0 ? 'hidden' : belowHorizon < WHOLE_SKY_BRIGHTNESS ? 'through-earth' : 'open');

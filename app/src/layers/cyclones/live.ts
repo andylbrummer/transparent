@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { dimLinesOnFarSide } from '../../render/eye-lift';
 import { GeoMarkers, ecefAtAltitude, type GeoMarker } from '../../render/geo-markers';
 import type { GroupLabel, LabelGroup } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
@@ -235,7 +236,7 @@ interface FatLineOptions {
 }
 
 function fatLines(name: string, options: FatLineOptions): LineSegments2 {
-  const material = new LineMaterial({
+  const material = dimLinesOnFarSide(new LineMaterial({
     vertexColors: options.color === undefined,
     color: options.color ?? 0xffffff,
     linewidth: options.linewidth,
@@ -246,7 +247,7 @@ function fatLines(name: string, options: FatLineOptions): LineSegments2 {
     dashed: options.dashM !== undefined,
     dashSize: options.dashM?.[0] ?? 1,
     gapSize: options.dashM?.[1] ?? 1,
-  });
+  }));
   const lines = new LineSegments2(new LineSegmentsGeometry(), material);
   lines.name = name;
   lines.frustumCulled = false;

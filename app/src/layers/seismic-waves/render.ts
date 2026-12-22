@@ -26,6 +26,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { AWAY_GLSL, EYE_LIFT } from '../../render/eye-lift';
 import { RENDER_ORDER } from '../../render/order';
 import { FULLSCREEN_VERTEX_SHADER, createFullscreenQuad } from '../../render/view-ray';
 import { surfaceRings, surfaceWaveRingDeg, type WaveData, type WaveFamily, type WaveManifest, type WaveSlice } from './data';
@@ -240,6 +241,7 @@ const FRONT_FRAGMENT_SHADER = `
   uniform vec3 uColor;
   uniform float uOpacity;
   uniform float uEarthRadius;
+  ${AWAY_GLSL}
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying float vRadius;
@@ -266,15 +268,15 @@ const FRONT_FRAGMENT_SHADER = `
     // axis - is what lets the eye read a clear surface as a curved one.
     // Not on the part of a front sweeping past the observer, where a line would be a bar across the view.
     float lines = max(gridLine(vGraticule.x, 10.0), gridLine(vGraticule.y, 15.0));
-    float away = smoothstep(1.5e5, 1.5e6, distance(cameraPosition, vWorld));
-    lines *= away;
+    float far = away(1.5e5, 1.5e6, distance(cameraPosition, vWorld));
+    lines *= far;
     float alpha = uOpacity * amplitude * (0.12 + 0.88 * rim + 0.6 * lines);
     // Where the front comes up to the surface it brightens into the ring drawn there.
     float nearSurface = smoothstep(uEarthRadius - 1.2e5, uEarthRadius, vRadius);
     alpha = min(1.0, alpha * (1.0 + nearSurface));
     // Someone standing inside the bubble, minutes after an earthquake nearby, looks out through its
     // wall at a grazing angle in every direction: close to, the front thins so the planet stays in view.
-    alpha *= mix(0.3, 1.0, away);
+    alpha *= mix(0.3, 1.0, far);
     gl_FragColor = vec4(mix(uColor, vec3(1.0), 0.35 * rim), alpha);
   }
 `;
@@ -331,6 +333,7 @@ const RING_VERTEX_SHADER = `
 
 const RING_FRAGMENT_SHADER = `
   uniform float uNearFade;
+  ${AWAY_GLSL}
   uniform float uEarthRadius;
   varying vec3 vWorld;
   varying vec3 vColor;
@@ -360,7 +363,7 @@ const RING_FRAGMENT_SHADER = `
     }
     // A ring passing under the observer's feet would fill the view from horizon to horizon:
     // close to, it thins (and with reduced motion, goes: no flash).
-    float near = smoothstep(3.0e4, 9.0e5, distance(cameraPosition, vWorld));
+    float near = away(3.0e4, 9.0e5, distance(cameraPosition, vWorld));
     alpha *= vOpacity * mix(uNearFade, 1.0, near);
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(vColor, alpha);
@@ -540,6 +543,7 @@ export class WaveRenderer {
           uDeltaScale: { value: (this.manifest.deltaScaleDeg * Math.PI) / 180 },
           uSpreadLength: { value: SPREAD_LENGTH_M },
           uEarthRadius: { value: EARTH_RADIUS_M },
+          uNearClear: EYE_LIFT.uNearClear,
           // Raw sRGB, as given: this shader writes no output encoding (like the globe's).
           uColor: { value: new THREE.Color().setHex(WAVE_COLORS[family], THREE.LinearSRGBColorSpace) },
           uOpacity: { value: opacity },
@@ -585,6 +589,7 @@ export class WaveRenderer {
         uE2: this.shared.uE2,
         uEarthRadius: { value: EARTH_RADIUS_M },
         uNearFade: { value: 0.3 },
+        uNearClear: EYE_LIFT.uNearClear,
       },
       side: THREE.DoubleSide,
       forceSinglePass: true,

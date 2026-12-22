@@ -91,7 +91,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
     section: 'Surface',
     target: { shell: 'crust' },
     legend: 'linear-gradient(to right, #1d3b6e, #2f5f8a 45%, #5c7a3a 55%, #a08860)',
-    caption: 'the far side of the planet, seen through it; the maps below are drawn on it',
+    caption: 'the far side of the planet, seen through it, and the ground below once the eye is raised; the maps below are drawn on it',
   },
   {
     id: 'shell-moho',

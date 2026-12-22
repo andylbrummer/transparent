@@ -8,13 +8,16 @@
  * altitude. The texture is equirectangular: longitude −180..180 left to
  * right, north up, the same as the globe's surface imagery.
  *
- * The ground near the user is left clear, as on the globe: within a few
- * hundred km one texel would smear over the whole downward view.
+ * On the ground, the ground near the user is left clear, as on the globe:
+ * within a few hundred km one texel would smear over the whole downward
+ * view. Off it (eye-lift.ts) the clear zone closes, and from above the
+ * sphere its near side is drawn too, over the far one.
  */
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import type { SkyUniforms } from '../layers/types';
+import { EYE_LIFT } from './eye-lift';
 import { RENDER_ORDER } from './order';
 import {
   FULLSCREEN_VERTEX_SHADER,
@@ -43,9 +46,12 @@ export interface SurfaceShellOptions {
   /** Extra uniforms for `shadeGlsl`; declare them in `declarationsGlsl`. */
   readonly uniforms?: Record<string, THREE.IUniform>;
   readonly declarationsGlsl?: string;
-  /** Clear zone around the user, degrees of arc: fully clear inside the first, fully drawn past the second. Default [2, 5]. */
+  /** Clear zone around the user standing on the ground, degrees of arc: fully clear inside the first, fully drawn past the second. Default [2, 5]. */
   readonly nearFadeDeg?: readonly [number, number];
 }
+
+/** The near side's share of a map's own opacity, seen from above: what lies under it still shows a little. */
+const NEAR_SIDE_OPACITY = 0.85;
 
 function fragmentShader(options: SurfaceShellOptions): string {
   return `
@@ -60,10 +66,17 @@ function fragmentShader(options: SurfaceShellOptions): string {
     uniform float uTime;
     uniform vec3 uObserverUp;
     uniform vec2 uNearFadeCos;
+    uniform float uNearClear;
+    uniform float uFarLight;
     ${options.declarationsGlsl ?? ''}
 
     vec4 shade(vec4 texel, vec3 n, vec2 uv) {
       ${options.shadeGlsl ?? 'return texel;'}
+    }
+
+    vec4 mapAt(vec3 n) {
+      vec2 uv = vec2(atan(n.y, n.x) / (2.0 * PI) + 0.5, asin(clamp(n.z, -1.0, 1.0)) / PI + 0.5);
+      return shade(texture2D(uMap, uv), n, uv);
     }
 
     void main() {
@@ -76,10 +89,18 @@ function fragmentShader(options: SurfaceShellOptions): string {
       float t = b < 0.0 ? -b + s : uShellC / (-b - s);
       if (t <= 0.0) discard;
       vec3 n = normalize(uCameraPos + rd * t);
-      vec2 uv = vec2(atan(n.y, n.x) / (2.0 * PI) + 0.5, asin(clamp(n.z, -1.0, 1.0)) / PI + 0.5);
-      vec4 color = shade(texture2D(uMap, uv), n, uv);
-      float near = 1.0 - smoothstep(uNearFadeCos.y, uNearFadeCos.x, dot(n, uObserverUp));
-      float alpha = color.a * uOpacity * near;
+      vec4 color = mapAt(n);
+      float clear = uNearClear * smoothstep(uNearFadeCos.y, uNearFadeCos.x, dot(n, uObserverUp));
+      float alpha = color.a * uOpacity * (1.0 - clear);
+      if (uShellC > 0.0) alpha *= uFarLight;
+      // From outside the sphere there are two sides to it: the way in, close by, over the way out beyond.
+      if (uShellC > 0.0 && uNearClear < 1.0) {
+        vec4 near = mapAt(normalize(uCameraPos + rd * (b < 0.0 ? uShellC / (-b + s) : -b - s)));
+        near.a *= b < 0.0 ? uOpacity * (1.0 - uNearClear) * ${NEAR_SIDE_OPACITY.toFixed(2)} : 0.0;
+        alpha *= 1.0 - near.a;
+        color.rgb = mix(color.rgb, near.rgb, near.a / max(near.a + alpha, 1.0e-4));
+        alpha += near.a;
+      }
       if (alpha <= 0.003) discard;
       gl_FragColor = vec4(color.rgb, alpha);
     }
@@ -106,6 +127,8 @@ export class SurfaceShell {
         uOpacity: { value: options.opacity ?? 1 },
         uTime: { value: 0 },
         uObserverUp: uniforms.uObserverUp,
+        uNearClear: EYE_LIFT.uNearClear,
+        uFarLight: EYE_LIFT.uFarLight,
         uNearFadeCos: {
           value: new THREE.Vector2(Math.cos((clearDeg * Math.PI) / 180), Math.cos((fullDeg * Math.PI) / 180)),
         },

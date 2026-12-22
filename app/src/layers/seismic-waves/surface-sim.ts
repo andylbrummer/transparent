@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { AWAY_GLSL, EYE_LIFT } from '../../render/eye-lift';
 
 export interface SimLayoutEntry {
   readonly offset: number;
@@ -122,6 +123,7 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   uniform float uOpacity;
   uniform float uNearFade;
+  ${AWAY_GLSL}
   varying float vLoud;
   varying vec3 vWorld;
 
@@ -134,7 +136,7 @@ const FRAGMENT_SHADER = `
     color = mix(color, vec3(1.0, 0.95, 0.75), smoothstep(0.72, 0.95, l));
     float alpha = smoothstep(0.35, 0.7, l) * (0.35 + 0.65 * l) * uOpacity;
     // Under the observer's feet a triangle fills the view: close to, it thins, as the rings do.
-    alpha *= mix(uNearFade, 1.0, smoothstep(3.0e4, 9.0e5, distance(cameraPosition, vWorld)));
+    alpha *= mix(uNearFade, 1.0, away(3.0e4, 9.0e5, distance(cameraPosition, vWorld)));
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(color, alpha);
   }
@@ -182,6 +184,7 @@ export class SurfaceShaking {
         uLastFrame: { value: frames - 1 },
         uOpacity: { value: 0.85 },
         uNearFade: { value: 0.3 },
+        uNearClear: EYE_LIFT.uNearClear,
       },
       side: THREE.DoubleSide,
       forceSinglePass: true,

@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { depthColor, ecefAtDepth } from './interior';
+import { EYE_LIFT, FAR_LIGHT_GLSL } from './eye-lift';
 import { RENDER_ORDER } from './order';
 
 /** One marker: where, when, how big. */
@@ -91,6 +92,7 @@ const VERTEX_SHADER = `
   varying float vSpritePx;
   varying float vPhase;
   varying float vFade;
+  ${FAR_LIGHT_GLSL}
   void main() {
     vColor = aColor;
     float age = uNow - aTime;
@@ -99,7 +101,7 @@ const VERTEX_SHADER = `
     vSpritePx = vRingPx * mix(1.0, ${PULSE_SCALE.toFixed(1)}, recent) + 2.0;
     // Each ripple keeps its own beat, so a swarm does not flash in unison.
     vPhase = recent > 0.5 ? fract(uPulseClock / ${PULSE_PERIOD_S.toFixed(1)} + fract(aTime * 0.618)) : -1.0;
-    vFade = mix(1.0, uOldestAlpha, clamp(age / uFadeOver, 0.0, 1.0));
+    vFade = mix(1.0, uOldestAlpha, clamp(age / uFadeOver, 0.0, 1.0)) * farLight(position);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     gl_PointSize = vSpritePx;
     // Not yet happened on the app clock: off the screen.
@@ -147,6 +149,7 @@ export class QuakeMarkers {
       fragmentShader: FRAGMENT_SHADER,
       uniforms: {
         uPixelRatio: options.pixelRatio,
+        uFarLight: EYE_LIFT.uFarLight,
         uNow: { value: 0 },
         uPulseWindow: { value: options.pulseWindowS },
         uFadeOver: { value: Number.isFinite(options.fadeOverS) ? options.fadeOverS : 1e30 },

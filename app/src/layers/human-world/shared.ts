@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
+import { dimLinesOnFarSide } from '../../render/eye-lift';
 import { GeoMarkers, ecefAtAltitude, type GeoMarker } from '../../render/geo-markers';
 import { LABEL_KIND_ORDER, type GroupLabel, type LabelStyle } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
@@ -90,7 +91,7 @@ export function wideLineGeometry(positions: Float32Array): LineSegmentsGeometry 
 
 /** Lines of a width in CSS pixels; assembleLayer keeps their materials told of the viewport's size. */
 export function wideLines(name: string, geometry: LineSegmentsGeometry, options: WideLineOptions): LineSegments2 {
-  const material = new LineMaterial({
+  const material = dimLinesOnFarSide(new LineMaterial({
     color: options.color,
     linewidth: options.widthPx,
     transparent: true,
@@ -98,7 +99,7 @@ export function wideLines(name: string, geometry: LineSegmentsGeometry, options:
     blending: options.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
     depthTest: false,
     depthWrite: false,
-  });
+  }));
   const lines = new LineSegments2(geometry, material);
   lines.name = name;
   lines.frustumCulled = false;

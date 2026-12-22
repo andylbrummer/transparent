@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { dimLinesOnFarSide } from '../../render/eye-lift';
 import { ecefAtAltitude } from '../../render/geo-markers';
 import { LABEL_KIND_ORDER, type GroupLabel, type LabelGroup } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
@@ -231,14 +232,14 @@ const OTHER_RANK = LABEL_KIND_ORDER.indexOf('volcano') - 0.3;
 const UNDER_WAY_RANK = -0.6;
 
 function fatLines(name: string, linewidth: number, opacity: number, renderOrder: number): LineSegments2 {
-  const material = new LineMaterial({
+  const material = dimLinesOnFarSide(new LineMaterial({
     vertexColors: true,
     linewidth,
     transparent: true,
     opacity,
     depthTest: false,
     depthWrite: false,
-  });
+  }));
   const lines = new LineSegments2(new LineSegmentsGeometry(), material);
   lines.name = name;
   lines.frustumCulled = false;

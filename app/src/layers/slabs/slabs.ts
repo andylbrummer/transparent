@@ -23,6 +23,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { AWAY_GLSL, EYE_LIFT, FAR_LIGHT_GLSL } from '../../render/eye-lift';
 import { DEPTH_RAMP_GLSL, ecefAtDepth } from '../../render/interior';
 import { LABEL_KIND_ORDER, type GroupLabel, type LabelGroup } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
@@ -78,11 +79,14 @@ export { SLAB_DEPTH_GLSL };
  * user's feet would otherwise wall off everything below it - and even as a
  * faint tint it muddies the whole far side, since it fills the view - so
  * close to, the plate's faces clear and its lines carry the shape; below
- * half presence it no longer hides the slabs behind it either.
+ * half presence it no longer hides the slabs behind it either. With the eye
+ * off the ground the plate under the place is the view, and stays solid to a
+ * tenth of the distance (AWAY_GLSL).
  */
 const SLAB_PRESENCE_GLSL = `
+  ${AWAY_GLSL}
   float slabPresence(float viewDistance) {
-    return smoothstep(2.0e5, 1.5e6, viewDistance);
+    return away(2.0e5, 1.5e6, viewDistance);
   }
 `;
 
@@ -104,6 +108,7 @@ const COLOR_FRAGMENT_SHADER = `
   varying float vEdgeKm;
   varying float vViewDistance;
   ${SLAB_PRESENCE_GLSL}
+  ${FAR_LIGHT_GLSL}
   ${DEPTH_RAMP_GLSL}
 
   // 1 on a contour of the interval, 0 away from it; lines widthPx wide, fading out where they would crowd.
@@ -172,7 +177,7 @@ const COLOR_FRAGMENT_SHADER = `
       alpha = max(alpha, rim * 0.95 * lines);
     }
 
-    gl_FragColor = vec4(color, alpha * uOpacity);
+    gl_FragColor = vec4(color, alpha * uOpacity * farLight(vWorld));
   }
 `;
 
@@ -216,7 +221,7 @@ export async function createSlabLayer(context: LayerContext): Promise<LayerInsta
   const depthMaterial = new THREE.ShaderMaterial({
     vertexShader: VERTEX_SHADER,
     fragmentShader: DEPTH_FRAGMENT_SHADER,
-    uniforms: { uDepthBias: { value: 0 } },
+    uniforms: { uDepthBias: { value: 0 }, uNearClear: EYE_LIFT.uNearClear },
     side: THREE.DoubleSide,
     colorWrite: false,
     depthTest: true,
@@ -226,7 +231,7 @@ export async function createSlabLayer(context: LayerContext): Promise<LayerInsta
     vertexShader: VERTEX_SHADER,
     fragmentShader: COLOR_FRAGMENT_SHADER,
     // A hair nearer than the depth pass wrote, so its own surface always passes.
-    uniforms: { uOpacity: { value: 1 }, uDepthBias: { value: 4.0e-6 } },
+    uniforms: { uOpacity: { value: 1 }, uDepthBias: { value: 4.0e-6 }, uNearClear: EYE_LIFT.uNearClear, uFarLight: EYE_LIFT.uFarLight },
     side: THREE.DoubleSide,
     // The shader lights both faces alike and the depth pass has already
     // chosen the surface: drawing back faces then front faces would only

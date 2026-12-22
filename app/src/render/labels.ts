@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { inSight } from './earth-cover';
 import { earthPoint } from './earth-point';
+import { EYE_LIFT } from './eye-lift';
 
 export type LabelKind =
   | 'country'
@@ -122,6 +123,10 @@ export const MAX_SKY_LABELS_THROUGH_EARTH = 6;
 export const ZOOMED_FOV_DEG = 30;
 /** Opacity of a sky name below the horizon, echoing the dimmed sky it names. */
 const THROUGH_EARTH_OPACITY = 0.62;
+/** With less light than this left on the far side (eye-lift.ts), its names go: the near side is the view. */
+const FAR_NAMES_MIN_LIGHT = 0.5;
+/** From this far toward a globe (EYE_LIFT.globeness), places are what the view is read by: all named, at full strength. */
+const GLOBE_NAMES_FROM = 0.5;
 
 /** How a group of labels added by a lazy layer is drawn. */
 export interface LabelStyle {
@@ -678,7 +683,9 @@ export class LabelLayer {
     if (zoomed !== this.inFull) this.setInFull(zoomed);
     const allowance = zoomed ? MAX_VISIBLE_LABELS : WIDE_VISIBLE_LABELS;
     const skyAllowance = zoomed ? MAX_VISIBLE_SKY_LABELS : WIDE_VISIBLE_SKY_LABELS;
-    const referenceAllowance = this.earthSubject && !zoomed ? REFERENCE_LABELS : Infinity;
+    const farNames = EYE_LIFT.uFarLight.value >= FAR_NAMES_MIN_LIGHT;
+    const earthRecedes = this.earthSubject && EYE_LIFT.globeness < GLOBE_NAMES_FROM;
+    const referenceAllowance = earthRecedes && !zoomed ? REFERENCE_LABELS : Infinity;
     const skyReferenceAllowance = this.skySubject && !zoomed ? REFERENCE_SKY_LABELS : Infinity;
     const throughEarthAllowance = zoomed ? MAX_VISIBLE_SKY_LABELS : MAX_SKY_LABELS_THROUGH_EARTH;
 
@@ -694,7 +701,7 @@ export class LabelLayer {
       const room = sky
         ? shownSky < skyAllowance && (!reference || shownSkyReference < skyReferenceAllowance)
         : shown < allowance && (!reference || shownReference < referenceAllowance);
-      if (room && enabled) {
+      if (room && enabled && (sky || farNames || !this.beyondEarth(placed, camera))) {
         this.worldPoint(placed, camera);
         const inHole = this.holeCos <= 1 && this.toPoint.copy(this.view).sub(camera.position).normalize().dot(this.hole) > this.holeCos;
         if (sky) {
@@ -749,7 +756,7 @@ export class LabelLayer {
           shown++;
           if (reference) shownReference++;
         }
-        const receding = reference && (sky ? this.skySubject : this.earthSubject);
+        const receding = reference && (sky ? this.skySubject : earthRecedes);
         // Raised, a name on the far side of the ground is seen through it, as a star under the horizon is.
         const farSide = raised && !sky && this.onFarGround(placed, camera);
         const opacity = below || farSide ? THROUGH_EARTH_OPACITY : receding ? REFERENCE_OPACITY : 1;
@@ -771,10 +778,11 @@ export class LabelLayer {
   /**
    * The labels in the order they are offered room. On the ground that is their own order, by priority. With the eye
    * raised, the names on the ground the viewer sees directly - Texas, under someone above Austin - go before those
-   * seen through the Earth, or the far side's countries take every place before the near side is reached.
+   * seen through the Earth, or the far side's countries take every place before the near side is reached. Under the
+   * ground the same goes for the names above the eye's level: the ceiling, not what lies across the planet.
    */
   private inPlacingOrder(camera: THREE.Camera): readonly PlacedLabel[] {
-    if (camera.position.length() - EARTH_RADIUS_M < NEAR_SIDE_FIRST_M) return this.placed;
+    if (Math.abs(camera.position.length() - EARTH_RADIUS_M) < NEAR_SIDE_FIRST_M) return this.placed;
     const order = this.placingOrder;
     order.length = 0;
     for (const placed of this.placed) if (this.onNearGround(placed, camera)) order.push(placed);
@@ -784,9 +792,17 @@ export class LabelLayer {
     return near === 0 ? this.placed : order;
   }
 
-  /** A name fixed to the Earth with nothing of the Earth between it and the eye. */
+  /** A name fixed to the Earth with nothing of the Earth between it and the eye; seen from under the ground, one above its level. */
   private onNearGround(placed: PlacedLabel, camera: THREE.Camera): boolean {
-    return (placed.group?.frame ?? 'earth') === 'earth' && inSight(placed.position, camera.position);
+    if ((placed.group?.frame ?? 'earth') !== 'earth') return false;
+    const eye = camera.position;
+    if (eye.lengthSq() < EARTH_RADIUS_M * EARTH_RADIUS_M) return placed.position.dot(eye) > eye.lengthSq();
+    return inSight(placed.position, eye);
+  }
+
+  /** In the far half of the Earth: the line of sight is on its way out there (FAR_LIGHT_GLSL). */
+  private beyondEarth(placed: PlacedLabel, camera: THREE.Camera): boolean {
+    return placed.position.lengthSq() > placed.position.dot(camera.position);
   }
 
   /** A name on the Earth's surface (not under it) with the Earth between it and the eye. */

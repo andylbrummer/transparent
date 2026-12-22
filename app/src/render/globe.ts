@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { EYE_LIFT, nearSurfaceStrength } from './eye-lift';
 import { PREM_LAYERS, premRadiiToMeters, premColors, premAlphas, type PremLayerName } from './prem';
 import { readProjectionFrame, type ProjectionFrame } from './view-ray';
 import { SKYLINE_BINS } from './skyline';
@@ -53,22 +54,6 @@ const VERTEX_SHADER = `
     gl_Position = vec4(position.xy, 0.0, 1.0);
   }
 `;
-
-/** Strongest the near side of the surface is drawn, raised: a map over the interior, not a lid on it. */
-export const NEAR_SURFACE_MAX = 0.3;
-/** Eye heights in metres over which the near surface fades in: none at 2 km, all of NEAR_SURFACE_MAX by 50 km. */
-const NEAR_SURFACE_FADE_M = { start: 2_000, end: 50_000 } as const;
-
-/**
- * How strongly the ground under a raised eye is drawn, or over a lowered one, 0 to NEAR_SURFACE_MAX: eased in the
- * logarithm of the height, or the depth.
- * By 2 km the rays below the horizon meet the ground tens of kilometres off, so a map, not a single texel, fills it.
- */
-export function nearSurfaceStrength(heightM: number): number {
-  if (!(heightM > NEAR_SURFACE_FADE_M.start)) return 0;
-  const t = Math.min(1, Math.log(heightM / NEAR_SURFACE_FADE_M.start) / Math.log(NEAR_SURFACE_FADE_M.end / NEAR_SURFACE_FADE_M.start));
-  return NEAR_SURFACE_MAX * t * t * (3 - 2 * t);
-}
 
 const FRAGMENT_SHADER = `
   precision highp float;
@@ -201,7 +186,7 @@ const FRAGMENT_SHADER = `
     // glass. Every ray below the horizon enters within ~4 km of the user, so
     // shading it would tint the whole view with one local texel and hide
     // nearby continents. Raised, the ground under the viewer is a map, and
-    // drawn faintly over what lies beneath it.
+    // drawn over what lies beneath it: faintly at first, from far up nearly solid, a globe.
     if (uNearSurface > 0.0 && intersect(b, uLayerC[SURFACE], tEnter, tExit) && tEnter > 0.0) {
       shadeBoundary(SURFACE, ro + rd * tEnter, rd, uNearSurface, color, trans);
     }
@@ -263,6 +248,8 @@ export class GlobeRenderer {
   private overrideImagery: THREE.Texture | null = null;
   private overrideGain = DEFAULT_SURFACE_GAIN;
   private surfaceReceding = false;
+  /** EYE_LIFT.globeness the imagery was last set for. */
+  private imageryGlobeness = 0;
   private readonly frame: ProjectionFrame = { aspect: 1, tanHalfFov: 1, centerX: 0, centerY: 0 };
   // Switched on or off, and how far faded: two things, so a fade never turns a switched-off shell back on.
   private readonly shellShown = new Float32Array(LAYER_COUNT).fill(1);
@@ -417,9 +404,13 @@ export class GlobeRenderer {
     this.material.uniforms.uSurfaceReady.value = shown ? 1 : 0;
     // Only the base recedes: another map of the surface was asked for, and is the subject itself.
     const receding = this.surfaceReceding && !this.overrideImagery;
-    this.material.uniforms.uSurfaceGain.value = receding ? RECEDING_SURFACE.gain : this.overrideImagery ? this.overrideGain : DEFAULT_SURFACE_GAIN;
-    this.material.uniforms.uSurfaceKnee.value = receding ? RECEDING_SURFACE.knee : 0;
-    this.material.uniforms.uSurfaceSaturation.value = receding ? RECEDING_SURFACE.saturation : 1;
+    // And only seen from the ground: from far up the globe is the view, whatever is drawn on it.
+    this.imageryGlobeness = EYE_LIFT.globeness;
+    const back = receding ? 1 - this.imageryGlobeness : 0;
+    const mix = (forward: number, stepped: number): number => forward + (stepped - forward) * back;
+    this.material.uniforms.uSurfaceGain.value = mix(this.overrideImagery ? this.overrideGain : DEFAULT_SURFACE_GAIN, RECEDING_SURFACE.gain);
+    this.material.uniforms.uSurfaceKnee.value = mix(0, RECEDING_SURFACE.knee);
+    this.material.uniforms.uSurfaceSaturation.value = mix(1, RECEDING_SURFACE.saturation);
   }
 
   /** Step the glass shells back behind what is drawn among them, or bring them forward again. */
@@ -467,6 +458,8 @@ export class GlobeRenderer {
       this.material.uniforms.uPixelAngle.value = (2 * this.frame.tanHalfFov) / viewportHeightPx;
     }
 
+    if (this.surfaceReceding && this.imageryGlobeness !== EYE_LIFT.globeness) this.applyImagery();
+
     this.material.uniforms.uCameraPos.value.copy(camera.position);
 
     // Double precision here, so the shader never subtracts two ~4e13 floats.
@@ -478,7 +471,7 @@ export class GlobeRenderer {
     const surfaceRadius = this.layerRadii[LAYER_COUNT - 1];
     const tangentSq = Math.max(0, 1 - (surfaceRadius * surfaceRadius) / distanceSq);
     this.material.uniforms.uHorizonSin.value = -Math.sqrt(tangentSq);
-    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(Math.abs(Math.sqrt(distanceSq) - surfaceRadius));
+    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(Math.sqrt(distanceSq) - surfaceRadius);
 
     // Runs every frame: reuse the scratch matrix rather than allocating.
     this.rotation.makeRotationFromQuaternion(camera.quaternion);

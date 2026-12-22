@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { dimLinesOnFarSide } from '../../render/eye-lift';
 import { ecefAtAltitude } from '../../render/geo-markers';
 import { LABEL_KIND_ORDER, type GroupLabel, type LabelGroup } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
@@ -130,7 +131,7 @@ interface EdgeLine {
 }
 
 function createEdgeLine(name: string, color: string, widthPx: number, renderOrder: number): EdgeLine {
-  const material = new LineMaterial({ color, linewidth: widthPx, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false });
+  const material = dimLinesOnFarSide(new LineMaterial({ color, linewidth: widthPx, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }));
   const object = new LineSegments2(new LineSegmentsGeometry(), material);
   object.name = name;
   object.frustumCulled = false;
