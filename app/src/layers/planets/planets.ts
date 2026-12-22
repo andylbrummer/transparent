@@ -75,7 +75,7 @@ export function planetLabelText(
 }
 
 /** How far Saturn's rings reach, in radii of the planet: its name must clear them, not just the disc. */
-const SATURN_RING_REACH = Math.max(...SATURN_RINGS.map((band) => band.outerKm)) / planetShape('saturn').equatorialRadiusKm;
+export const SATURN_RING_REACH = Math.max(...SATURN_RINGS.map((band) => band.outerKm)) / planetShape('saturn').equatorialRadiusKm;
 
 export function createPlanetsLayer(context: LayerContext): LayerInstance {
   const count = PLANET_NAMES.length;

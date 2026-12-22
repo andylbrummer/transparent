@@ -294,6 +294,10 @@ files and can be removed without touching other layers.
 |  |  | Places of the moons of Jupiter, Saturn and Neptune | [Precessing ellipses fitted to JPL Horizons satellite ephemerides over 1950–2050 (Giorgini et al., JPL Solar System Dynamics)](https://ssd.jpl.nasa.gov/horizons/) | free use with acknowledgement |
 |  |  | Maps of Mars, Jupiter, Saturn and Neptune (Viking and Voyager mosaics) | [NASA 3D Resources, from the JPL Solar System Simulator; NASA/JPL-Caltech](https://github.com/nasa/NASA-3D-Resources) | public domain, credit requested |
 |  |  | Edges, optical depths and albedos of Saturn’s rings | [Saturnian Rings Fact Sheet, D. R. Williams, NASA Space Science Data Coordinated Archive](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html) | public domain |
+| Planets’ magnetic fields (`planet-magnetospheres`) | off | Magnetic field models of Mercury, Jupiter, Uranus and Neptune | [Anderson et al. 2012; Connerney et al. 2022 (JRM33); Herbert 2009 (AH5); Connerney et al. 1991 (O8); files from libinternalfield, © 2022 Matt James](https://github.com/mattkjames7/libinternalfield) | MIT |
+|  |  | Magnetic field of Saturn (Cassini 11+) | [Cao et al. 2020, Icarus 344, 113541](https://doi.org/10.1016/j.icarus.2019.113541) | published coefficients |
+|  |  | Rotation of Uranus’s field | [Lamy et al. 2025, Nature Astronomy](https://doi.org/10.1038/s41550-025-02492-z) | published value |
+|  |  | Boundaries with the solar wind | [Seven papers, listed on the layer’s page](data-sources/planet-magnetospheres.md) | published formulas and values |
 | Comets (predicted brightness) (`comets`) | off | Osculating orbital elements of the named bodies and comets, and the reference places they are checked against | [NASA/JPL Horizons On-Line Ephemeris System (Giorgini et al.), Solar System Dynamics group, Jet Propulsion Laboratory](https://ssd.jpl.nasa.gov/horizons/) | public domain (U.S. Government work; JPL asks for credit) |
 |  |  | Small bodies: names, classes, absolute magnitudes (H, G), comet magnitude parameters (M1, K1) | [NASA/JPL Small-Body Database, Solar System Dynamics group, Jet Propulsion Laboratory](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | public domain (U.S. Government work; JPL asks for credit) |
 | Asteroid belt, Trojans, Kuiper belt (`asteroid-belt-cloud`) | off | Orbital elements and absolute magnitudes of 35,846 minor planets | [NASA/JPL Small-Body Database, Solar System Dynamics group, Jet Propulsion Laboratory](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | public domain (U.S. Government work; JPL asks for credit) |
@@ -398,6 +402,7 @@ files and can be removed without touching other layers.
 - [The human world: data sources and verification](data-sources/human-world.md)
 - [Near space: data sources and verification](data-sources/near-space.md)
 - [Planets close up: data sources and verification](data-sources/planet-discs.md)
+- [Planets' magnetic fields: data sources and verification](data-sources/planet-magnetospheres.md)
 - [Seismic wave playback: data sources and verification](data-sources/seismic-waves.md)
 - [Sky surveys as pictures: data sources and verification](data-sources/sky-survey.md)
 - [Data sources: the sky slice](data-sources/sky.md)

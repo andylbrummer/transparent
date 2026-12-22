@@ -8,6 +8,7 @@
  * leave only what is inside.
  */
 
+import type { PlanetName } from '@transparent-earth/core';
 import { EUV_BANDS, type EuvBand } from '../layers/sun/products';
 import type { LayerSwitch, LayerVisibility } from './layers-panel';
 
@@ -62,6 +63,16 @@ const sunInBand = (band: EuvBand): LayerPreset => ({
   description: `the Sun now in extreme ultraviolet: ${BAND_SHOWS[band]}`,
   on: [...SUN_ALONE, `sun-euv-${band}`],
   look: SUN_DISC,
+});
+
+/** The planets' magnetospheres, drawn 40 times life size, each in a view wide enough to hold it. */
+const magnetosphere = (body: PlanetName, fovDeg: number, description: string): LayerPreset => ({
+  id: `magnetosphere-${body}`,
+  group: 'Planets',
+  label: `${body[0].toUpperCase()}${body.slice(1)}’s magnetosphere`,
+  description,
+  on: [...SKY_THROUGH, 'stars', 'planets', 'planet-discs', 'planet-magnetospheres'],
+  look: { body, fovDeg },
 });
 
 /*
@@ -172,6 +183,13 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
       'spacecraft-deep',
     ],
   },
+  magnetosphere('jupiter', 45, 'the largest thing the Sun’s wind meets: Jupiter’s magnetic field, and the bubble it holds open'),
+  magnetosphere('saturn', 5, 'a field lined up with the planet’s spin as no other is'),
+  magnetosphere('uranus', 0.8, 'a field tipped 60° from the spin, on a planet that is itself on its side'),
+  magnetosphere('neptune', 0.55, 'a field tipped 47° and thrown off centre, from Voyager 2’s one visit'),
+  magnetosphere('mercury', 0.3, 'a field a hundredth as strong as the Earth’s, and barely enough to stop the solar wind'),
+  magnetosphere('venus', 1.3, 'no field of its own: the solar wind parts round the air'),
+  magnetosphere('mars', 0.7, 'no global field left, only magnetised patches of crust: the solar wind parts close above'),
   {
     id: 'deep-space',
     group: 'The Galaxy',
