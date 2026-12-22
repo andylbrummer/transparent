@@ -12,14 +12,14 @@ import { GlobeRenderer, BLUE_MARBLE_TILES, BLUE_MARBLE_WIDTH } from './render/gl
 import { composeGlobe } from './layers/weather/gibs-tiles';
 import { OutlineLayer, type OutlineData } from './render/outlines';
 import { CompassBar } from './render/compass-bar';
-import { LabelLayer, type LabelData } from './render/labels';
+import { LabelLayer, type LabelData, type SkyTarget } from './render/labels';
 import { PlumeLayer, type Plume } from './render/interior';
 import { QuakeLayer, type QuakeData } from './render/quakes';
 import { StereoRig } from './render/stereo';
 import { Dip } from './render/dip';
 import { ViewChips } from './ui/view-chips';
 import { EARTH_RADIUS_M, enuBasis, icrsToEcefMatrix } from '@transparent-earth/core';
-import { createLookController, type LookController } from './input/look';
+import { createLookController, wheelZoomFactor, type LookController } from './input/look';
 import { createSensorController, FALLBACK_PLACE, type SensorState } from './sensors';
 import {
   probeCapabilities,
@@ -42,7 +42,7 @@ import {
   type LayerSwitch,
 } from './ui/layers-panel';
 import { CardboardToggle } from './ui/cardboard';
-import { CAPTURE_DEG, SPYGLASS_DEG, Spyglass, type SpyglassState } from './ui/spyglass';
+import { CAPTURE_DEG, SPYGLASS_DEG, Spyglass, framingDeg, type SpyglassState } from './ui/spyglass';
 import { SpyglassLens, lensRadiusPx } from './render/spyglass-lens';
 import { HeadGestures, type HeadGesture } from './input/head-gestures';
 import { ViewerButton } from './ui/viewer-button';
@@ -758,8 +758,11 @@ export function init(): App | null {
     tap = tap === null && pointersDown === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
     pointersDown++;
   };
-  const onPointerMove = (e: PointerEvent): void =>
+  const onPointerMove = (e: PointerEvent): void => {
     look.onPointerMove(e.pointerId, e.clientX, e.clientY, renderer.domElement.clientHeight);
+    // A hand over a name that a click would turn to.
+    if (e.pointerType === 'mouse' && e.buttons === 0) renderer.domElement.style.cursor = clickableName(e.clientX, e.clientY) ? 'pointer' : '';
+  };
   const onPointerUp = (e: PointerEvent): void => {
     // Always let the button go: a hold that left the viewer ends here, outside it.
     const tapped = viewerButton.up(e.pointerId);
@@ -789,8 +792,53 @@ export function init(): App | null {
     const ndcY = 1 - ((y - rect.top) / rect.height) * 2;
     // Turned by the camera alone: unprojecting a point would lose precision to the camera's distance from the centre.
     tapDirection.set(ndcX * camera.aspect * tanHalf, ndcY * tanHalf, -1).transformDirection(camera.matrixWorld);
-    hotspotField.tap(tapDirection);
+    if (hotspotField.tap(tapDirection)) return;
+    const name = clickableName(x, y);
+    if (name) turnToName(name);
   }
+  /** Within this of a name's own place on the sky, a click is on it as much as one on its text. */
+  const NAME_SLOP_PX = 14;
+  /** A second click this soon after one that took a name is the same double click, not a zoom of its own. */
+  const NAME_DOUBLE_CLICK_MS = 700;
+  const DOUBLE_CLICK_ZOOM = 2;
+  let nameTakenAtMs = -Infinity;
+  /** The sky name at a point of the screen, where a click may turn the view: not in the viewer or AR, in a pose, or under a guide. */
+  function clickableName(x: number, y: number): SkyTarget | null {
+    if (cardboard.isActive() || arRunner.isActive() || sensors.getAttitude() || guideSession.getGuide().state !== 'idle') return null;
+    const rect = renderer.domElement.getBoundingClientRect();
+    return labels.skyTargetAt(x - rect.left, y - rect.top, NAME_SLOP_PX);
+  }
+  /** Turn to a name and frame it at its size. A star or a planet has none: the view narrows to it, and never widens. */
+  function turnToName(target: SkyTarget): void {
+    const position = standing.position();
+    if (!position) return;
+    nameTakenAtMs = performance.now();
+    const direction = target.directionInto(new THREE.Vector3());
+    const { e, n, u } = enuBasis({ lat: position.lat, lon: position.lon, alt: 0 });
+    const azDeg = THREE.MathUtils.radToDeg(Math.atan2(direction.dot(tapAxis.set(e.x, e.y, e.z)), direction.dot(tapAxis.set(n.x, n.y, n.z))));
+    const altDeg = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(direction.dot(tapAxis.set(u.x, u.y, u.z)), -1, 1)));
+    const framed = framingDeg(target);
+    const fovDeg = target.extentDeg === null ? Math.min(framed, look.getState().fovDeg) : framed;
+    void viewControl.perform({ do: 'look', target: { kind: 'horizon', azDeg: (azDeg + 360) % 360, altDeg }, fovDeg });
+  }
+  const tapAxis = new THREE.Vector3();
+  /** Zoom on the point of the view under the mouse. */
+  function zoomAtMouse(e: MouseEvent, factor: number): void {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = 1 - ((e.clientY - rect.top) / rect.height) * 2;
+    look.zoomAt(factor, ndcX, ndcY, rect.width / rect.height);
+  }
+  const onWheel = (e: WheelEvent): void => {
+    // Taken even where it does nothing: a trackpad's pinch would otherwise zoom the page.
+    e.preventDefault();
+    if (!cardboard.isActive() && !arRunner.isActive()) zoomAtMouse(e, wheelZoomFactor(e));
+  };
+  const onDoubleClick = (e: MouseEvent): void => {
+    if (cardboard.isActive() || arRunner.isActive() || clipPlayer.isOpen()) return;
+    if (performance.now() - nameTakenAtMs < NAME_DOUBLE_CLICK_MS) return;
+    zoomAtMouse(e, e.shiftKey ? 1 / DOUBLE_CLICK_ZOOM : DOUBLE_CLICK_ZOOM);
+  };
   /**
    * The viewer's button: an open clip closes; an open spyglass goes deeper; a marker under the gaze opens before a
    * name does (spec/guides.md §8.3), which is still there once the clip is closed.
@@ -856,6 +904,8 @@ export function init(): App | null {
   // A cancelled pointer (browser gesture, lost capture) ends the drag too;
   // otherwise the next touch would jump from the stale position.
   renderer.domElement.addEventListener('pointercancel', onPointerCancel);
+  renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
+  renderer.domElement.addEventListener('dblclick', onDoubleClick);
   window.addEventListener('keydown', onKeyDown);
 
   const stereoRig = new StereoRig();
@@ -1261,6 +1311,8 @@ export function init(): App | null {
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
+      renderer.domElement.removeEventListener('wheel', onWheel);
+      renderer.domElement.removeEventListener('dblclick', onDoubleClick);
       for (const layer of fatLineLayers) layer.dispose();
       quakes?.dispose();
       layersPanel.dispose();

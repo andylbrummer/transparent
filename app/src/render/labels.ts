@@ -608,15 +608,40 @@ export class LabelLayer {
   /** The shown name on the sky nearest the view's centre, within `maxAngleRad` of it, as a spyglass target. */
   skyTargetNearViewCenter(camera: THREE.Camera, maxAngleRad: number): SkyTarget | null {
     const best = this.nearestViewCenter(camera, maxAngleRad, (placed) => placed.group?.frame === 'sky');
-    if (!best) return null;
-    best.target ??= {
-      key: best,
-      name: best.fullText,
-      extentDeg: best.extentDeg,
+    return best && this.targetOf(best);
+  }
+
+  /**
+   * The shown name on the sky under a point of the screen, CSS px: the name whose text covers it, or else the one
+   * whose own place is nearest, within `slopPx`. For the mouse, which can point at a name off the view's centre.
+   */
+  skyTargetAt(x: number, y: number, slopPx: number): SkyTarget | null {
+    let best: PlacedLabel | null = null;
+    let bestPx = slopPx;
+    for (const placed of this.placed) {
+      if (!placed.visible || placed.group?.frame !== 'sky') continue;
+      const dx = Math.abs(x - placed.shownX / 10);
+      const dy = y - placed.shownY / 10;
+      // Shown names never overlap, so the first one the point is on is the only one.
+      if (dx <= placed.halfWidth && Math.abs(dy) <= placed.halfHeight) return this.targetOf(placed);
+      const distance = Math.hypot(dx, dy + placed.shownOffsetY);
+      if (distance <= bestPx) {
+        best = placed;
+        bestPx = distance;
+      }
+    }
+    return best && this.targetOf(best);
+  }
+
+  private targetOf(placed: PlacedLabel): SkyTarget {
+    placed.target ??= {
+      key: placed,
+      name: placed.fullText,
+      extentDeg: placed.extentDeg,
       // ICRS turned onto the world by this frame's sky rotation: the sky turns under a long look.
-      directionInto: (out) => out.copy(best.position).applyMatrix4(this.skyRotation).normalize(),
+      directionInto: (out) => out.copy(placed.position).applyMatrix4(this.skyRotation).normalize(),
     };
-    return best.target;
+    return placed.target;
   }
 
   /**

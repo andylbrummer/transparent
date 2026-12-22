@@ -156,6 +156,9 @@ describe('catalogLabels', () => {
     expect(labels.map((label) => label.text)).toEqual(['M31 Andromeda Galaxy', 'M42 Orion Nebula']);
     expect(labels[0].priority).toBe(3.4);
     expect(labels[1].position.z).toBeCloseTo(Math.sin(-5.39 * DEG), 6);
+    // Andromeda's three degrees are what a click on it frames; Orion has no outline here, so no size.
+    expect(labels[0].extentDeg).toBeCloseTo(178 / 60, 6);
+    expect(labels[1].extentDeg).toBeUndefined();
   });
 });
 

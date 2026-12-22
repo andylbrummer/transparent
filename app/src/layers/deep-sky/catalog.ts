@@ -179,9 +179,17 @@ export function displayName(text: string): string {
 }
 
 export function catalogLabels(data: CatalogData): GroupLabel[] {
+  const majorArcmin = new Map((data.ellipses ?? []).map(([row, major]) => [row, major]));
   return data.labels.map(([row, text, priority]) => {
     const [x, y, z] = direction(data, row);
-    return { text: displayName(text), priority, position: new THREE.Vector3(x, y, z) };
+    const major = majorArcmin.get(row);
+    return {
+      text: displayName(text),
+      priority,
+      position: new THREE.Vector3(x, y, z),
+      // What a click or the spyglass frames.
+      ...(major === undefined ? {} : { extentDeg: major / 60 }),
+    };
   });
 }
 

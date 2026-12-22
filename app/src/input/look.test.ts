@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EARTH_RADIUS_M, enuBasis } from '@transparent-earth/core';
-import { createLookController, DEFAULT_FOV_DEG, MAX_FOV_DEG, MIN_FOV_DEG } from './look';
+import { createLookController, DEFAULT_FOV_DEG, MAX_FOV_DEG, MIN_FOV_DEG, wheelZoomFactor } from './look';
 import { GROUND_EYE_M } from '../view/standing-place';
 
 const AUSTIN = { lat: 30.2672, lon: -97.7431 };
@@ -151,6 +151,61 @@ describe('createLookController', () => {
     expect(look.getState().fovDeg).toBeCloseTo(DEFAULT_FOV_DEG, 9);
     look.zoomIn(1e-6);
     expect(look.getState().fovDeg).toBe(MAX_FOV_DEG);
+  });
+
+  /** The world direction under a point of the screen, in normalized device coordinates. */
+  function under(look: ReturnType<typeof createLookController>, x: number, y: number, aspect: number): THREE.Vector3 {
+    const camera = new THREE.PerspectiveCamera(60, aspect);
+    look.updateCamera(camera, AUSTIN, null, 0);
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    return new THREE.Vector3(x * aspect * tan, y * tan, -1).normalize().applyQuaternion(camera.quaternion);
+  }
+
+  it('holds what is under the cursor while it zooms, in and out', () => {
+    for (const pitchDeg of [-40, -20, 0, 25, 40]) {
+      for (const [x, y] of [[0.7, 0.5], [-0.9, -0.8], [0, 0.6], [0.4, 0]]) {
+        for (const factor of [1.3, 4, 1 / 1.3]) {
+          const look = createLookController();
+          look.setAim(0.8, THREE.MathUtils.degToRad(pitchDeg), 50);
+          const before = under(look, x, y, 1.6);
+          look.zoomAt(factor, x, y, 1.6);
+          expect(look.getState().fovDeg).toBeCloseTo(50 / factor, 9);
+          expectDirection(under(look, x, y, 1.6), before);
+        }
+      }
+    }
+  });
+
+  it('comes as near as it can where no level view has the point so far to the side', () => {
+    // Zooming out by the zenith: the point is higher than anything at the cursor's distance from the middle can be.
+    const look = createLookController();
+    look.setAim(0.8, THREE.MathUtils.degToRad(75), 50);
+    const before = under(look, 0.7, 0.5, 1.6);
+    look.zoomAt(1 / 1.3, 0.7, 0.5, 1.6);
+    const missDeg = THREE.MathUtils.radToDeg(under(look, 0.7, 0.5, 1.6).angleTo(before));
+    // The least any pitch leaves, found by trying them all.
+    expect(missDeg).toBeCloseTo(7.191, 2);
+  });
+
+  it('zooms on the centre when aimed straight down, or by the device', () => {
+    const down = createLookController();
+    down.zoomAt(2, 0.8, 0.3, 1.6);
+    expect(down.getState()).toMatchObject({ yawRad: 0, pitchRad: -Math.PI / 2, fovDeg: DEFAULT_FOV_DEG / 2 });
+
+    const held = createLookController();
+    held.updateCamera(new THREE.PerspectiveCamera(), AUSTIN, { alpha: 0, beta: 90, gamma: 0 } as never, 0);
+    const before = held.getState();
+    held.zoomAt(2, 0.8, 0.3, 1.6);
+    expect(held.getState()).toEqual({ ...before, fovDeg: DEFAULT_FOV_DEG / 2 });
+  });
+
+  it('reads a wheel in pixels, lines and a trackpad pinch, and caps a wild one', () => {
+    const wheel = (deltaY: number, deltaMode = 0, ctrlKey = false): number => wheelZoomFactor({ deltaY, deltaMode, ctrlKey });
+    expect(wheel(-300)).toBeCloseTo(2, 9);
+    expect(wheel(-100) * wheel(100)).toBeCloseTo(1, 9);
+    expect(wheel(-3, 1)).toBeCloseTo(wheel(-99), 9);
+    expect(wheel(-10, 0, true)).toBeCloseTo(wheel(-50), 9);
+    expect(wheel(-1e6)).toBe(2);
   });
 
   it('stops zooming at eleven arcseconds in and a hundred degrees out', () => {

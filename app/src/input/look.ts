@@ -7,7 +7,8 @@
  *   the compass), up and down tilts it (to look past a sensor's tilt error,
  *   or up without craning).
  * - No attitude (desktop, no compass): a one-finger/mouse drag aims the view.
- * - Two-finger pinch (or +/-) zooms by narrowing the field of view.
+ * - Two-finger pinch (or +/-) zooms by narrowing the field of view; a mouse
+ *   wheel or a double click zooms on what is under the cursor (zoomAt).
  * - Reset (button or R) clears the drag offset and keeps the zoom.
  *
  * World space is ECEF; the view is built in the local East-North-Up frame.
@@ -31,6 +32,27 @@ export const MAX_FOV_DEG = 100;
 const KEY_STEP_RAD = 0.05;
 const KEY_ZOOM_FACTOR = 1.1;
 const HALF_PI = Math.PI / 2;
+/** Wheel travel that halves the field of view, CSS px: a mouse's notch is about 100. */
+const WHEEL_PX_PER_DOUBLING = 300;
+/** What Firefox calls a line, CSS px: its notch is three of them. */
+const WHEEL_LINE_PX = 33;
+const WHEEL_PAGE_PX = 300;
+/** A trackpad pinch comes as a wheel with Ctrl held, in steps this much finer than scrolling's. */
+const PINCH_GAIN = 5;
+/** One wheel event zooms by no more than this many doublings, whatever a driver sends. */
+const WHEEL_MAX_DOUBLINGS = 1;
+/**
+ * Aimed this near straight up or down (the cosine of the elevation), a zoom keeps to the view's centre, and from the
+ * second on it follows the cursor fully: at the pole, holding a point off the centre would spin the whole view.
+ */
+const POLE_COS_CENTRE = 0.05;
+const POLE_COS_CURSOR = 0.2;
+
+/** The factor a wheel event zooms in by, above 1 for a scroll up or a trackpad's spread. */
+export function wheelZoomFactor(e: Pick<WheelEvent, 'deltaY' | 'deltaMode' | 'ctrlKey'>): number {
+  const px = e.deltaY * (e.deltaMode === 1 ? WHEEL_LINE_PX : e.deltaMode === 2 ? WHEEL_PAGE_PX : 1) * (e.ctrlKey ? PINCH_GAIN : 1);
+  return 2 ** Math.max(-WHEEL_MAX_DOUBLINGS, Math.min(WHEEL_MAX_DOUBLINGS, -px / WHEEL_PX_PER_DOUBLING));
+}
 
 export interface LookState {
   /** Heading correction added to the compass, radians, counter-clockwise seen from above. */
@@ -80,6 +102,11 @@ export interface LookController {
   /** Narrow the field of view by `factor` (above 1 zooms in), within MIN_FOV_DEG..MAX_FOV_DEG. */
   zoomIn(factor: number): void;
   /**
+   * zoomIn, holding what is under the cursor where it is. The cursor is in normalized device coordinates (-1 to 1, up
+   * positive). While the device aims the view, or it points nearly straight up or down, it zooms on the centre.
+   */
+  zoomAt(factor: number, ndcX: number, ndcY: number, aspect: number): void;
+  /**
    * Aim the manual view: yaw counter-clockwise from north and elevation,
    * radians, and optionally the field of view in degrees. For scripted
    * views (screenshots, tours); a phone's attitude still overrides it.
@@ -112,6 +139,35 @@ export function createLookController(): LookController {
 
   function zoom(factor: number): void {
     state = { ...state, fovDeg: clamp(state.fovDeg * factor, MIN_FOV_DEG, MAX_FOV_DEG) };
+  }
+
+  function zoomAt(factor: number, ndcX: number, ndcY: number, aspect: number): void {
+    const { yawRad, pitchRad, fovDeg } = state;
+    zoom(1 / factor);
+    if (gyroActive) return;
+    // The cursor's direction before, as elevation and azimuth from the view's own: right x, up y, forward 1.
+    const tanBefore = Math.tan((fovDeg * DEG) / 2);
+    const x0 = ndcX * aspect * tanBefore;
+    const y0 = ndcY * tanBefore;
+    const sinElevation = (y0 * Math.cos(pitchRad) + Math.sin(pitchRad)) / Math.hypot(x0, y0, 1);
+    const azimuth = -Math.atan2(x0, Math.cos(pitchRad) - y0 * Math.sin(pitchRad));
+    // The aim that puts that direction back under the cursor in the new field of view.
+    const tanAfter = Math.tan((state.fovDeg * DEG) / 2);
+    const x1 = ndcX * aspect * tanAfter;
+    const y1 = ndcY * tanAfter;
+    const sinLifted = clamp((sinElevation * Math.hypot(x1, y1, 1)) / Math.hypot(y1, 1), -1, 1);
+    // The cursor may be past the zenith or straight down, on the far side of the pole from the view's centre.
+    // It stays on that side: near the pole the point then drifts a little, where holding it would spin the whole view.
+    const lifted = pitchRad + Math.atan(y0);
+    const near = Math.asin(sinLifted);
+    const pitch = clamp((Math.abs(lifted) > HALF_PI ? Math.sign(lifted) * Math.PI - near : near) - Math.atan(y1), -HALF_PI, HALF_PI);
+    const yawStep = azimuth + Math.atan2(x1, Math.cos(pitch) - y1 * Math.sin(pitch));
+    const follow = THREE.MathUtils.smoothstep(Math.cos(pitchRad), POLE_COS_CENTRE, POLE_COS_CURSOR);
+    state = {
+      ...state,
+      yawRad: yawRad + Math.atan2(Math.sin(yawStep), Math.cos(yawStep)) * follow,
+      pitchRad: pitchRad + (pitch - pitchRad) * follow,
+    };
   }
 
   /** Turn the view by a scene displacement, in radians, that follows the finger. */
@@ -237,6 +293,7 @@ export function createLookController(): LookController {
     zoomIn(factor) {
       zoom(1 / factor);
     },
+    zoomAt,
 
     setAim(yawRad, pitchRad, fovDeg) {
       state = {

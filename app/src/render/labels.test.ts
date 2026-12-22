@@ -305,6 +305,28 @@ describe('LabelLayer groups', () => {
     layer.dispose();
   });
 
+  it('finds the sky name under a point of the screen, by its text or its place', () => {
+    const layer = new LabelLayer(document.createElement('div'), []);
+    const camera = cameraAimedAt(-119.5, 37.0);
+    const lookDirection = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    const turned = new THREE.Matrix4().makeRotationFromQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), lookDirection)
+    );
+    const hung = { ...style, offsetYPx: 40 };
+    const group = layer.addGroup({ rank: 1, style: hung, frame: 'sky', labels: [{ text: 'Pole', priority: 0, position: new THREE.Vector3(0, 0, 1) }] });
+    layer.update(camera, WIDTH, HEIGHT, undefined, turned);
+    const [x, y] = [WIDTH / 2, HEIGHT / 2];
+    expect(layer.skyTargetAt(x + 5, y + 40, 10)?.name).toBe('Pole');
+    expect(layer.skyTargetAt(x + 5, y - 5, 10)?.name).toBe('Pole');
+    expect(layer.skyTargetAt(x, y + 20, 10)).toBeNull();
+    expect(layer.skyTargetAt(x + 100, y, 10)).toBeNull();
+    // Switched off, it is not there to be clicked.
+    group.setVisible(false);
+    layer.update(camera, WIDTH, HEIGHT, undefined, turned);
+    expect(layer.skyTargetAt(x, y, 10)).toBeNull();
+    layer.dispose();
+  });
+
   it('hides names inside the spyglass hole and shows them again when it shuts', () => {
     const parent = document.createElement('div');
     const layer = new LabelLayer(parent, [{ labels: [label('California', -119.5, 37.0, 1)] }]);
