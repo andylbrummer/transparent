@@ -59,6 +59,12 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
     on: ['globe-surface', 'terrain', 'political', 'slabs'],
   },
   {
+    id: 'underground',
+    label: 'Under your feet',
+    description: 'the ground around you from below: its earthquakes, its faults and the layers and the water of its rock; go down with ▼',
+    on: ['globe-surface', 'terrain', 'political', 'quakes-local', 'fault-planes', 'aquifers', 'rock-layers'],
+  },
+  {
     id: 'weather',
     label: 'Weather now',
     description: 'the atmosphere today: clouds, the rain under them, and storms',

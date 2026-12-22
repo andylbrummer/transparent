@@ -19,7 +19,11 @@ and the FDSN service answer `access-control-allow-origin: *`, and the fetch
 works in headless Chromium.
 
 Privacy: the live layer makes two anonymous GETs of global feeds; nothing
-about the user or their location is sent.
+about the user or their location is sent. **Earthquakes around you**
+(`layers/underground/quakes.ts`, off until switched on) does send a region: it
+asks the USGS event service for a 250 km circle whose centre is the viewer's
+place rounded to the nearest half degree, up to about 40 km off. The exact
+place is never sent.
 
 ## Used for verification only (not shipped)
 

@@ -49,6 +49,8 @@ export interface CatalogQuery {
   readonly maxLatitude?: number;
   readonly minLongitude?: number;
   readonly maxLongitude?: number;
+  /** Only events within `radiusKm` of a point. */
+  readonly circle?: { readonly latitude: number; readonly longitude: number; readonly radiusKm: number };
   /** ComCat lists explosions, quarry blasts and collapses too; 'earthquake' leaves them out. */
   readonly eventType?: string;
   readonly orderBy?: 'time' | 'time-asc' | 'magnitude' | 'magnitude-asc';
@@ -74,6 +76,11 @@ export function buildQueryUrl(baseUrl: string, query: CatalogQuery): string {
   if (query.maxLatitude !== undefined) params.set('maxlatitude', String(query.maxLatitude));
   if (query.minLongitude !== undefined) params.set('minlongitude', String(query.minLongitude));
   if (query.maxLongitude !== undefined) params.set('maxlongitude', String(query.maxLongitude));
+  if (query.circle !== undefined) {
+    params.set('latitude', String(query.circle.latitude));
+    params.set('longitude', String(query.circle.longitude));
+    params.set('maxradiuskm', String(query.circle.radiusKm));
+  }
   if (query.eventType !== undefined) params.set('eventtype', query.eventType);
   if (query.orderBy !== undefined) params.set('orderby', query.orderBy);
   if (query.limit !== undefined) params.set('limit', String(query.limit));

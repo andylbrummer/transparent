@@ -40,6 +40,11 @@ describe('buildQueryUrl', () => {
     expect(url).toContain('maxmagnitude=7');
   });
 
+  it('asks for the events round a point', () => {
+    const url = buildQueryUrl('https://example.com', { startTime: '1973-01-01', endTime: '2024-01-02', circle: { latitude: 30.5, longitude: -97.5, radiusKm: 250 } });
+    for (const part of ['latitude=30.5', 'longitude=-97.5', 'maxradiuskm=250']) expect(url).toContain(part);
+  });
+
   it('builds the very query the recorded response answered', () => {
     // The fixture's metadata.url is what USGS echoed back for this request.
     const url = buildQueryUrl('https://earthquake.usgs.gov/fdsnws/event/1/query', {

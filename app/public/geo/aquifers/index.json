@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ogallala",
+  "name": "Ogallala Aquifer",
+  "west": -104.18,
+  "south": 31.74,
+  "stepDeg": 0.02,
+  "cols": 250,
+  "rows": 286
+ },
+ {
+  "id": "edwards",
+  "name": "Edwards Aquifer",
+  "west": -100.46,
+  "south": 28.94,
+  "stepDeg": 0.02,
+  "cols": 154,
+  "rows": 106
+ },
+ {
+  "id": "edwards-trinity",
+  "name": "Edwards–Trinity Aquifer",
+  "west": -104.54,
+  "south": 29.16,
+  "stepDeg": 0.02,
+  "cols": 299,
+  "rows": 166
+ },
+ {
+  "id": "trinity",
+  "name": "Trinity Aquifer",
+  "west": -99.76,
+  "south": 29.5,
+  "stepDeg": 0.02,
+  "cols": 287,
+  "rows": 224
+ },
+ {
+  "id": "carrizo-wilcox",
+  "name": "Carrizo–Wilcox Aquifer",
+  "west": -100.24,
+  "south": 27.48,
+  "stepDeg": 0.02,
+  "cols": 388,
+  "rows": 304
+ },
+ {
+  "id": "chicot",
+  "name": "Chicot Aquifer",
+  "west": -98.68,
+  "south": 25.82,
+  "stepDeg": 0.02,
+  "cols": 257,
+  "rows": 252
+ },
+ {
+  "id": "evangeline",
+  "name": "Evangeline Aquifer",
+  "west": -99.0,
+  "south": 25.82,
+  "stepDeg": 0.02,
+  "cols": 273,
+  "rows": 257
+ },
+ {
+  "id": "jasper",
+  "name": "Jasper Aquifer",
+  "west": -99.0,
+  "south": 25.82,
+  "stepDeg": 0.02,
+  "cols": 275,
+  "rows": 271
+ },
+ {
+  "id": "seymour",
+  "name": "Seymour Aquifer",
+  "west": -101.04,
+  "south": 32.48,
+  "stepDeg": 0.02,
+  "cols": 149,
+  "rows": 128
+ },
+ {
+  "id": "pecos-valley",
+  "name": "Pecos Valley Aquifer",
+  "west": -104.14,
+  "south": 30.82,
+  "stepDeg": 0.02,
+  "cols": 103,
+  "rows": 85
+ }
+]

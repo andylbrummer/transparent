@@ -24,6 +24,11 @@ and you see the planet's curve falling away, the mantle and core below, and the
 antipode straight down. Every place and every layer is placed at its true position and
 heading for where you are standing: the Pacific really is that way and that far down.
 
+Press ▲ and ▼ to leave the ground. Up, the land spreads out below with the sea floor bare
+of its water. Down, the hills are the ceiling and you are in among the earthquakes, faults,
+aquifers and rock layers around you, then through each layer of the Earth to its centre.
+**Open above** takes off everything over your head.
+
 It runs in the browser. There's nothing to install and no account to make.
 
 ## What you can see
