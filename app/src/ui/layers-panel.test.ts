@@ -340,6 +340,21 @@ describe('LayersPanel with lazy layers', () => {
     expect(picked).toEqual(['sun']);
   });
 
+  it('lights only the picked one of presets that differ just in where they look', () => {
+    const parent = document.createElement('div');
+    const switches = switchesWithLazyLayers(definitions);
+    const at = (id: string): LayerPreset => ({ id, label: id, description: id, on: ['x-ray'], look: { body: id, fovDeg: 1 } });
+    const panel = new LayersPanel(parent, loadLayerVisibility(null, switches), () => {}, { setItem: () => {} }, { switches, presets: [at('mars'), at('venus')] });
+    const lit = (): (string | undefined)[] => [...parent.querySelectorAll<HTMLElement>('.layers-preset[aria-pressed="true"]')].map((b) => b.dataset.preset);
+    panel.showOnly(['x-ray']);
+    expect(lit()).toEqual([]);
+    parent.querySelector<HTMLButtonElement>('.layers-preset[data-preset="venus"]')!.click();
+    expect(lit()).toEqual(['venus']);
+    parent.querySelector<HTMLButtonElement>('.layers-preset[data-preset="mars"]')!.click();
+    expect(lit()).toEqual(['mars']);
+    panel.dispose();
+  });
+
   it('sets every switch from a preset, turning off before on, and lights the preset it matches', () => {
     const parent = document.createElement('div');
     const switches = switchesWithLazyLayers(definitions);

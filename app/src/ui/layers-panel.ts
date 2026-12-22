@@ -290,6 +290,8 @@ export class LayersPanel {
   private readonly chips = new Map<string, HTMLElement>();
   private readonly sections = new Map<string, SectionParts>();
   private readonly presetButtons = new Map<LayerPreset, HTMLButtonElement>();
+  /** The preset last set: it tells apart those with the same switches, which differ only in where they look. */
+  private lastPreset: LayerPreset | null = null;
   /** Sections as the user has them, kept apart from what a filter forces open. */
   private readonly openSections: Record<string, boolean>;
   private filtering = false;
@@ -478,6 +480,7 @@ export class LayersPanel {
 
   /** Set every switch as `preset` has it: those going off first, so an exclusive group never has two on. */
   applyPreset(preset: LayerPreset): void {
+    this.lastPreset = preset;
     this.applyVisibility(presetVisibility(preset, this.switches));
     this.save();
   }
@@ -532,10 +535,12 @@ export class LayersPanel {
     this.storage.setItem(LAYERS_STORAGE_KEY, JSON.stringify(this.visibility));
   }
 
-  /** Mark the preset the switches stand at, if any. */
+  /** Mark the preset the switches stand at, if any: of several with the same switches, only the one that was picked. */
   private updatePresets(): void {
+    const matching = [...this.presetButtons.keys()].filter((preset) => matchesPreset(preset, this.visibility, this.switches));
     for (const [preset, button] of this.presetButtons) {
-      button.setAttribute('aria-pressed', String(matchesPreset(preset, this.visibility, this.switches)));
+      const at = matching.includes(preset) && (matching.length === 1 || preset.id === this.lastPreset?.id);
+      button.setAttribute('aria-pressed', String(at));
     }
   }
 
