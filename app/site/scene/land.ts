@@ -385,6 +385,8 @@ export class PlaceView {
       vertexShader: QUAKE_VERTEX(waves.glsl),
       fragmentShader: QUAKE_FRAGMENT,
       transparent: true,
+      // One near the surface is drawn whole: the land would cut its top off flat.
+      depthTest: false,
       depthWrite: false,
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,

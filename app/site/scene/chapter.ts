@@ -22,8 +22,11 @@ export interface PinnedLabel {
 }
 
 export interface ChapterFrame {
-  /** What the counter reads: a height or depth under 0, or a distance, km. */
-  readonly km: number;
+  /** What the counter reads: a height or depth under 0, or a distance, km; or, for the sky, how wide the view is, degrees. */
+  readonly km?: number;
+  readonly degrees?: number;
+  /** How many times the picture's own differences are stretched, where they are: the counter then reads that. */
+  readonly contrast?: number;
   readonly labels: readonly PinnedLabel[];
   /** The id of the line of copy that goes with this moment. */
   readonly caption: string;

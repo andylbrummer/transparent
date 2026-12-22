@@ -22,7 +22,7 @@
   const draw = (t) => {
     const frame = scene.draw(t, { yaw: 0, pitch: 0, aspect: innerWidth / innerHeight });
     document.querySelector('#labels').innerHTML = frame.labels.map((l) => `<span style="left:${l.x * 100}%;top:${l.y * 100}%;opacity:${l.shown}">${l.id}</span>`).join('');
-    document.querySelector('#said').textContent = `${t.toFixed(2)} s · ${frame.km.toFixed(2)} km · ${frame.caption}`;
+    document.querySelector('#said').textContent = `${t.toFixed(2)} s · ${(frame.km ?? 0).toFixed(2)} km · ${frame.caption}`;
     return frame;
   };
   window.stage = { chapter, draw, renderer };
