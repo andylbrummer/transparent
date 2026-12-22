@@ -1,4 +1,5 @@
 import type { Credit, LayerDefinition } from '../types';
+import { EUV_BANDS, type EuvBand } from './products';
 
 const SWPC_TERMS = 'public domain (NOAA/NWS)';
 
@@ -18,7 +19,7 @@ const HMI_CREDIT: Credit = {
 };
 
 const SUVI_CREDIT: Credit = {
-  what: 'Live extreme-ultraviolet images of the Sun (GOES-19 SUVI)',
+  what: 'Live extreme-ultraviolet images of the Sun (GOES SUVI)',
   source: 'NOAA Space Weather Prediction Center / NOAA NESDIS',
   licence: SWPC_TERMS,
   url: 'https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi',
@@ -48,7 +49,7 @@ const ACTIVITY_CREDIT: Credit = {
 const sun: LayerDefinition = {
   id: 'sun',
   label: 'Sun',
-  section: 'Sky',
+  section: 'The Sun',
   order: 40,
   // One sprite and one small image: cheap, and the sky is not the sky without it.
   defaultOn: true,
@@ -57,24 +58,39 @@ const sun: LayerDefinition = {
   load: async (context) => (await import('./sun')).createSunLayer(context),
 };
 
-const euv = (wavelength: '171' | '195' | '304', order: number): LayerDefinition => ({
-  id: `sun-euv-${wavelength}`,
+/**
+ * What shines in each band, and how hot it is: the ions and temperatures of
+ * NASA's channel table for SDO/AIA (sdo.gsfc.nasa.gov/data/channels.php), whose
+ * 193 Å is the same iron as SUVI's 195, and for 284 Å NASA's record of SUVI's
+ * own data (spase://NOAA/NumericalData/GOES/16/SUVI/FE284).
+ */
+const EUV_SHOWS: Readonly<Record<EuvBand, string>> = {
+  '094': 'iron at 6 million °C: where the Sun is flaring',
+  '131': 'iron at 10 million °C in flares, and at 400,000 °C where it is quiet',
+  '171': 'iron at 600,000 °C: the quiet corona',
+  '195': 'iron above 1 million °C: the corona, and the hottest of a flare',
+  '284': 'iron at 2 million °C: the hotter corona',
+  '304': 'helium at 50,000 °C: low in the atmosphere, under the corona',
+};
+
+const euv = (band: EuvBand, order: number): LayerDefinition => ({
+  id: `sun-euv-${band}`,
   live: true,
-  label: `Sun in EUV ${wavelength} Å`,
-  section: 'Sky',
+  label: `Extreme ultraviolet, ${Number(band)} Å`,
+  section: 'The Sun',
   order,
   exclusiveGroup: 'sun-euv',
-  caption: 'the Sun’s atmosphere in extreme ultraviolet, live · on the disc and out to half a radius beyond the limb',
+  caption: `${EUV_SHOWS[band]} · live, false colour, out to half a radius beyond the limb`,
   credits: [SUVI_CREDIT],
-  load: async (context) => (await import('./sun')).createEuvLayer(context, `suvi-${wavelength}`),
+  load: async (context) => (await import('./sun')).createEuvLayer(context, `suvi-${band}`),
 });
 
 const lasco: LayerDefinition = {
   id: 'sun-corona-lasco',
   live: true,
   label: 'Corona (SOHO LASCO)',
-  section: 'Sky',
-  order: 45,
+  section: 'The Sun',
+  order: 47,
   exclusiveGroup: 'sun-corona',
   caption: 'live white-light corona, 2.4 – 27 solar radii (± 7.3°), from L1',
   credits: [LASCO_CREDIT],
@@ -85,8 +101,8 @@ const ccor: LayerDefinition = {
   id: 'sun-corona-ccor1',
   live: true,
   label: 'Corona (GOES-19 CCOR-1)',
-  section: 'Sky',
-  order: 46,
+  section: 'The Sun',
+  order: 48,
   exclusiveGroup: 'sun-corona',
   caption: 'live white-light corona, 4 – 21 solar radii (± 5.7°), from geostationary orbit',
   credits: [CCOR_CREDIT],
@@ -97,8 +113,8 @@ const activity: LayerDefinition = {
   id: 'sun-activity',
   live: true,
   label: 'Solar activity',
-  section: 'Sky',
-  order: 47,
+  section: 'The Sun',
+  order: 49,
   caption: 'numbered active regions on the disc · X-ray level, sunspot number, radio flux, solar wind',
   credits: [ACTIVITY_CREDIT],
   load: async (context) => (await import('./activity')).createActivityLayer(context),
@@ -106,9 +122,7 @@ const activity: LayerDefinition = {
 
 export default [
   sun,
-  euv('171', 41),
-  euv('195', 42),
-  euv('304', 43),
+  ...EUV_BANDS.map((band, i) => euv(band, 41 + i)),
   lasco,
   ccor,
   activity,

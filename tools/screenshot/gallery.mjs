@@ -63,8 +63,11 @@ const ground = (lat, lon, fov) => ({ target: { kind: 'ground', lat, lon }, fov }
 const LAYER_VIEWS = {
   sun: { aim: body('sun', 40) },
   'sun-activity': { base: ['sun', 'sky-below-horizon'], aim: body('sun', 2) },
+  'sun-euv-094': { aim: body('sun', 2) },
+  'sun-euv-131': { aim: body('sun', 2) },
   'sun-euv-171': { aim: body('sun', 2) },
   'sun-euv-195': { aim: body('sun', 2) },
+  'sun-euv-284': { aim: body('sun', 2) },
   'sun-euv-304': { aim: body('sun', 2) },
   'sun-corona-lasco': { aim: body('sun', 20) },
   'sun-corona-ccor1': { aim: body('sun', 20) },

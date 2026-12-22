@@ -22,6 +22,7 @@ export const LAYER_SECTIONS = [
   'Human world',
   'Inside the Earth',
   'Near space',
+  'The Sun',
   'Sky',
   'Deep sky',
   'Sky maps',

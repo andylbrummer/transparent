@@ -10,7 +10,7 @@ import { SkyPoints } from '../../render/sky-points';
 import type { FrameState, LayerContext, LayerInstance, StatusTone } from '../types';
 import { ProductFeed, frameStatus } from './feed';
 import { MovingLabel, labelDropPx } from './moving-label';
-import { PRODUCTS, type ProductId } from './products';
+import { PRODUCTS, type EuvBand, type ProductId } from './products';
 import { computeSunState, type SunState } from './solar-frame';
 import { SunImageQuad, type SunImageOptions } from './sun-image';
 
@@ -188,7 +188,7 @@ function imageLayer(images: SunImages): LayerInstance {
   };
 }
 
-export function createEuvLayer(context: LayerContext, id: 'suvi-171' | 'suvi-195' | 'suvi-304'): LayerInstance {
+export function createEuvLayer(context: LayerContext, id: `suvi-${EuvBand}`): LayerInstance {
   const images = new SunImages(context, [{ id, options: { name: `sun-${id}`, renderOrder: SUN_RENDER_ORDER.euv } }]);
   images.start();
   return imageLayer(images);

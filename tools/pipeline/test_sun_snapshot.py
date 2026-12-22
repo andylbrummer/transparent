@@ -292,7 +292,7 @@ def main() -> None:
         check(offset < limit, f"{product}: Sun among the stars at {fit['centre'][0]:.1f}, {fit['centre'][1]:.1f}, {offset:.1f} px from the centre in use")
 
     # SUVI: the bright disc fills the expected circle (its EUV limb is too ragged to fit closely).
-    for product in ("suvi-171", "suvi-195", "suvi-304"):
+    for product in (product for product in PRODUCTS if product.startswith("suvi-")):
         image = images[product].convert("L")
         grey = np.asarray(image).astype(float)
         size = grey.shape[1]

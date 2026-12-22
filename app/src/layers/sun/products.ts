@@ -22,7 +22,15 @@
  * either way in them through the year (6.6° on the day measured).
  */
 
-export type ProductId = 'hmi' | 'suvi-171' | 'suvi-195' | 'suvi-304' | 'lasco-c2' | 'lasco-c3' | 'ccor1';
+/**
+ * The extreme-ultraviolet bands SUVI images, in ångström: each is light of
+ * iron or helium at one temperature, so each shows another height and heat
+ * of the Sun's atmosphere.
+ */
+export const EUV_BANDS = ['094', '131', '171', '195', '284', '304'] as const;
+export type EuvBand = (typeof EUV_BANDS)[number];
+
+export type ProductId = 'hmi' | `suvi-${EuvBand}` | 'lasco-c2' | 'lasco-c3' | 'ccor1';
 
 /** How a frame's colours become light. */
 export type ProductTone =
@@ -87,6 +95,15 @@ const SUVI_GEOMETRY: ProductGeometry = {
   tone: 'emission',
 };
 
+// Named without its satellite: "primary" is whichever GOES NOAA has on duty (GOES-19 in November 2026, GOES-18 in December).
+const suvi = (band: EuvBand): Product => ({
+  ...SUVI_GEOMETRY,
+  id: `suvi-${band}`,
+  name: `GOES SUVI ${Number(band)} Å`,
+  indexPath: `/products/animations/suvi-primary-${band}.json`,
+  snapshotPath: `sky/sun/suvi-${band}.jpg`,
+});
+
 export const PRODUCTS: Readonly<Record<ProductId, Product>> = {
   hmi: {
     id: 'hmi',
@@ -104,27 +121,12 @@ export const PRODUCTS: Readonly<Record<ProductId, Product>> = {
     outerRadii: 1,
     tone: 'disc',
   },
-  'suvi-171': {
-    ...SUVI_GEOMETRY,
-    id: 'suvi-171',
-    name: 'GOES-19 SUVI 171 Å',
-    indexPath: '/products/animations/suvi-primary-171.json',
-    snapshotPath: 'sky/sun/suvi-171.jpg',
-  },
-  'suvi-195': {
-    ...SUVI_GEOMETRY,
-    id: 'suvi-195',
-    name: 'GOES-19 SUVI 195 Å',
-    indexPath: '/products/animations/suvi-primary-195.json',
-    snapshotPath: 'sky/sun/suvi-195.jpg',
-  },
-  'suvi-304': {
-    ...SUVI_GEOMETRY,
-    id: 'suvi-304',
-    name: 'GOES-19 SUVI 304 Å',
-    indexPath: '/products/animations/suvi-primary-304.json',
-    snapshotPath: 'sky/sun/suvi-304.jpg',
-  },
+  'suvi-094': suvi('094'),
+  'suvi-131': suvi('131'),
+  'suvi-171': suvi('171'),
+  'suvi-195': suvi('195'),
+  'suvi-284': suvi('284'),
+  'suvi-304': suvi('304'),
   'lasco-c2': {
     id: 'lasco-c2',
     name: 'SOHO/LASCO C2',
