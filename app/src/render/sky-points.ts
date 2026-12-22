@@ -177,7 +177,6 @@ export class SkyLines {
       vertexShader: `
         uniform vec3 uObserverUp;
         uniform float uHorizonSin;
-  uniform float uHorizonSin;
         uniform float uBelowHorizon;
         varying float vAlpha;
         void main() {
