@@ -74,6 +74,7 @@ import { silentWav } from './guides/narration';
 import { fetchGuides, guideLink } from './guides/guide-files';
 import { GuideList, type GuideListing } from './guides/guide-list';
 import { createGuideSession, type GuideStatus } from './guides/guide-session';
+import { createPresetAim } from './view/preset-aim';
 import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control';
 import { indexLabels, type LabelIndex } from './view/targets';
 import { openedRadiusM, takenOff } from './view/earth-layers';
@@ -430,6 +431,7 @@ export function init(): App | null {
     guideCredits: () => loadGuides().then((listings) => listings.flatMap((l) => ('guide' in l ? [{ title: l.guide.title, credits: l.guide.credits }] : []))),
     openSections: loadOpenSections(localStorage.getItem(SECTIONS_STORAGE_KEY)),
     presets,
+    onPick: (preset) => void aimAtPreset(preset),
   });
 
   const appState: AppState = DEFAULT_STATE;
@@ -542,6 +544,11 @@ export function init(): App | null {
     spyglass: { inStereo: () => cardboard.isActive() && !arRunner.isActive(), openOn: (target) => spyglass.openOn(target) },
     dip: (change) => dip.run(change),
     clips: clipControl(hotspotField, clipPlayer),
+  });
+  const aimAtPreset = createPresetAim({
+    perform: (action) => viewControl.perform(action),
+    fovDeg: () => look.getState().fovDeg,
+    failed: (message) => console.error(`could not turn to a preset's subject: ${message}`),
   });
   const guideSession = createGuideSession({
     parent: container,
@@ -994,6 +1001,7 @@ export function init(): App | null {
       respondToSpeech(alternatives, {
         vocabulary: { presets, switches: layerSwitches },
         viewControl,
+        aimAtPreset,
         nameInView: () => labels.nameNearestViewCenter(camera, IDENTIFY_MAX_ANGLE_RAD),
         isInCardboard: () => cardboard.isActive(),
         isCalibrating: () => cardboard.isCalibrating(),

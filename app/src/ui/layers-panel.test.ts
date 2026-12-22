@@ -321,6 +321,25 @@ describe('LayersPanel with lazy layers', () => {
     expect(chip.hidden).toBe(true);
   });
 
+  it('lists the presets under their subjects, and tells which was picked only when a person picks it', () => {
+    const parent = document.createElement('div');
+    const switches = switchesWithLazyLayers(definitions);
+    const picked: string[] = [];
+    const sun: LayerPreset = { id: 'sun', group: 'The Sun', label: 'Sun', description: 'the Sun', on: [] };
+    const panel = new LayersPanel(parent, loadLayerVisibility(null, switches), () => {}, { setItem: () => {} }, {
+      switches,
+      presets: [defaultPreset(switches), sun],
+      onPick: (preset) => picked.push(preset.id),
+    });
+    const row = parent.querySelector('.layers-preset[data-preset="sun"]')!.closest('[role="group"]')!;
+    expect(parent.querySelector(`#${row.getAttribute('aria-labelledby')}`)?.textContent).toBe('The Sun');
+    expect(row.querySelector('[data-preset="default"]')).toBeNull();
+    panel.applyPreset(sun);
+    expect(picked).toEqual([]);
+    parent.querySelector<HTMLButtonElement>('.layers-preset[data-preset="sun"]')!.click();
+    expect(picked).toEqual(['sun']);
+  });
+
   it('sets every switch from a preset, turning off before on, and lights the preset it matches', () => {
     const parent = document.createElement('div');
     const switches = switchesWithLazyLayers(definitions);

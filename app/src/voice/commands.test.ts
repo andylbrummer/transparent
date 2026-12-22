@@ -62,6 +62,11 @@ describe('parseCommand', () => {
     expect(does('enhanced sky')).toBe('preset:enhanced-sky');
     expect(does('coffee table view')).toBe('preset:enhanced-sky');
     expect(does('high energy')).toBe('preset:high-energy');
+    expect(does('show the sun up close')).toBe('preset:sun');
+    expect(does('ultraviolet 171')).toBe('preset:sun-171');
+    // Like "go to the sun": the preset, which has the layer on and turns to it. Turning it off is the layer's.
+    expect(does('show the sun')).toBe('preset:sun');
+    expect(does('hide the sun')).toBe('off:sun');
   });
 
   it('keeps a layer’s own name for the layer, even where a preset is about it', () => {

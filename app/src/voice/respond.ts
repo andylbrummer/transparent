@@ -5,6 +5,7 @@
  */
 
 import { WAKE_WORD, bestCommand, type GuideVoiceAction, type VoiceCommand, type Vocabulary } from './commands';
+import type { LayerPreset } from '../ui/presets';
 import { heightLabel } from '../ui/height-control';
 import type { ViewAction, ViewControl } from '../view/actions';
 
@@ -12,6 +13,8 @@ export interface VoiceActions {
   readonly vocabulary: Vocabulary;
   /** Presets and layers go through the view control, as a guide's cues do. */
   readonly viewControl: ViewControl;
+  /** Turn to a preset's own subject, if it has one, once its layers are on. */
+  aimAtPreset(preset: LayerPreset): Promise<void>;
   /** The name of what the view is centred on, or null. */
   nameInView(): string | null;
   isInCardboard(): boolean;
@@ -115,10 +118,10 @@ function perform(command: VoiceCommand, actions: VoiceActions): string | QuietRe
       actions.clips.close();
       return { text: 'Closed.', quiet: true };
     case 'preset':
-      performFromVocabulary(actions.viewControl, { do: 'preset', id: command.preset.id });
+      void performFromVocabulary(actions.viewControl, { do: 'preset', id: command.preset.id }).then(() => actions.aimAtPreset(command.preset));
       return `${command.preset.label}.`;
     case 'layer':
-      performFromVocabulary(actions.viewControl, command.on ? { do: 'layers', on: [command.layer.id] } : { do: 'layers', off: [command.layer.id] });
+      void performFromVocabulary(actions.viewControl, command.on ? { do: 'layers', on: [command.layer.id] } : { do: 'layers', off: [command.layer.id] });
       return `${command.layer.label} ${command.on ? 'on' : 'off'}.`;
     case 'identify':
       return actions.nameInView() ?? 'Nothing named there.';
@@ -166,10 +169,9 @@ function perform(command: VoiceCommand, actions: VoiceActions): string | QuietRe
  * The ids come from the vocabulary, so any other failed outcome means the
  * vocabulary and the view control were built from different lists.
  */
-function performFromVocabulary(viewControl: ViewControl, action: ViewAction): void {
-  void viewControl.perform(action).then((outcome) => {
-    if (!outcome.ok && outcome.code !== 'layer-unavailable') console.error(`voice command failed: ${outcome.code}`, outcome.message);
-  });
+async function performFromVocabulary(viewControl: ViewControl, action: ViewAction): Promise<void> {
+  const outcome = await viewControl.perform(action);
+  if (!outcome.ok && outcome.code !== 'layer-unavailable') console.error(`voice command failed: ${outcome.code}`, outcome.message);
 }
 
 /** "What's that" names the label nearest the middle of the view, if one is within this angle of it. */

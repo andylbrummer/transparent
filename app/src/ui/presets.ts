@@ -8,7 +8,18 @@
  * leave only what is inside.
  */
 
+import { EUV_BANDS, type EuvBand } from '../layers/sun/products';
 import type { LayerSwitch, LayerVisibility } from './layers-panel';
+
+/** The presets by subject, in the order the panel lists them: from the centre of the Earth outwards. */
+export const PRESET_GROUPS = ['Inside the Earth', 'On the Earth', 'Near the Earth', 'The Sun', 'Planets', 'The Galaxy', 'The universe'] as const;
+export type PresetGroup = (typeof PRESET_GROUPS)[number];
+
+/** Where a preset's subject is, for one that is a single small thing in the sky. */
+export interface PresetLook {
+  readonly body: string;
+  readonly fovDeg: number;
+}
 
 export interface LayerPreset {
   readonly id: string;
@@ -17,11 +28,41 @@ export interface LayerPreset {
   readonly description: string;
   /** Switch ids turned on; every other switch is off. */
   readonly on: readonly string[];
+  /** Its subject; absent for the default view and the blank one, which stand above the subjects. */
+  readonly group?: PresetGroup;
+  /**
+   * Turn and zoom to its subject when someone picks it by hand or by voice.
+   * A guide or a link says itself where to look, so there it is not used.
+   */
+  readonly look?: PresetLook;
 }
 
 const SHELLS = ['shell-moho', 'shell-670', 'shell-core', 'shell-inner-core'];
 /** The sky seen through the planet: without it the sky presets show only the half above the horizon. */
 const SKY_THROUGH = ['sky-below-horizon'];
+
+/** The Sun wherever it is, below the horizon too, with the stars behind it. */
+const SUN_ALONE = ['stars', 'sun', ...SKY_THROUGH];
+/** The Sun is half a degree across; its ultraviolet corona reaches half a radius further out. */
+const SUN_DISC: PresetLook = { body: 'sun', fovDeg: 0.95 };
+
+/** What a band shows, for its preset. The layer's caption says which ion and how hot. */
+const BAND_SHOWS: Readonly<Record<EuvBand, string>> = {
+  '094': 'flares, at 6 million °C',
+  '131': 'the hottest flares, at 10 million °C',
+  '171': 'the quiet corona, at 600,000 °C',
+  '195': 'the corona, above 1 million °C',
+  '284': 'the hotter corona, at 2 million °C',
+  '304': 'the low atmosphere, at 50,000 °C',
+};
+const sunInBand = (band: EuvBand): LayerPreset => ({
+  id: `sun-${band}`,
+  group: 'The Sun',
+  label: `Ultraviolet ${Number(band)} Å`,
+  description: `the Sun now in extreme ultraviolet: ${BAND_SHOWS[band]}`,
+  on: [...SUN_ALONE, `sun-euv-${band}`],
+  look: SUN_DISC,
+});
 
 /*
  * One preset, one story: what its name promises is the first thing seen.
@@ -29,61 +70,94 @@ const SKY_THROUGH = ['sky-below-horizon'];
  */
 export const LAYER_PRESETS: readonly LayerPreset[] = [
   {
+    id: 'nothing',
+    label: 'Clear all',
+    description: 'every layer off, the Earth included: a blank view to build from',
+    on: [],
+  },
+  {
     id: 'inside',
+    group: 'Inside the Earth',
     label: 'Inside the Earth',
     description: 'the planet’s interior alone: crust to core by depth, with the two giant slow bodies on the core',
     on: [...SHELLS, 'tomography-slow-bodies', 'depth-ladder'],
   },
   {
-    id: 'countries',
-    label: 'Countries',
-    description: 'the political map: every country coloured, with its borders, its name and its cities',
-    on: ['globe-surface', 'countries', 'political', 'place-labels', 'terrain'],
-  },
-  {
-    id: 'surface',
-    label: 'Surface',
-    description: 'the far side’s land and sea floor: coasts, volcanoes, trenches and ridges',
-    on: ['globe-surface', 'terrain', 'political', 'volcanoes', 'undersea-features', 'place-labels'],
-  },
-  {
-    id: 'tectonics',
-    label: 'Tectonics',
-    description: 'the plates: their edges, their names, and which way they move',
-    on: ['globe-surface', 'terrain', 'political', 'boundaries', 'plate-motion', 'plate-labels'],
-  },
-  {
     id: 'sinking-plates',
+    group: 'Inside the Earth',
     label: 'Sinking plates',
     description: 'where the sea floor goes: slabs of old plate sinking into the mantle, coloured by depth',
     on: ['globe-surface', 'terrain', 'political', 'slabs'],
   },
   {
     id: 'underground',
+    group: 'Inside the Earth',
     label: 'Under your feet',
     description: 'the ground around you from below: its earthquakes, its faults and the layers and the water of its rock; go down with ▼',
     on: ['globe-surface', 'terrain', 'political', 'quakes-local', 'fault-planes', 'aquifers', 'rock-layers'],
   },
   {
+    id: 'countries',
+    group: 'On the Earth',
+    label: 'Countries',
+    description: 'the political map: every country coloured, with its borders, its name and its cities',
+    on: ['globe-surface', 'countries', 'political', 'place-labels', 'terrain'],
+  },
+  {
+    id: 'surface',
+    group: 'On the Earth',
+    label: 'Surface',
+    description: 'the far side’s land and sea floor: coasts, volcanoes, trenches and ridges',
+    on: ['globe-surface', 'terrain', 'political', 'volcanoes', 'undersea-features', 'place-labels'],
+  },
+  {
+    id: 'tectonics',
+    group: 'On the Earth',
+    label: 'Tectonics',
+    description: 'the plates: their edges, their names, and which way they move',
+    on: ['globe-surface', 'terrain', 'political', 'boundaries', 'plate-motion', 'plate-labels'],
+  },
+  {
     id: 'weather',
+    group: 'On the Earth',
     label: 'Weather now',
     description: 'the atmosphere today: clouds, the rain under them, and storms',
     on: ['globe-surface', 'terrain', 'political', 'clouds', 'precipitation', 'cyclones-live'],
   },
   {
     id: 'near-space',
+    group: 'Near the Earth',
     label: 'Near space',
     description: 'what goes round the Earth: space stations, navigation and television satellites, and the Moon',
     on: ['globe-surface', 'sat-stations', 'sat-gnss', 'sat-geo', 'moon-orbit', 'moon', 'stars', ...SKY_THROUGH],
   },
   {
     id: 'magnetic-shield',
+    group: 'Near the Earth',
     label: 'Magnetic shield',
     description: 'the Earth’s magnetic field, its edge against the solar wind, and the aurora where the two meet the air',
     on: ['globe-surface', 'magnetic-field', 'magnetopause', 'aurora', 'stars', ...SKY_THROUGH],
   },
   {
+    id: 'sun',
+    group: 'The Sun',
+    label: 'Visible light',
+    description: 'the Sun’s face today in ordinary light, with its sunspots and the numbers of its active regions',
+    on: [...SUN_ALONE, 'sun-activity'],
+    look: SUN_DISC,
+  },
+  ...EUV_BANDS.map(sunInBand),
+  {
+    id: 'sun-corona',
+    group: 'The Sun',
+    label: 'Corona',
+    description: 'the Sun’s outer atmosphere streaming away, with the glare of the disc blocked: SOHO’s coronagraphs, out to 27 Sun radii',
+    on: [...SUN_ALONE, 'sun-corona-lasco'],
+    look: { body: 'sun', fovDeg: 16 },
+  },
+  {
     id: 'solar-system',
+    group: 'Planets',
     label: 'Solar system',
     description: 'the Sun, Moon, planets, comets and probes along the path they share, with the Earth out of the way',
     on: [
@@ -100,12 +174,14 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
   },
   {
     id: 'deep-space',
+    group: 'The Galaxy',
     label: 'Deep space',
     description: 'the Milky Way, and the brightest clusters, nebulae and galaxies in and beyond it',
     on: [...SKY_THROUGH, 'stars', 'milky-way', 'deep-sky-objects'],
   },
   {
     id: 'enhanced-sky',
+    group: 'The Galaxy',
     label: 'Enhanced sky',
     description:
       'the whole sphere of the sky as an astronomy book prints it: the Milky Way finished for looks, with glowing nebulae, and Hubble’s pictures to zoom into',
@@ -114,45 +190,45 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
   },
   {
     id: 'stars-and-dust',
+    group: 'The Galaxy',
     label: 'Stars and dust',
     description: 'the Galaxy’s starlight with the far-infrared glow of the dust that hides it: the dark lanes light up',
     on: [...SKY_THROUGH, 'stars', 'milky-way', 'map-dust-100um'],
   },
   {
     id: 'through-the-dust',
+    group: 'The Galaxy',
     label: 'Through the dust',
     description: 'near-infrared light passes the dust: the Galaxy’s bulge and centre, hidden from the eye, in full',
     on: [...SKY_THROUGH, 'stars', 'survey-2mass'],
   },
   {
     id: 'glowing-gas',
+    group: 'The Galaxy',
     label: 'Glowing gas',
     description: 'hydrogen lit by hot young stars over the starlight: Orion, the Gum Nebula and the star-forming arms',
     on: [...SKY_THROUGH, 'stars', 'milky-way', 'map-h-alpha'],
   },
   {
     id: 'high-energy',
+    group: 'The Galaxy',
     label: 'High-energy sky',
     description: 'gamma rays from the Galaxy’s plane and beyond, with the pulsars and supernova remnants that make them',
     on: [...SKY_THROUGH, 'stars', 'map-gamma-fermi', 'pulsars', 'supernova-remnants'],
   },
   {
     id: 'cosmology',
+    group: 'The universe',
     label: 'Cosmic web',
     description: 'the universe at large: 43,000 galaxies strung in walls and clusters, coloured by distance',
     on: [...SKY_THROUGH, 'galaxy-survey', 'galaxy-clusters'],
   },
   {
     id: 'oldest-light',
+    group: 'The universe',
     label: 'Oldest light',
     description: 'the microwave background: the glow of the Big Bang 380,000 years on, over the whole sky',
     on: [...SKY_THROUGH, 'stars', 'map-cmb-planck'],
-  },
-  {
-    id: 'nothing',
-    label: 'Clear all',
-    description: 'every layer off, the Earth included: a blank view to build from',
-    on: [],
   },
 ];
 

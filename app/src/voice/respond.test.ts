@@ -65,6 +65,10 @@ function app(
       addLabels: () => ({ setVisible() {}, remove() {} }),
       dip: (change) => Promise.resolve(change()),
     }),
+    aimAtPreset: (preset) => {
+      if (preset.look) done.push(`aim:${preset.look.body}`);
+      return Promise.resolve();
+    },
     nameInView: () => state.inView ?? null,
     isInCardboard: () => state.inCardboard ?? false,
     isCalibrating: () => state.calibrating ?? false,
@@ -123,6 +127,12 @@ describe('respondToSpeech', () => {
     expect(respondToSpeech(['tectonics'], actions)).toBe('Tectonics.');
     expect(respondToSpeech(['hide stars'], actions)).toBe('Stars off.');
     expect(done).toEqual(['preset:tectonics', 'off:stars']);
+  });
+
+  it('turns to the Sun once a Sun preset is on', async () => {
+    const { actions, done } = app();
+    expect(respondToSpeech(['corona'], actions)).toBe('Corona.');
+    await vi.waitFor(() => expect(done).toEqual(['preset:sun-corona', 'aim:sun']));
   });
 
   it('reports a command the view control refuses, when it and the vocabulary were built from different lists', async () => {

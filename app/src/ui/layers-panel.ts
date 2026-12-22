@@ -13,7 +13,7 @@ import type { LabelKind } from '../render/labels';
 import { PLUME_COLOR, depthRampGradient } from '../render/interior';
 import { PREM_LAYERS, type PremLayerName } from '../render/prem';
 import { LAYER_SECTIONS, type Credit, type LayerDefinition, type LayerParams, type LayerSection, type StatusTone } from '../layers/types';
-import { matchesPreset, presetVisibility, type LayerPreset } from './presets';
+import { PRESET_GROUPS, matchesPreset, presetVisibility, type LayerPreset } from './presets';
 
 export type InteriorLayerName = 'quakes' | 'plumes';
 
@@ -268,6 +268,8 @@ export interface LayersPanelOptions {
   readonly openSections?: Readonly<Record<string, boolean>>;
   /** One-tap views, shown above the sections; each sets every switch. */
   readonly presets?: readonly LayerPreset[];
+  /** A preset was picked in the panel, and its switches are set. */
+  readonly onPick?: (preset: LayerPreset) => void;
 }
 
 interface SectionParts {
@@ -291,6 +293,7 @@ export class LayersPanel {
   /** Sections as the user has them, kept apart from what a filter forces open. */
   private readonly openSections: Record<string, boolean>;
   private filtering = false;
+  private readonly onPick: ((preset: LayerPreset) => void) | undefined;
   /** The switches as they stood when the panel was borrowed; null when it is not. */
   private borrowed: LayerVisibility | null = null;
   private readonly onButtonClick = (): void => this.setOpen(this.panel.hidden);
@@ -305,6 +308,7 @@ export class LayersPanel {
   ) {
     this.switches = options.switches ?? LAYER_SWITCHES;
     this.openSections = { ...options.openSections };
+    this.onPick = options.onPick;
     this.button = document.createElement('button');
     this.button.id = 'layers-toggle';
     this.button.type = 'button';
@@ -405,23 +409,44 @@ export class LayersPanel {
     this.updatePresets();
   }
 
+  /** The presets under their subjects, each a named row of buttons; the default view and the blank one stand above them. */
   private renderPresets(presets: readonly LayerPreset[]): HTMLElement {
     const block = document.createElement('div');
     block.className = 'layers-presets';
     block.setAttribute('role', 'group');
     block.setAttribute('aria-label', 'Presets');
-    for (const preset of presets) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'layers-preset';
-      button.dataset.preset = preset.id;
-      button.textContent = preset.label;
-      button.title = preset.description;
-      button.addEventListener('click', () => this.applyPreset(preset));
-      this.presetButtons.set(preset, button);
-      block.appendChild(button);
+    for (const group of [undefined, ...PRESET_GROUPS]) {
+      const members = presets.filter((preset) => preset.group === group);
+      if (members.length === 0) continue;
+      const row = document.createElement('div');
+      row.className = 'layers-presets__group';
+      if (group !== undefined) {
+        const heading = document.createElement('h3');
+        heading.id = `presets-${group.toLowerCase().replaceAll(' ', '-')}`;
+        heading.textContent = group;
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-labelledby', heading.id);
+        block.appendChild(heading);
+      }
+      for (const preset of members) row.appendChild(this.renderPreset(preset));
+      block.appendChild(row);
     }
     return block;
+  }
+
+  private renderPreset(preset: LayerPreset): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'layers-preset';
+    button.dataset.preset = preset.id;
+    button.textContent = preset.label;
+    button.title = preset.description;
+    button.addEventListener('click', () => {
+      this.applyPreset(preset);
+      this.onPick?.(preset);
+    });
+    this.presetButtons.set(preset, button);
+    return button;
   }
 
   /** Flip one switch, as a tap on it would: its exclusive group follows, and the choice is saved unless the panel is borrowed. */
