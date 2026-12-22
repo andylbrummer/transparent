@@ -254,6 +254,10 @@ files and can be removed without touching other layers.
 |  |  | Solar wind at the Earth, 10 and 11 May 2024, every five minutes (OMNI) | [NASA/GSFC Space Physics Data Facility, OMNIWeb; Papitashvili & King (2020), doi:10.48322/gbpg-5r77](https://doi.org/10.48322/gbpg-5r77) | public domain (NASA), acknowledgement requested |
 |  |  | Speed and magnetic field of the storm cloud of 1859, reckoned from its travel time | [Tsurutani et al. (2003), “The extreme magnetic storm of 1–2 September 1859”, J. Geophys. Res. 108, 1268](https://doi.org/10.1029/2002JA009504) | published figures |
 | Aurora of May 2024, as people saw it (`storm-aurora-2024`) | off | Reports of the aurora of 10 and 11 May 2024 | [Grandin, M. and the ARCTICS collaboration (2024): Citizen Science Reports on Aurora Sighting and Technological Disruptions during the 10 May 2024 Geomagnetic Storm – ARCTICS Survey, Zenodo, doi:10.5281/zenodo.12732615](https://doi.org/10.5281/zenodo.12732615) | CC BY 4.0 |
+| Apophis passes the Earth, April 2029 (`apophis-2029`) | off | Path of the asteroid Apophis past the Earth, 13 and 14 April 2029 (baked table, every five minutes) | [NASA/JPL Horizons On-Line Ephemeris System, orbit solution 220](https://ssd.jpl.nasa.gov/horizons/) | free use with acknowledgement |
+| Chelyabinsk and Tunguska (`airbursts`) | off | Where the Chelyabinsk fireball was brightest | [NASA/JPL Center for Near Earth Object Studies, fireball data](https://cneos.jpl.nasa.gov/fireballs/) | public domain |
+|  |  | The Chelyabinsk fireball’s height when first seen, its slope and its direction | [Popova et al. (2013), “Chelyabinsk airburst, damage assessment, meteorite recovery, and characterization”, Science 342, 1069](https://doi.org/10.1126/science.1242642) | published figures |
+|  |  | Tunguska: the place, and the area over which trees fell | [Ol’khovatov (2025), arXiv:2505.05484](https://arxiv.org/abs/2505.05484) | published figures |
 | Moon’s orbit and Earth–Moon Lagrange points (`moon-orbit`) | off | The Moon’s orbit | [Lunar theory ELP-2000/82 as in Meeus, Astronomical Algorithms (1998); checked against JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | free use with acknowledgement |
 |  |  | Lagrange points (restricted three-body problem), from the masses of the Sun, Earth and Moon | [Computed; gravitational parameters from NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | free use with acknowledgement |
 | Spacecraft at Sun–Earth L1 and L2 (`spacecraft-lagrange`) | off | Positions of spacecraft beyond Earth orbit (baked table, 2026 – 2027) | [NASA/JPL Horizons On-Line Ephemeris System, from the missions’ own trajectories](https://ssd.jpl.nasa.gov/horizons/) | free use with acknowledgement |
@@ -434,10 +438,24 @@ files and can be removed without touching other layers.
 |  |  | Odds of a storm like that of 1859 | [Riley, P. (2012), On the probability of occurrence of extreme space weather events, Space Weather 10, S02012](https://doi.org/10.1029/2011SW000734) | facts from the literature |
 |  |  | Dispute over blackouts | [Oughton, E.J. et al. (2017), Space Weather 15, 65–83](https://doi.org/10.1002/2016SW001491) | facts from the literature |
 |  |  | Radiation and the ground | [NASA Science, Solar Storms and Flares](https://science.nasa.gov/sun/solar-storms-and-flares/) | facts from the source |
+| Rocks from space (`rocks-from-space`) | CC BY 4.0 | Script | [Transparent Earth contributors](https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/rocks-from-space.md) | CC BY 4.0 |
+|  |  | Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie) | [Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high) | MIT (voice model); recording CC BY 4.0 |
+|  |  | Chelyabinsk: size, speed, path and broken windows | [Popova, O.P. et al. (2013), Science 342, 1069–1073](https://doi.org/10.1126/science.1242642) | facts from the literature |
+|  |  | Chelyabinsk: its direction, close to the Sun | [NASA/JPL, Additional Details on the Large Fireball Event over Russia on Feb. 15, 2013](https://cneos.jpl.nasa.gov/news/fireball_130301.html) | facts from the source |
+|  |  | Fireballs since 1988 | [NASA/JPL Center for Near Earth Object Studies](https://cneos.jpl.nasa.gov/fireballs/) | facts from the source |
+|  |  | Tunguska: size | [Wheeler, L.F. & Mathias, D.L. (2019), Icarus 327, 83–96](https://doi.org/10.1016/j.icarus.2018.12.017) | facts from the literature |
+|  |  | Tunguska: fallen trees | [Ol’khovatov, A. (2025), arXiv:2505.05484](https://arxiv.org/abs/2505.05484) | facts from the literature |
+|  |  | Craters | [Schmieder, M. & Kring, D.A. (2020), Astrobiology 20, 91–141](https://doi.org/10.1089/ast.2019.2085) | facts from the literature |
+|  |  | Apophis: size, and no risk for at least 100 years | [NASA, Earth Is Safe From Asteroid Apophis for 100-Plus Years](https://www.nasa.gov/solar-system/nasa-analysis-earth-is-safe-from-asteroid-apophis-for-100-plus-years/) | facts from the source |
+|  |  | Apophis: where it can be seen, and how rare it is | [European Space Agency, Apophis](https://www.esa.int/Space_Safety/Planetary_Defence/Apophis) | facts from the source |
+|  |  | Apophis: path | [NASA/JPL Horizons, orbit solution 220](https://ssd.jpl.nasa.gov/horizons/) | facts from the source |
+|  |  | How many have been found | [NASA Planetary Defense Strategy and Action Plan (2023)](https://www.nasa.gov/wp-content/uploads/2023/06/nasa_-_planetary_defense_strategy_-_final-508.pdf) | facts from the source |
+|  |  | DART | [NASA Science, Didymos & Dimorphos](https://science.nasa.gov/solar-system/asteroids/didymos/) | facts from the source |
 
 ## Per-slice documents
 
 - [Chicxulub impact: data sources and verification](data-sources/chicxulub.md)
+- [Rocks from space: data sources and verification](data-sources/close-calls.md)
 - [Data sources: the deep-sky slice](data-sources/deep-sky.md)
 - [Continents through time: data sources and verification](data-sources/deep-time.md)
 - [Earth extras: data sources and verification](data-sources/earth-extras.md)

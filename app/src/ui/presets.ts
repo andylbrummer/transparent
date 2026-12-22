@@ -165,6 +165,20 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
     on: ['globe-surface', 'terrain', 'political', 'storm-aurora-2024'],
   },
   {
+    id: 'rocks-from-space',
+    group: 'Near the Earth',
+    label: 'Rocks from space',
+    description: 'every proven crater, the fireballs seen since 1988, and the two rocks that blew up over Russia in 1908 and 2013',
+    on: ['globe-surface', 'terrain', 'political', 'impact-craters', 'fireballs', 'airbursts'],
+  },
+  {
+    id: 'apophis',
+    group: 'Near the Earth',
+    label: 'Apophis, April 2029',
+    description: 'a 340 m asteroid that will pass closer than the television satellites, bright enough to see, and miss',
+    on: ['globe-surface', 'apophis-2029', 'stars', ...SKY_THROUGH],
+  },
+  {
     id: 'sun',
     group: 'The Sun',
     label: 'Visible light',
