@@ -103,6 +103,8 @@ export const WIDE_VISIBLE_LABELS = 22;
 export const NEAR_SIDE_FIRST_M = 2_000;
 /** Names nearer the centre than this are inside the Earth - a slab, the core - and the subject, not the far side. */
 const SURFACE_NAME_MIN_RADIUS_M = EARTH_RADIUS_M - 1_000;
+/** Points farther from the centre than this are not on the Earth at all, whatever frame they are given in. */
+const OUTSIDE_EARTH_M = 2 * EARTH_RADIUS_M;
 export const WIDE_VISIBLE_SKY_LABELS = 16;
 /** Of those, how many may be bearings - countries, bright stars - while the view is about something else (setSubject). */
 export const REFERENCE_LABELS = 7;
@@ -833,9 +835,13 @@ export class LabelLayer {
     return inSight(placed.position, eye);
   }
 
-  /** In the far half of the Earth: the line of sight is on its way out there (FAR_LIGHT_GLSL). */
+  /**
+   * In the far half of the Earth: the line of sight is on its way out there (FAR_LIGHT_GLSL). A point well outside the
+   * Earth is in neither half: a guide's mark on a star is drawn as far off as the sky, and shows however solid the ground.
+   */
   private beyondEarth(placed: PlacedLabel, camera: THREE.Camera): boolean {
-    return placed.position.lengthSq() > placed.position.dot(camera.position);
+    const distanceSq = placed.position.lengthSq();
+    return distanceSq < OUTSIDE_EARTH_M * OUTSIDE_EARTH_M && distanceSq > placed.position.dot(camera.position);
   }
 
   /** A name on the Earth's surface (not under it) with the Earth between it and the eye. */

@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { EARTH_RADIUS_M, enuBasis } from '@transparent-earth/core';
 import { createLookController } from '../input/look';
 import { standingPoint } from '../view/standing-place';
+import { SKY_RADIUS_M } from '../layers/types';
+import { EYE_LIFT } from './eye-lift';
 import { StereoRig } from './stereo';
 import {
   LabelLayer,
@@ -522,6 +524,25 @@ describe('LabelLayer groups', () => {
       expect(far.style.opacity).toBe('');
       layer.dispose();
     });
+  });
+
+  it('keeps a mark on the sky while the ground is drawn solid, and hides the names behind that ground', () => {
+    const parent = document.createElement('div');
+    const layer = new LabelLayer(parent, [{ labels: [label('California', -119.5, 37.0, 1)] }]);
+    const camera = cameraAimedAt(-119.5, 37.0);
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    // Clear of California's own name, and as far off as a guide's marks are.
+    const position = forward.addScaledVector(camera.up.clone().normalize(), 0.3).normalize().multiplyScalar(SKY_RADIUS_M).add(camera.position);
+    layer.addGroup({ rank: -1, style: { fontPx: 13, color: '#ffffff', ring: true }, frame: 'earth', labels: [{ text: 'Betelgeuse', priority: 0, position }] });
+    const farLight = EYE_LIFT.uFarLight.value;
+    try {
+      EYE_LIFT.uFarLight.value = 0;
+      layer.update(camera, WIDTH, HEIGHT);
+      expect(layer.visibleNames()).toEqual(['Betelgeuse']);
+    } finally {
+      EYE_LIFT.uFarLight.value = farLight;
+    }
+    layer.dispose();
   });
 
   describe('below the horizon', () => {
