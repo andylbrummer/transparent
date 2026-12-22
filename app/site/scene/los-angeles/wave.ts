@@ -147,7 +147,7 @@ export class WaveField {
   private pushAt(seconds: number): number {
     const { shocks, rate } = this;
     const since = (shock: Shock): number => seconds - (shock.at - shocks[0].at) * rate;
-    const shock = shocks.findLast((each) => since(each) >= 0) ?? shocks[0];
+    const shock = shocks.filter((each) => since(each) >= 0).at(-1) ?? shocks[0];
     const [east, up, south] = shock.from;
     (this.step.uniforms.uSource.value as THREE.Vector3).set(east / CELL_KM + CELLS / 2, south / CELL_KM + CELLS / 2, -up / CELL_KM);
     return shock.push * push(since(shock));
