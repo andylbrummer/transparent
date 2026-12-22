@@ -22,6 +22,10 @@ export const SEISMIC_WAVE_PARAMS = {
   speed: { type: 'number', description: 'Seconds of wave travel per second watched.', values: [...PLAYBACK_SPEEDS] },
   playing: { type: 'boolean', description: 'Play or pause.' },
   shadows: { type: 'boolean', description: 'Tint the P and S shadow zones.' },
+  cutaway: {
+    type: 'boolean',
+    description: 'Open the cutaway: the slice through the earthquake and the centre, the waves coloured by their speed.',
+  },
 } as const satisfies LayerParams;
 
 /**

@@ -17,6 +17,7 @@
  *   &t=600              seconds since the origin; given, playback starts paused there
  *   &speed=120          compression (30, 60, 120, 600)
  *   &shadows=0          leave the shadow-zone tints off
+ *   &cutaway=1          open the cutaway (cutaway.ts)
  */
 
 import * as THREE from 'three';
@@ -44,6 +45,7 @@ import { CACHE_KEY, REFRESH_INTERVAL_MS, browserIo, loadRecent } from '../quakes
 import type { NotableQuakeData } from '../quakes-notable/notable';
 import type { LayerContext, LayerInstance, LayerParamValue, LayerParamValues } from '../types';
 import { PlaybackControl, type PlaybackView } from './control';
+import { CutawayView, keyMoments, paceAt, type Ak135Profile, type KeyMoments } from './cutaway';
 import {
   angularDistanceDeg,
   arrivalsAt,
@@ -54,6 +56,7 @@ import {
   type Arrival,
   type WaveData,
   type WaveManifest,
+  type WaveSlice,
 } from './data';
 import { LATEST_KEY, latestLargeEvent, originText, presetEvents, type WaveEvent } from './events';
 import { placeReadout } from './readout';
@@ -72,6 +75,7 @@ export interface UrlPlayback {
   readonly timeS: number | null;
   readonly speed: number | null;
   readonly shadows: boolean;
+  readonly cutaway: boolean;
 }
 
 /** What the page URL asks of the playback; anything malformed is ignored. */
@@ -90,6 +94,7 @@ export function parseUrlPlayback(search: string): UrlPlayback {
     timeS: t !== null && t >= 0 ? t : null,
     speed: speed !== null && (PLAYBACK_SPEEDS as readonly number[]).includes(speed) ? speed : null,
     shadows: params.get('shadows') !== '0',
+    cutaway: params.get('cutaway') === '1',
   };
 }
 
@@ -104,6 +109,7 @@ export function urlParams(url: UrlPlayback, keys: readonly string[], fallback: s
     shadows: url.shadows,
   };
   if (url.speed !== null) values.speed = url.speed;
+  if (url.cutaway) values.cutaway = true;
   if (url.timeS !== null) {
     values.t = url.timeS;
     values.playing = false;
@@ -176,11 +182,17 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
   let visible = false;
   let disposed = false;
   let staticLabels: LabelGroup | null = null;
+  let momentsFor: WaveSlice | null = null;
   let observer: SurfacePosition | null = context.getPosition();
   let hereDeg = 0;
   let hereArrivals: Arrival[] = [];
   let antipodeArrivals: Arrival[] = [];
   let lastReadoutMs = -Infinity;
+  // The cutaway: its speeds are fetched the first time it is opened.
+  let cutaway: CutawayView | null = null;
+  let cutawayOpen = false;
+  let cutawayLoading = false;
+  let moments: KeyMoments | null = null;
 
   // Labels that ride the rings: one group each, so each can be hidden when its wave is not at the surface.
   const ringLabels = (
@@ -225,7 +237,32 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
       state = setSpan(state, spanS);
       refreshReadout(true);
     },
+    onCutaway: () => openCutaway(!cutawayOpen),
   });
+
+  function openCutaway(open: boolean): void {
+    cutawayOpen = open;
+    cutaway?.setVisible(open);
+    refreshReadout(true);
+    if (!open || cutaway || cutawayLoading) return;
+    cutawayLoading = true;
+    context
+      .fetchJson<Ak135Profile>(context.assetUrl('geo/ak135-profile.json'))
+      .then((profile) => {
+        if (disposed) return;
+        cutaway = new CutawayView(control.root, data, profile);
+        cutaway.setVisible(cutawayOpen);
+      })
+      .catch((error: unknown) => {
+        // The waves still play: the button goes back up, and pressing it tries again.
+        console.error('seismic waves: no cutaway:', error);
+        cutawayOpen = false;
+        refreshReadout(true);
+      })
+      .finally(() => {
+        cutawayLoading = false;
+      });
+  }
 
   /** A point on the surface `deg` from the epicentre, along the great circle towards the observer. */
   const towardsObserver = (deg: number, target: THREE.Vector3): THREE.Vector3 => {
@@ -240,6 +277,10 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
   /** Everything that depends on the earthquake and on where the user stands. */
   function place(): void {
     const slice = data.slices[nearestSliceIndex(data, selected.depthKm)];
+    if (slice !== momentsFor) {
+      momentsFor = slice;
+      moments = keyMoments(data, slice);
+    }
     const towards = observer ? unitAt(observer.lat, observer.lon, new THREE.Vector3()) : null;
     renderer.setSource(selected.lat, selected.lon, slice, towards);
     const source = sourceFrame(selected.lat, selected.lon, towards);
@@ -343,6 +384,7 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
       renderer.setShadowsVisible(shadows);
       replace = true;
     }
+    if (typeof values.cutaway === 'boolean' && values.cutaway !== cutawayOpen) openCutaway(values.cutaway);
     if (typeof values.speed === 'number') state = setSpeed(state, values.speed);
     if (typeof values.quake === 'string') {
       const event = events.find((candidate) => candidate.key === values.quake);
@@ -378,6 +420,7 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
       antipodeNext: antipode.next,
       antipodeTimetable: antipode.timetable,
       felt: here.passing ?? '',
+      cutaway: cutawayOpen,
     };
     control.update(view);
   }
@@ -434,8 +477,11 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
         observer = position;
         place();
       }
-      state = tickPlayback(state, frameState.deltaMs);
+      // With the cutaway open, slower as a front reaches each boundary, so the change of speed can be watched.
+      const pace = cutaway && cutawayOpen && moments ? paceAt(elapsedS(state), moments) : 1;
+      state = tickPlayback(state, frameState.deltaMs * pace);
       const t = elapsedS(state);
+      if (cutaway && moments) cutaway.draw(renderer.getSlice(), t, moments);
       renderer.setTime(t);
       shaking?.setTime(t);
       placeRingLabels(t);
@@ -449,6 +495,7 @@ export async function createSeismicWavesLayer(context: LayerContext): Promise<La
       markers.dispose();
       shaking?.dispose();
       renderer.dispose();
+      cutaway?.dispose();
       control.dispose();
     },
   };

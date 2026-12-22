@@ -21,6 +21,9 @@ const CSS = `
     transform: translateX(-50%);
     bottom: calc(env(safe-area-inset-bottom) + 62px);
     width: min(460px, calc(100vw - 16px));
+    /* With the cutaway open on a short screen it scrolls, clear of the compass bar. */
+    max-height: calc(100dvh - env(safe-area-inset-bottom) - 62px - 50px);
+    overflow-y: auto;
     box-sizing: border-box;
     padding: 6px 10px 8px;
     font: 13px/1.35 system-ui, -apple-system, sans-serif;
@@ -100,6 +103,35 @@ const CSS = `
     font-weight: 600;
     color: #9fdcff;
   }
+  .seismic-playback__cutaway {
+    flex: 0 0 auto;
+    padding: 0 10px;
+    cursor: pointer;
+  }
+  .seismic-playback__cutaway[aria-pressed='true'] {
+    border-color: #ffc46b;
+    color: #ffe08a;
+  }
+  .seismic-cutaway[hidden] {
+    display: none;
+  }
+  .seismic-cutaway__canvas {
+    display: block;
+    width: 100%;
+    /* Square enough for the disc and its key, short enough to leave the sky on a phone. */
+    height: min(62vw, 290px, max(130px, 100dvh - 430px));
+  }
+  .seismic-cutaway__readout {
+    min-height: 1.35em;
+    font-variant-numeric: tabular-nums;
+    color: #ffe08a;
+  }
+  .seismic-cutaway__caption {
+    min-height: 2.7em;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: rgba(232, 236, 255, 0.85);
+  }
   .seismic-playback__felt {
     min-height: 1.35em;
     font-weight: 600;
@@ -113,6 +145,7 @@ export interface PlaybackHandlers {
   onSeek(elapsedS: number): void;
   onSpeed(compression: number): void;
   onSpan(spanS: number): void;
+  onCutaway(): void;
 }
 
 /** Everything the control shows, as text: it only writes what has changed. */
@@ -131,6 +164,8 @@ export interface PlaybackView {
   readonly antipodeTimetable: string;
   /** The "felt here" line; empty when nothing is passing. */
   readonly felt: string;
+  /** Whether the cutaway is open. */
+  readonly cutaway: boolean;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent: HTMLElement): HTMLElementTagNameMap[K] {
@@ -150,6 +185,7 @@ export class PlaybackControl {
   private readonly speedSelect: HTMLSelectElement;
   private readonly spanSelect: HTMLSelectElement;
   private readonly playButton: HTMLButtonElement;
+  private readonly cutawayButton: HTMLButtonElement;
   private readonly scrub: HTMLInputElement;
   private readonly clock: HTMLElement;
   private readonly origin: HTMLElement;
@@ -208,6 +244,12 @@ export class PlaybackControl {
     this.scrub.setAttribute('aria-label', 'Time since the earthquake');
     this.scrub.addEventListener('input', () => handlers.onSeek(Number(this.scrub.value)));
     this.clock = element('div', 'seismic-playback__clock', transport);
+    this.cutawayButton = element('button', 'seismic-playback__cutaway', transport);
+    this.cutawayButton.type = 'button';
+    this.cutawayButton.textContent = 'Cutaway';
+    this.cutawayButton.title = 'The slice through the earthquake and the centre, the waves coloured by their speed';
+    this.cutawayButton.setAttribute('aria-pressed', 'false');
+    this.cutawayButton.addEventListener('click', () => handlers.onCutaway());
 
     this.origin = element('div', 'seismic-playback__origin', this.root);
     this.hereNext = element('div', 'seismic-playback__next', this.root);
@@ -259,6 +301,8 @@ export class PlaybackControl {
     this.setText(this.antipodeNext, `Antipode: ${view.antipodeNext}`);
     this.setText(this.antipodeTimetable, view.antipodeTimetable);
     this.setText(this.felt, view.felt);
+    const pressed = String(view.cutaway);
+    if (this.cutawayButton.getAttribute('aria-pressed') !== pressed) this.cutawayButton.setAttribute('aria-pressed', pressed);
   }
 
   setVisible(visible: boolean): void {

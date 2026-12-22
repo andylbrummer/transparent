@@ -13,10 +13,11 @@ const VIEW: PlaybackView = {
   antipodeNext: 'core P wave (PKIKP) in 10 min 08 s',
   antipodeTimetable: 'PKIKP 20:07',
   felt: '',
+  cutaway: false,
 };
 
 function handlers(): PlaybackHandlers {
-  return { onSelect: vi.fn(), onToggle: vi.fn(), onSeek: vi.fn(), onSpeed: vi.fn(), onSpan: vi.fn() };
+  return { onSelect: vi.fn(), onToggle: vi.fn(), onSeek: vi.fn(), onSpeed: vi.fn(), onSpan: vi.fn(), onCutaway: vi.fn() };
 }
 
 function build(): { control: PlaybackControl; calls: PlaybackHandlers } {
@@ -49,7 +50,9 @@ describe('PlaybackControl', () => {
     const { control } = build();
     expect(control.root.getAttribute('aria-label')).toBe('Seismic wave playback');
     const labels = [...control.root.querySelectorAll('select, input, button')].map((node) => node.getAttribute('aria-label'));
-    expect(labels).toEqual(['Earthquake', 'Playback speed', 'Length of the timeline', 'Play', 'Time since the earthquake']);
+    expect(labels).toEqual(['Earthquake', 'Playback speed', 'Length of the timeline', 'Play', 'Time since the earthquake', null]);
+    // The one named by its own text.
+    expect(control.root.querySelector('.seismic-playback__cutaway')?.textContent).toBe('Cutaway');
     expect(control.root.querySelector('[role="status"]')?.getAttribute('aria-live')).toBe('polite');
   });
 
@@ -100,6 +103,16 @@ describe('PlaybackControl', () => {
     scrub.value = '1212';
     scrub.dispatchEvent(new Event('input'));
     expect(calls.onSeek).toHaveBeenCalledWith(1212);
+  });
+
+  it('opens the cutaway from its button, which shows whether it is open', () => {
+    const { control, calls } = build();
+    const button = control.root.querySelector<HTMLButtonElement>('.seismic-playback__cutaway')!;
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    button.click();
+    expect(calls.onCutaway).toHaveBeenCalledTimes(1);
+    control.update({ ...VIEW, cutaway: true });
+    expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('offers the spec speeds, 60× among them', () => {

@@ -11,12 +11,12 @@ const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
 
 describe('parseUrlPlayback', () => {
   it('reads the earthquake, the time and the speed', () => {
-    expect(parseUrlPlayback('?quake=tohoku2011&t=600&speed=120')).toEqual({ quake: 'tohoku2011', timeS: 600, speed: 120, shadows: true });
+    expect(parseUrlPlayback('?quake=tohoku2011&t=600&speed=120')).toEqual({ quake: 'tohoku2011', timeS: 600, speed: 120, shadows: true, cutaway: false });
   });
 
   it('asks for nothing when the URL says nothing', () => {
-    expect(parseUrlPlayback('')).toEqual({ quake: null, timeS: null, speed: null, shadows: true });
-    expect(parseUrlPlayback('?time=2026-11-09T06:00:00Z')).toEqual({ quake: null, timeS: null, speed: null, shadows: true });
+    expect(parseUrlPlayback('')).toEqual({ quake: null, timeS: null, speed: null, shadows: true, cutaway: false });
+    expect(parseUrlPlayback('?time=2026-11-09T06:00:00Z')).toEqual({ quake: null, timeS: null, speed: null, shadows: true, cutaway: false });
   });
 
   it('ignores what it cannot use', () => {
@@ -30,6 +30,11 @@ describe('parseUrlPlayback', () => {
 
   it('can leave the shadow tints off', () => {
     expect(parseUrlPlayback('?shadows=0').shadows).toBe(false);
+  });
+
+  it('can open the cutaway', () => {
+    expect(parseUrlPlayback('?cutaway=1').cutaway).toBe(true);
+    expect(urlParams(parseUrlPlayback('?cutaway=1'), ['tohoku2011'], 'tohoku2011').cutaway).toBe(true);
   });
 });
 

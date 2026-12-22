@@ -39,6 +39,14 @@ integration of the ray integrals through the ak135 velocity table as ANU
 publishes it (deep sources, shadow edges, the front on the axis through the
 centre), and TauP asked by distance.
 
+`generate_ak135_profile.py` writes the model's own speeds, P and S by depth,
+to `app/public/geo/ak135-profile.json` (3 KB), from the ak135 table that ships
+with TauP: the layer's cutaway colours the fronts by them and quotes them.
+
+```bash
+tools/pipeline/.cache/venv/bin/python tools/pipeline/generate_ak135_profile.py
+```
+
 ## One earthquake simulated
 
 `generate_quake_sim.py` bakes the 2011 Tōhoku earthquake's ground motion over
