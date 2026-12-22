@@ -21,7 +21,7 @@ import type { LabelGroup } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
 import { SpaceLines, SpaceMarkers } from '../../render/space-lines';
 import type { LayerContext, LayerInstance } from '../types';
-import { SURFACE_KM, dipoleFootpoints, outwardSign, strengthColor, traceFieldLine, type TracedLine } from './field-lines';
+import { SURFACE_KM, dipoleFootpoints, earthField, earthStep, outwardSign, strengthColor, traceFieldLine, type TracedLine } from './field-lines';
 
 /** How far out lines are followed, Earth radii: about where the real field stops being the Earth's alone. */
 export const OUTER_RADII = 8;
@@ -44,11 +44,12 @@ export function modelYear(date: Date): { year: number; inRange: boolean } {
   return { year: clamped, inRange: clamped === year };
 }
 
-const BOUNDS = { minRadiusKm: SURFACE_KM, maxRadiusKm: SURFACE_KM * OUTER_RADII };
+const BOUNDS = { minRadius: SURFACE_KM, maxRadius: SURFACE_KM * OUTER_RADII, step: earthStep };
 
 /** The lines from one ring of footpoints at a geomagnetic latitude. */
 export function traceRing(latitude: number, year: number): TracedLine[] {
-  return dipoleFootpoints([latitude], FOOT_LONGITUDES, year, SURFACE_KM + 1).map((foot) => traceFieldLine(foot, outwardSign(foot, year), year, BOUNDS));
+  const field = earthField(year);
+  return dipoleFootpoints([latitude], FOOT_LONGITUDES, year, SURFACE_KM + 1).map((foot) => traceFieldLine(foot, outwardSign(foot, field), field, BOUNDS));
 }
 
 /**

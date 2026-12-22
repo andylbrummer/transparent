@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { magneticFieldEcef } from '@transparent-earth/core';
 import { GRID_HEIGHT, GRID_WIDTH, parseOvation } from './aurora';
-import { SURFACE_KM, dipoleFootpoints, geomagneticLatitude, outwardSign, strengthColor, traceFieldLine } from './field-lines';
+import { SURFACE_KM, dipoleFootpoints, earthField, earthStep, geomagneticLatitude, outwardSign, strengthColor, traceFieldLine } from './field-lines';
 import layers from './layer';
 import { FOOT_LATITUDES, OUTER_RADII, modelYear, traceCage } from './magnetic-field';
 import { windText } from './magnetopause';
@@ -17,13 +17,14 @@ import {
 } from './space-weather';
 
 const YEAR = 2026.9;
-const bounds = { minRadiusKm: SURFACE_KM, maxRadiusKm: SURFACE_KM * OUTER_RADII };
+const FIELD = earthField(YEAR);
+const bounds = { minRadius: SURFACE_KM, maxRadius: SURFACE_KM * OUTER_RADII, step: earthStep };
 
 describe('field lines', () => {
   it('arches from one hemisphere to the other, about as high as a dipole says', () => {
     const [foot] = dipoleFootpoints([60], 1, YEAR, SURFACE_KM + 1);
     expect(geomagneticLatitude(foot, YEAR)).toBeCloseTo(60, 6);
-    const line = traceFieldLine(foot, outwardSign(foot, YEAR), YEAR, bounds);
+    const line = traceFieldLine(foot, outwardSign(foot, FIELD), FIELD, bounds);
     expect(line.end).toBe('inner');
     let apex = 0;
     for (let i = 0; i < line.strengths.length; i++) apex = Math.max(apex, Math.hypot(line.points[i * 3], line.points[i * 3 + 1], line.points[i * 3 + 2]));
@@ -41,8 +42,8 @@ describe('field lines', () => {
 
   it('is tangent to the field all the way', () => {
     const [foot] = dipoleFootpoints([50], 1, YEAR, SURFACE_KM + 1);
-    const sign = outwardSign(foot, YEAR);
-    const line = traceFieldLine(foot, sign, YEAR, bounds);
+    const sign = outwardSign(foot, FIELD);
+    const line = traceFieldLine(foot, sign, FIELD, bounds);
     const b = [0, 0, 0];
     for (let i = 0; i < line.strengths.length - 2; i++) {
       const o = i * 3;
@@ -57,12 +58,12 @@ describe('field lines', () => {
 
   it('leaves the drawing from near the pole', () => {
     const [foot] = dipoleFootpoints([82], 1, YEAR, SURFACE_KM + 1);
-    const line = traceFieldLine(foot, outwardSign(foot, YEAR), YEAR, bounds);
+    const line = traceFieldLine(foot, outwardSign(foot, FIELD), FIELD, bounds);
     expect(line.end).toBe('outer');
     const n = line.strengths.length;
     expect(Math.abs(Math.hypot(line.points[n * 3 - 3], line.points[n * 3 - 2], line.points[n * 3 - 1]) - SURFACE_KM * OUTER_RADII)).toBeLessThan(1);
     // In the north the field goes into the ground: outward is against it.
-    expect(outwardSign(foot, YEAR)).toBe(-1);
+    expect(outwardSign(foot, FIELD)).toBe(-1);
   });
 
   it('builds a cage: closed arches from every low footpoint, open rings in both hemispheres', async () => {
