@@ -20,7 +20,7 @@ export async function createStormSightingsLayer(context: LayerContext): Promise<
       .map((sighting) => ({ sighting, alpha: sightingAlpha(data, sighting, ms) }))
       .filter(({ alpha }) => alpha > 0);
     markers.setMarkers(
-      shown.map(({ sighting, alpha }) => ({ lon: sighting[1], lat: sighting[2], shape: 'dot', color: sightingColor(sighting[3]), sizePx: 8, alpha })),
+      shown.map(({ sighting, alpha }) => ({ lon: sighting[1], lat: sighting[2], shape: 'disc', color: sightingColor(sighting[3]), sizePx: 8, alpha })),
     );
     context.setStatus(`${shown.length} of ${data.sightings.length} reports`, 'info');
   }
