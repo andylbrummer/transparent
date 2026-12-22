@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { magneticFieldEcef } from '@transparent-earth/core';
+import { EARTH_RADIUS_M, magneticFieldEcef } from '@transparent-earth/core';
 import { GRID_HEIGHT, GRID_WIDTH, parseOvation } from './aurora';
 import { SURFACE_KM, dipoleFootpoints, earthField, earthStep, geomagneticLatitude, outwardSign, strengthColor, traceFieldLine } from './field-lines';
 import layers from './layer';
 import { FOOT_LATITUDES, OUTER_RADII, modelYear, traceCage } from './magnetic-field';
 import { windText } from './magnetopause';
+import { MAX_STREAKS, SPEED_UP, STREAK_SECONDS, bowShockNose, bowShockX, placeStreaks, streakCount } from './solar-wind';
 import {
   dynamicPressureNPa,
   parseHemisphericPower,
@@ -194,7 +195,7 @@ describe('aurora and indices', () => {
 
 describe('layer definitions', () => {
   it('are off by default, in Near space, and say when they are models', () => {
-    expect(layers.map((layer) => layer.id)).toEqual(['magnetic-field', 'magnetopause', 'aurora']);
+    expect(layers.map((layer) => layer.id)).toEqual(['magnetic-field', 'magnetopause', 'solar-wind', 'aurora']);
     for (const layer of layers) {
       expect(layer.section).toBe('Near space');
       expect(layer.defaultOn).toBeUndefined();
@@ -202,5 +203,51 @@ describe('layer definitions', () => {
     }
     expect(layers[1].label).toMatch(/model/);
     expect(layers[1].caption).toMatch(/^MODEL/);
+  });
+});
+
+describe('the solar wind', () => {
+  const wind = { speedKmS: 400, densityCm3: 5 };
+
+  it('has its shock where Jelínek et al. put it, outside the magnetopause at any pressure', () => {
+    expect(bowShockNose(1)).toBeCloseTo(15.02, 6);
+    for (const pressure of [0.3, 1, 2, 8, 30]) expect(bowShockNose(pressure)).toBeGreaterThan(shueMagnetopause(0, pressure).r0 * 1.1);
+    // Over the edge of night the paraboloid is 2/1.17 noses wide.
+    expect(bowShockX(13, (2 * 13) / 1.17)).toBeCloseTo(0, 9);
+  });
+
+  it('runs away from the Sun at the measured speed, and never past the shock', () => {
+    const at = (seconds: number): Float32Array => {
+      const positions = new Float32Array(streakCount(wind.densityCm3) * 6);
+      placeStreaks(positions, wind, 13, seconds);
+      return positions;
+    };
+    const [before, after] = [at(100), at(101)];
+    let moved = 0;
+    for (let i = 0; i < before.length; i += 6) {
+      const rho = Math.hypot(before[i + 1], before[i + 2]) / EARTH_RADIUS_M;
+      expect(before[i] / EARTH_RADIUS_M).toBeGreaterThan(bowShockX(13, rho) - 1e-4);
+      expect(before[i + 3]).toBeGreaterThanOrEqual(before[i]);
+      // Swallowed streaks, and the few that start over at the far end, aside.
+      if (before[i + 3] > before[i] && after[i + 3] > after[i] && after[i] < before[i]) {
+        const step = before[i] - after[i];
+        if (after[i] / EARTH_RADIUS_M > bowShockX(13, rho) + 0.01) {
+          expect(Math.abs(step - 400_000)).toBeLessThan(100);
+          moved++;
+        }
+      }
+    }
+    expect(moved).toBeGreaterThan(200);
+  });
+
+  it('has streaks in proportion to its density, up to a limit', () => {
+    expect(streakCount(10)).toBe(2 * streakCount(5));
+    expect(streakCount(500)).toBe(MAX_STREAKS);
+  });
+
+  it('says in the caption how it is sped up', () => {
+    const caption = layers.find((layer) => layer.id === 'solar-wind')!.caption;
+    expect(caption).toContain(`sped up ${SPEED_UP} times`);
+    expect(caption).toContain(`${STREAK_SECONDS} seconds`);
   });
 });

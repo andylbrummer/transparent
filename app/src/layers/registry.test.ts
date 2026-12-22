@@ -52,6 +52,7 @@ describe('LAYER_DEFINITIONS', () => {
         'hazards-live',
         'cyclones-live',
         'magnetopause',
+        'solar-wind',
         'aurora',
         'sun-euv-094',
         'sun-euv-131',

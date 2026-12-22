@@ -21,6 +21,13 @@ const SHUE: Credit = {
   url: 'https://doi.org/10.1029/98JA01103',
 };
 
+const BOW_SHOCK: Credit = {
+  what: 'Bow shock model',
+  source: 'Jelínek, Němeček & Šafránková (2012), “A new approach to magnetopause and bow shock modeling”, J. Geophys. Res. 117, A05208',
+  licence: 'published formula',
+  url: 'https://doi.org/10.1029/2011JA017252',
+};
+
 const OVATION: Credit = {
   what: 'Aurora nowcast (OVATION Prime), hemispheric power and planetary K index',
   source: 'NOAA Space Weather Prediction Center',
@@ -52,6 +59,17 @@ const layers: LayerDefinition[] = [
       'MODEL: where the solar wind stops the Earth’s field (Shue et al. 1998), sized by the wind measured at L1 now and pointed at the Sun · the real boundary moves about it',
     credits: [SHUE, SOLAR_WIND],
     load: async (context) => (await import('./magnetopause')).createMagnetopauseLayer(context),
+  },
+  {
+    id: 'solar-wind',
+    live: true,
+    label: 'Solar wind (live)',
+    section: 'Near space',
+    order: 41.5,
+    caption:
+      'the wind from the Sun at the speed measured now, sped up 60 times; more streaks for a denser wind, each as long as it travels in 120 seconds · it stops at the bow shock, a MODEL (Jelínek et al. 2012); its way round the Earth from there is not drawn',
+    credits: [SOLAR_WIND, BOW_SHOCK],
+    load: async (context) => (await import('./solar-wind')).createSolarWindLayer(context),
   },
   {
     id: 'aurora',

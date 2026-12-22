@@ -167,6 +167,14 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
     look: { body: 'sun', fovDeg: 16 },
   },
   {
+    id: 'solar-wind',
+    group: 'The Sun',
+    label: 'Solar wind',
+    description: 'the wind from the Sun as it is now, streaming at you and stopped short at the bow shock, ahead of the Earth’s magnetic field',
+    on: [...SUN_ALONE, 'solar-wind'],
+    look: { body: 'sun', fovDeg: 75 },
+  },
+  {
     id: 'solar-system',
     group: 'Planets',
     label: 'Solar system',

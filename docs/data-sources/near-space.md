@@ -14,6 +14,8 @@ against what. Numbers are as measured on 2026-11-10 (UTC).
 | Magnetic field lines | World Magnetic Model 2025 (degree and order 12, epoch 2025.0, valid to 2030.0) | NOAA NCEI and the British Geological Survey | Public domain | https://www.ncei.noaa.gov/products/world-magnetic-model | Coefficients already in `packages/core/src/magnetic/wmm2025.ts`; lines are traced in the browser when the switch is turned on | NOAA National Centers for Environmental Information and the British Geological Survey |
 | Magnetopause (model) | Solar wind speed, proton density and IMF Bz, measured at L1 and propagated to the Earth | NOAA Space Weather Prediction Center | Public domain (NOAA/NWS) | https://services.swpc.noaa.gov/products/geospace/propagated-solar-wind-1-hour.json | Live: on switch-on and every 5 min while shown. Baked fallback: `tools/pipeline/generate_space_weather_snapshot.py` → `app/public/space/space-weather.json` (0.4 KB) | NOAA Space Weather Prediction Center |
 | same | The model surface: r = r0 (2 / (1 + cos θ))^α | Shue et al. (1998), "Magnetopause location under extreme solar wind conditions", J. Geophys. Res. 103, 17691, doi:10.1029/98JA01103 | Published formula | https://doi.org/10.1029/98JA01103 | Computed | Shue et al. (1998) |
+| Solar wind (live) | The same live speed and density as the magnetopause | NOAA Space Weather Prediction Center | Public domain (NOAA/NWS) | same |
+| same | The bow shock: nose 15.02 p^(-1/6.55) Earth radii, a paraboloid narrowed by 1.17 | Jelínek, Němeček & Šafránková (2012), J. Geophys. Res. 117, A05208, doi:10.1029/2011JA017252; constants read in the authors' WDS'10 proceedings paper, pp. 158-159 | Published formula | https://physics.mff.cuni.cz/wds/proc/pdf10/WDS10_227_f2_Jelinek.pdf |
 | Aurora (live forecast) | OVATION Prime aurora nowcast: probability of aurora on a 1° global grid, 30-90 min ahead; hemispheric power; planetary K index | NOAA Space Weather Prediction Center | Public domain (NOAA/NWS) | https://services.swpc.noaa.gov/json/ovation_aurora_latest.json (920 KB) · `/text/aurora-nowcast-hemi-power.txt` · `/products/noaa-planetary-k-index.json` | Live: on switch-on and every 10 min while shown (the product is recomputed every 5 min). Baked fallback: same script → `app/public/space/aurora.png` (1.8 KB) | NOAA Space Weather Prediction Center |
 | Moon's orbit and Earth-Moon Lagrange points | The lunar ephemeris already in `packages/core` (ELP-2000/82 as in Meeus), verified against JPL Horizons by an earlier slice; Lagrange points from the restricted three-body problem with GM of the Sun, Earth and Moon as JPL Horizons lists them | Computed | - | https://ssd.jpl.nasa.gov/horizons/ | Computed in the browser | Lunar theory ELP-2000/82 as in Meeus (1998); gravitational parameters from NASA/JPL Horizons |
 | Spacecraft at Sun-Earth L1 and L2; Deep-space probes | Geocentric astrometric RA/Dec (ICRF) and range of 27 spacecraft at 00:00 UTC, 2026-01-01 to 2028-01-01, every 1, 2 or 5 days | NASA/JPL Horizons On-Line Ephemeris System (the missions' own trajectories) | Free use with acknowledgement | https://ssd.jpl.nasa.gov/api/horizons.api | Baked: `tools/pipeline/generate_spacecraft.py` → `app/public/space/spacecraft.json` (288 KB). Horizons sends no CORS headers, so the app cannot ask it live | NASA/JPL Horizons On-Line Ephemeris System |
@@ -106,8 +108,13 @@ the user or their location is sent.
   two daily steps in which it crosses the sky. Horizons files OSIRIS-APEX
   under its first name, OSIRIS-REx; the label uses the current one.
 - The magnetopause is a model surface and is labelled so. The bow shock is
-  not drawn. Solar wind aberration (about 4°) is ignored: the surface
+  drawn by the solar wind layer, from its own model. Solar wind aberration (about 4°) is ignored: the surface
   points straight at the Sun.
+- The solar wind's streaks are a drawing of two measured numbers, not of
+  particles: they move at the measured speed on a clock sped up 60 times,
+  each is as long as the wind travels in 120 s, and there are 100 for each
+  proton per cm³ in a beam 64 Earth radii wide. Inside the shock, where the
+  wind slows and flows round the magnetopause, nothing is drawn.
 - OVATION's grid has stray 1 % values along the equator row; the app draws
   nothing below 1.5 %.
 - Meteor radiants are shown where they are at maximum; their daily drift
