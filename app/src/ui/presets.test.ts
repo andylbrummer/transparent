@@ -47,7 +47,7 @@ describe('the presets by subject', () => {
 
   it('shows the Sun in every band there is, each looking at it with nothing in the way', () => {
     const suns = LAYER_PRESETS.filter((preset) => preset.group === 'The Sun');
-    const bands = LAYER_DEFINITIONS.filter((layer) => layer.exclusiveGroup === 'sun-euv').map((layer) => layer.id);
+    const bands = LAYER_DEFINITIONS.filter((layer) => layer.id.startsWith('sun-euv-')).map((layer) => layer.id);
     expect(bands).toHaveLength(6);
     expect(suns.flatMap((preset) => preset.on.filter((id) => id.startsWith('sun-euv-')))).toEqual(bands);
     for (const preset of suns) {
