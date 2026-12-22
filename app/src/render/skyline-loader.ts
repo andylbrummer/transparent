@@ -21,7 +21,8 @@ async function decodeTile(url: string, signal: AbortSignal): Promise<ImageData> 
   return context.getImageData(0, 0, TILE_PX, TILE_PX);
 }
 
-async function loadMosaic(lat: number, lon: number, level: { z: number; radiusM: number }, signal: AbortSignal): Promise<ElevationMosaic> {
+/** The elevation tiles of one level within `radiusM` of a place; NaN where one failed. Rejects if aborted. */
+export async function loadMosaic(lat: number, lon: number, level: { z: number; radiusM: number }, signal: AbortSignal): Promise<ElevationMosaic> {
   const block = tileBlock(lat, lon, level.z, level.radiusM);
   const width = block.cols * TILE_PX;
   const metres = new Float32Array(width * block.rows * TILE_PX).fill(NaN);

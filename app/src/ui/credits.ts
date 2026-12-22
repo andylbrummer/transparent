@@ -14,7 +14,7 @@ export const BUILTIN_CREDITS: readonly Credit[] = [
     url: 'https://earthdata.nasa.gov/gibs',
   },
   {
-    what: 'The local skyline (elevation)',
+    what: 'The local skyline and terrain (elevation)',
     source:
       'Terrain Tiles (Tilezen/Joerd) on the AWS Registry of Open Data: USGS 3DEP, SRTM and GMTED2010; NOAA ETOPO1; Copernicus EU-DEM; ' +
       'Geoscience Australia; Open Government Licence – Canada; INEGI; LINZ; Kartverket; Environment Agency (UK); offene Daten Österreichs; ArcticDEM',
