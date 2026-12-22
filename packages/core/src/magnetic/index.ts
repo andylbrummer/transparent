@@ -16,6 +16,7 @@
  * geocentric coordinates, rotated back to the geodetic frame.
  */
 
+import { createSynthesis, northEastDownToAxes } from './harmonics';
 import { WMM2025_COEFFICIENTS, WMM2025_EPOCH } from './wmm2025';
 
 /** WMM2025 is valid for five years from its epoch. */
@@ -44,25 +45,6 @@ for (const [n, m, g, h, gDot, hDot] of WMM2025_COEFFICIENTS) {
   H_DOT[n * STRIDE + m] = hDot;
 }
 
-// Schmidt semi-normalized Legendre recurrence factors, fixed per (n, m).
-const SECTORAL = new Float64Array(STRIDE); // P(n,n) from P(n-1,n-1)
-const RECUR_A = new Float64Array(STRIDE * STRIDE); // weight on P(n-1,m)
-const RECUR_B = new Float64Array(STRIDE * STRIDE); // weight on P(n-2,m)
-for (let n = 2; n <= MAX_DEGREE; n++) SECTORAL[n] = Math.sqrt((2 * n - 1) / (2 * n));
-for (let n = 1; n <= MAX_DEGREE; n++) {
-  for (let m = 0; m < n; m++) {
-    const norm = Math.sqrt(n * n - m * m);
-    RECUR_A[n * STRIDE + m] = (2 * n - 1) / norm;
-    RECUR_B[n * STRIDE + m] = Math.sqrt((n - 1) * (n - 1) - m * m) / norm;
-  }
-}
-
-// Synthesis scratch: the function runs per GPS fix and never allocates.
-const P = new Float64Array(STRIDE * STRIDE);
-const DP = new Float64Array(STRIDE * STRIDE);
-const COS_M = new Float64Array(STRIDE);
-const SIN_M = new Float64Array(STRIDE);
-
 /** Decimal year of a UTC instant, as the model's time argument. */
 export function decimalYear(utc: Date): number {
   const year = utc.getUTCFullYear();
@@ -78,66 +60,29 @@ function checkYear(year: number): number {
   return year - WMM2025_EPOCH;
 }
 
+const synthesis = createSynthesis(MAX_DEGREE);
+/** The model's coefficients `dt` years after its epoch, kept until a call for another time. */
+const G_AT = new Float64Array(G);
+const H_AT = new Float64Array(H);
+let coefficientsAt = 0;
+
 // Field components in the geocentric frame, written by synthesize(): north, east, down (nT).
 const NED = new Float64Array(3);
 
 /**
- * Spherical harmonic synthesis at geocentric radius `r` km, geocentric
- * latitude with sine `t` and cosine `u`, longitude `lon` radians, `dt`
- * years after the epoch. Writes NED.
+ * The field at geocentric radius `r` km, geocentric latitude with sine `t`
+ * and cosine `u`, longitude `lon` radians, `dt` years after the epoch.
+ * Writes NED.
  */
 function synthesize(r: number, t: number, u: number, lon: number, dt: number): void {
-  // Legendre functions P(n,m)(cos theta) and their theta derivatives.
-  P[0] = 1;
-  DP[0] = 0;
-  P[STRIDE + 1] = u;
-  DP[STRIDE + 1] = t;
-  for (let n = 2; n <= MAX_DEGREE; n++) {
-    const prev = (n - 1) * STRIDE + (n - 1);
-    P[n * STRIDE + n] = SECTORAL[n] * u * P[prev];
-    DP[n * STRIDE + n] = SECTORAL[n] * (t * P[prev] + u * DP[prev]);
-  }
-  for (let n = 1; n <= MAX_DEGREE; n++) {
-    for (let m = 0; m < n; m++) {
-      const i = n * STRIDE + m;
-      const a = RECUR_A[i];
-      const b = RECUR_B[i];
-      const p1 = P[i - STRIDE];
-      const dp1 = DP[i - STRIDE];
-      const p2 = n >= 2 ? P[i - 2 * STRIDE] : 0;
-      const dp2 = n >= 2 ? DP[i - 2 * STRIDE] : 0;
-      P[i] = a * t * p1 - b * p2;
-      DP[i] = a * (t * dp1 - u * p1) - b * dp2;
+  if (dt !== coefficientsAt) {
+    for (let i = 0; i < G.length; i++) {
+      G_AT[i] = G[i] + dt * G_DOT[i];
+      H_AT[i] = H[i] + dt * H_DOT[i];
     }
+    coefficientsAt = dt;
   }
-
-  for (let m = 0; m <= MAX_DEGREE; m++) {
-    COS_M[m] = Math.cos(m * lon);
-    SIN_M[m] = Math.sin(m * lon);
-  }
-
-  let north = 0;
-  let east = 0;
-  let down = 0;
-  const ratio = REFERENCE_RADIUS_KM / r;
-  let radial = ratio * ratio;
-  for (let n = 1; n <= MAX_DEGREE; n++) {
-    radial *= ratio; // (a/r)^(n+2)
-    for (let m = 0; m <= n; m++) {
-      const i = n * STRIDE + m;
-      const g = G[i] + dt * G_DOT[i];
-      const h = H[i] + dt * H_DOT[i];
-      const cosTerm = g * COS_M[m] + h * SIN_M[m];
-      // d/dlatC = -d/dtheta, so north takes +dP/dtheta.
-      north += radial * cosTerm * DP[i];
-      east += radial * m * (g * SIN_M[m] - h * COS_M[m]) * P[i];
-      down -= (n + 1) * radial * cosTerm * P[i];
-    }
-  }
-  NED[0] = north;
-  // On the axis itself east has no direction; a hair off it, the limit is finite.
-  NED[1] = east / Math.max(u, 1e-9);
-  NED[2] = down;
+  synthesis(REFERENCE_RADIUS_KM / r, t, u, lon, G_AT, H_AT, NED);
 }
 
 /** The field at a geodetic position, in the local geodetic frame. */
@@ -215,16 +160,9 @@ export function magneticFieldEcef(xKm: number, yKm: number, zKm: number, year: n
   const dt = checkYear(year);
   const rho = Math.hypot(xKm, yKm);
   const r = Math.hypot(rho, zKm);
-  const t = zKm / r;
-  const u = rho / r;
   const lon = Math.atan2(yKm, xKm);
-  synthesize(r, t, u, lon, dt);
-  const cosLon = Math.cos(lon);
-  const sinLon = Math.sin(lon);
-  // North is (-t cosLon, -t sinLon, u), east (-sinLon, cosLon, 0), down (-u cosLon, -u sinLon, -t).
-  out[0] = -t * cosLon * NED[0] - sinLon * NED[1] - u * cosLon * NED[2];
-  out[1] = -t * sinLon * NED[0] + cosLon * NED[1] - u * sinLon * NED[2];
-  out[2] = u * NED[0] - t * NED[2];
+  synthesize(r, zKm / r, rho / r, lon, dt);
+  northEastDownToAxes(zKm / r, rho / r, lon, NED, out);
 }
 
 /**
