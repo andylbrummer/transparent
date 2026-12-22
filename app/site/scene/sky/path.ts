@@ -154,10 +154,10 @@ export interface Background {
   /** Everything else in the sky at 61 GHz, the Milky Way with it (WMAP), against the background alone (Planck). */
   readonly galaxy: number;
 }
-const CONTRAST_LOG: Track = [[46.3, 0], [48.3, Math.log10(600)], [50.9, Math.log10(600)], [52.4, Math.log10(8000)]];
+const CONTRAST_LOG: Track = [[45.4, 0], [47, Math.log10(600)], [50.9, Math.log10(600)], [52.4, Math.log10(5000)]];
 export function backgroundAt(t: number): Background {
   return {
-    shown: smooth(43.6, 45.4, t),
+    shown: smooth(43.4, 45.2, t),
     contrast: 10 ** valueAt(CONTRAST_LOG, t),
     dipole: 1 - smooth(50, 51.4, t),
     galaxy: 1 - smooth(52.8, 54.4, t),

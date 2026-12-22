@@ -65,7 +65,8 @@ describe('sky chapter', () => {
       expect(lightAt(from)).toMatchObject({ under: LIGHTS[i].light, over: light, swept: 0 });
       expect(lightAt(from + 2)).toMatchObject({ over: light, swept: 1 });
     });
-    expect(backgroundAt(46)).toMatchObject({ shown: 1, contrast: 1 });
+    // All of it, as it is, before anything is raised.
+    expect(backgroundAt(45.3)).toMatchObject({ shown: 1, contrast: 1 });
     expect(backgroundAt(49).contrast).toBeCloseTo(600);
     expect(backgroundAt(SECONDS)).toMatchObject({ dipole: 0, galaxy: 0 });
     expect(captionAt(SECONDS)).toBe('background-planck');

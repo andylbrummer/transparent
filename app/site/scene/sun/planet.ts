@@ -108,6 +108,10 @@ const LINES_VERTEX = `
     // Dimmer with distance, but never lost; and gone before the box of wind they are drawn in ends.
     float r = length(position);
     float glow = mix(1.0, 0.42, smoothstep(1.0, uShell.x * 0.7, r)) * smoothstep(5.4, 2.6, -p.x / uShell.x);
+    // Seen from many radii off they run together at the poles, and their light would hide the planet: there they are dimmed.
+    vec4 seen = modelViewMatrix * vec4(p, 1.0);
+    float crowded = smoothstep(12.0, 70.0, length(seen.xyz) / length(modelViewMatrix[0].xyz));
+    glow *= mix(1.0, mix(0.1, 1.0, smoothstep(1.0, 0.4 * uShell.x, r)), crowded);
     vColour = aColour * uBright * glow * smoothstep(uFade, uFade - 0.25, aRun);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }

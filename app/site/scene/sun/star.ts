@@ -94,7 +94,8 @@ const FRAGMENT = `
       photo *= 1.12;
 
       float live = uGrain * (1.0 - smoothstep(500.0, 1500.0, footprint / max(mu, 0.15)));
-      float bright = photo;
+      // Before the granules are in, the photograph alone is held darker and harder, or the spots drown in their own Sun.
+      float bright = mix(0.72 * photo * photo, photo, uGrain);
       if (live > 0.0) {
         vec2 dx = dFdx(p.xy), dy = dFdy(p.xy);
         // Granules stand higher than the lanes between: the sight line is followed down to them.
@@ -107,17 +108,17 @@ const FRAGMENT = `
         float wide = 3.0 * uSide / uCells;
         vec2 spread = grain(p.xy, dx + vec2(wide, 0.0), dy + vec2(0.0, wide));
         vec2 far = grain(p.xy, dx + vec2(wide * 2.6, 0.0), dy + vec2(0.0, wide * 2.6));
-        vec2 lit = 0.4 * s + 0.4 * spread + 0.2 * far;
+        vec2 lit = 0.18 * s + 0.5 * spread + 0.32 * far;
         float h = clamp(0.78 * heat(lit) + 0.2 + 0.2 * lit.y, 0.0, 1.6);
         // Where the spot's own field holds the gas still there are no granules.
         float free = smoothstep(0.35, 0.8, photo);
-        bright = photo * mix(1.0, mix(1.0, 0.34 + 1.05 * h, free), live);
+        bright *= mix(1.0, mix(1.0, 0.42 + 0.9 * h, free), live);
       }
       float limb = 1.0 - 0.6 + 0.6 * mu;
       // The photographs carry their own darkening to the limb as the Earth sees it; the rest is put in here.
       float seen = 1.0 - 0.6 + 0.6 * max(q.z, 0.0);
       vec3 white = ember(bright * mix(1.0, clamp(limb / seen, 0.4, 1.4), uGrain));
-      colour = mix(euv, white, uWhite);
+      colour = mix(euv * (1.0 - 0.55 * smoothstep(0.0, 0.35, uWhite)), white, uWhite);
       // The red edge of the gas above the surface, seen along its length.
       colour += vec3(1.0, 0.28, 0.08) * uGrain * 0.5 * pow(1.0 - mu, 6.0);
     } else {

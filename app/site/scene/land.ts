@@ -132,8 +132,12 @@ const LAND_FRAGMENT = (waveGlsl: string): string => `
     float relief = max(0.0, dot(normal, normalize(vec3(-0.7, 0.35, 0.5))));
     glass += vec3(0.02, 0.045, 0.09) * relief;
     glass += vec3(0.20, 0.42, 0.70) * 0.16 * max(lines(h, 0.25), 0.0) * exp(-away / 45.0);
-    glass += vec3(0.45, 0.85, 1.0) * (4.5 * max(0.0, gather) + 0.25 * max(0.0, u));
-    glass += vec3(1.0, 0.75, 0.45) * 2.5 * max(0.0, gather) * lit;
+    // Only the crest is bright, and it is held short of white, so that a wave is a line on the land and not a band over it.
+    float crest = max(0.0, gather - 0.02);
+    crest = crest / (0.10 + crest);
+    crest *= crest * mix(0.45, 1.5, smoothstep(12.0, 45.0, away));
+    glass += vec3(0.30, 0.78, 1.0) * (crest + 0.10 * max(0.0, u));
+    glass += vec3(1.0, 0.75, 0.45) * 1.2 * crest * lit;
 
     vec3 color = mix(solid, glass, uGlass) + city * mix(1.0, under ? 0.9 : 0.7, uGlass);
     float haze = 1.0 - exp(-away / 170.0);
@@ -202,6 +206,7 @@ const QUAKE_VERTEX = (waveGlsl: string): string => `
   uniform float uDeepKm;
   varying vec3 vColor;
   varying float vRound;
+  varying float vNear;
   ${waveGlsl}
   void main() {
     vec4 view = modelViewMatrix * vec4(position, 1.0);
@@ -215,10 +220,12 @@ const QUAKE_VERTEX = (waveGlsl: string): string => `
     float size = max(px, least) * (1.0 + 1.6 * flash);
     vRound = smoothstep(5.0, 14.0, size);
     gl_PointSize = min(2.4 * size, 360.0);
+    // One that looks large for being close by is left thin, or it hides the thousands behind it.
+    vNear = 1.0 - 0.72 * smoothstep(18.0, 80.0, size * 900.0 / uPxPerRadian);
     float deep = clamp(-position.y / uDeepKm, 0.0, 1.0);
     vec3 ember = deep < 0.5 ? mix(vec3(1.0, 0.78, 0.36), vec3(1.0, 0.30, 0.22), deep * 2.0) : mix(vec3(1.0, 0.30, 0.22), vec3(0.62, 0.30, 1.0), deep * 2.0 - 1.0);
     float u = abs(wave(position));
-    vColor = ember * (0.26 + 2.2 * flash + 2.4 * u) * uShown * exp(-away / (uDeepKm * 14.0)) * smoothstep(0.3, 2.0, away) * (1.0 + smoothstep(1.5, 3.0, away / uDeepKm));
+    vColor = ember * (0.26 + 1.1 * flash + 1.6 * u) * uShown * exp(-away / (uDeepKm * 14.0)) * smoothstep(0.3, 2.0, away) * (1.0 + smoothstep(1.5, 3.0, away / uDeepKm));
     vColor *= min(1.0, 0.45 + px / least) ;
     if (age < 0.0 || uShown < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
@@ -226,6 +233,7 @@ const QUAKE_VERTEX = (waveGlsl: string): string => `
 const QUAKE_FRAGMENT = `
   varying vec3 vColor;
   varying float vRound;
+  varying float vNear;
   void main() {
     float r = length(2.0 * gl_PointCoord - 1.0);
     if (r > 1.0) discard;
@@ -233,7 +241,9 @@ const QUAKE_FRAGMENT = `
     // A large one is a shell of light, looked through; a small one a spark.
     float shell = smoothstep(0.20, 0.40, r) * (1.0 - smoothstep(0.40, 0.46, r));
     float halo = pow(1.0 - r, 3.0);
-    gl_FragColor = vec4(vColor * (mix(core, 0.13 * core + 0.75 * shell, vRound) + 0.35 * halo), 0.0);
+    // A ball hides part of what is behind it: a crowd of them stays a crowd, and does not add up to one white light.
+    float cover = mix(0.55 * core, 0.42 * core + 0.4 * shell, vRound);
+    gl_FragColor = vec4(vColor * (mix(core, 0.20 * core + 0.95 * shell, vRound) + 0.10 * halo), cover) * vNear;
   }
 `;
 
@@ -390,7 +400,7 @@ export class PlaceView {
       depthWrite: false,
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,
-      blendDst: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
       uniforms: { ...waves.uniforms, uYear: shared.uYear, uFlash: shared.uFlash, uShown: shared.uShown, uPxPerRadian: shared.uPxPerRadian, uDeepKm: { value: look.deepKm } },
     })), 5);
   }

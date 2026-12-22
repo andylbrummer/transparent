@@ -11,9 +11,11 @@ const EYE = `
   uniform float uAspect;
   uniform float uSwept;
   float sweepAt(vec2 at) {
-    float edge = mix(-1.3, 1.3, uSwept);
-    return (edge - at.x - 0.16 * at.y) * uAspect;
+    float edge = mix(-1.5, 1.5, uSwept);
+    return edge - at.x - 0.16 * at.y;
   }
+  // One kind of light gives way to the next over a third of the picture, not at a line.
+  float sweptAt(vec2 at) { return smoothstep(-0.3, 0.3, sweepAt(at)); }
 `;
 
 const DIRECTION = `
@@ -90,8 +92,7 @@ export const SKY = `
     vec2 at = mapAt(d);
     vec3 c = vec3(0.0);
     if (uBackground.x < 1.0) {
-      float ahead = sweepAt(vAt);
-      float over = smoothstep(-0.05, 0.05, ahead);
+      float over = sweptAt(vAt);
       vec3 under = uGains.x * light(textureLod(uUnder, at, level(uWidths.x)).rgb);
       vec3 next = uGains.y * light(textureLod(uOver, at, level(uWidths.y)).rgb);
       if (uShown.x > 0.0) {
@@ -99,7 +100,7 @@ export const SKY = `
         next = mix(next, uGains.y * wide.rgb, wide.a * uShown.x);
         vec4 sword = picture(uPictures[1], d, uCentre[1], uEast[1], uNorth[1], uSize[1], 0.3);
         // Seen this close the wide map is only a blur: it gives way to the plates' own dark.
-        next *= 1.0 - 0.94 * uShown.y;
+        next *= 1.0 - 0.7 * uShown.y;
         next = mix(next, 0.8 * sword.rgb, sword.a * uShown.y);
         vec4 nebula = picture(uPictures[2], d, uCentre[2], uEast[2], uNorth[2], uSize[2], 0.2);
         next = mix(next, 1.05 * nebula.rgb, nebula.a * uShown.z);
@@ -107,8 +108,6 @@ export const SKY = `
         next = mix(next, 0.95 * heart.rgb, heart.a * uShown.w);
       }
       c = mix(under, next, over);
-      // The front of the sweep.
-      c += (1.0 - uShown.x) * step(uSwept, 0.999) * vec3(0.5, 0.62, 0.8) * exp(-abs(ahead) * 150.0) * 0.45;
       if (uAir > 0.0) {
         float height = max(0.0, dot(d, uZenith));
         // Air: it dims what is low, and glows faintly itself.
@@ -117,7 +116,7 @@ export const SKY = `
       }
     }
     if (uBackground.x > 0.0) {
-      float planck = (textureLod(uPlanck, at, level(2048.0)).r * 255.0 - 128.0) / 127.0 * PLANCK_FULL;
+      float planck = (textureLod(uPlanck, at, level(2048.0) + 0.7).r * 255.0 - 128.0) / 127.0 * PLANCK_FULL;
       float coded = (textureLod(uMicrowave, at, level(1024.0)).r * 255.0 - 128.0) / 127.0;
       float all = MICROWAVE_SOFT * sinh(coded * asinh(MICROWAVE_FULL / MICROWAVE_SOFT));
       float kelvin = 1.0e-6 * (uBackground.z * DIPOLE_UK * dot(d, uDipole) + mix(planck, all, uBackground.w));
@@ -161,7 +160,7 @@ export const STARS_FRAGMENT = `
     float r2 = dot(q, q);
     float shape = 2.2 * exp(-r2 * 16.0) + 0.16 * exp(-r2 * 4.5) * (1.0 - r2);
     if (r2 > 1.0) discard;
-    gl_FragColor = vec4(vTint * shape * mix(uStars.x, uStars.y, smoothstep(-0.05, 0.05, sweepAt(vAt))), 1.0);
+    gl_FragColor = vec4(vTint * shape * mix(uStars.x, uStars.y, sweptAt(vAt)), 1.0);
   }
 `;
 
