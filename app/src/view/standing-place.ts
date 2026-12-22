@@ -57,6 +57,11 @@ export interface StandingPlace {
   set(place: Place): void;
   /** Where `place` is now, without standing there: to check a view before moving to it. Builds a new object. */
   positionOf(place: Place): SurfacePosition | null;
+  /**
+   * Resolves once it is known where `place` is: at once for a named one; for `here` and its far side, when there is a
+   * fix or its stand-in, which on a phone is after the viewer has answered whether the page may know it.
+   */
+  whenKnown(place: Place): Promise<void>;
   /** How high the eye is over the place now, in metres: GROUND_EYE_M until the viewer raises it. */
   height(): number;
   /** The height the eye is moving to: the one last asked for. */
@@ -65,7 +70,7 @@ export interface StandingPlace {
   setHeight(heightM: number): void;
   /** Send the eye to `heightM`, eased there by update. Throws as setHeight does. */
   moveHeightTo(heightM: number): void;
-  /** Ease the eye on toward its target height: call once a frame. */
+  /** Ease the eye on toward its target height, and let go whoever waits for the fix: call once a frame. */
   update(deltaMs: number): void;
 }
 
@@ -111,6 +116,7 @@ export function createStandingPlace(here: () => SurfacePosition | null): Standin
   // The far side, worked out again only when the fix it is the far side of changes.
   let antipodeFrom: SurfacePosition | null = null;
   let antipode: SurfacePosition | null = null;
+  let waiting: (() => void)[] = [];
 
   return {
     place: () => place,
@@ -148,6 +154,15 @@ export function createStandingPlace(here: () => SurfacePosition | null): Standin
     },
     update(deltaMs) {
       if (heightM !== heightTargetM) heightM = easedHeight(heightM, heightTargetM, deltaMs);
+      if (waiting.length > 0 && here() !== null) {
+        const known = waiting;
+        waiting = [];
+        for (const go of known) go();
+      }
+    },
+    whenKnown(other) {
+      if (other.kind === 'at' || here() !== null) return Promise.resolve();
+      return new Promise((resolve) => waiting.push(resolve));
     },
     positionOf(other) {
       const from = here();

@@ -634,6 +634,8 @@ export function init(): App | null {
       if (found) place = found;
       else shareButton.say(`No place called “${link.place.slug}”: showing where you are.`);
     }
+    // The map data can be in before the fix is, and a direction is only a direction from somewhere.
+    await standing.whenKnown(place);
     const aim = link.look ?? currentLink()?.look ?? { azDeg: 0, altDeg: 0, fovDeg: look.getState().fovDeg };
     let layers: FoldedView['layers'] = { only: switchesOn() };
     if (link.layers !== null && 'preset' in link.layers) {

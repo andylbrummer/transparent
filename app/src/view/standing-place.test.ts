@@ -151,6 +151,23 @@ describe('createStandingPlace', () => {
     expect(standing.position()).toBeNull();
   });
 
+  it('says when it is known where a place is: at once for a named one, with the fix for here and the far side', async () => {
+    let fix: typeof austin | null = null;
+    const standing = createStandingPlace(() => fix);
+    const known: string[] = [];
+    void standing.whenKnown({ kind: 'here' }).then(() => known.push('here'));
+    void standing.whenKnown({ kind: 'antipode' }).then(() => known.push('antipode'));
+    await standing.whenKnown({ kind: 'at', lat: 0, lon: 0, name: 'Null Island' });
+    standing.update(16);
+    await Promise.resolve();
+    expect(known).toEqual([]);
+    fix = austin;
+    standing.update(16);
+    await Promise.resolve();
+    expect(known).toEqual(['here', 'antipode']);
+    await standing.whenKnown({ kind: 'here' });
+  });
+
   it('gives the same object every read at a named place', () => {
     const standing = createStandingPlace(() => austin);
     standing.set({ kind: 'at', lat: -77.85, lon: 166.67, name: 'McMurdo Station' });
