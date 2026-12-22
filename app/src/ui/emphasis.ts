@@ -34,6 +34,7 @@ const SKY_SECTIONS: ReadonlySet<LayerSection> = new Set<LayerSection>(['Near spa
 /** The map and the glass shells: context however many are on. */
 const EARTH_CONTEXT: ReadonlySet<string> = new Set([
   'globe-surface',
+  'countries',
   'terrain',
   'political',
   'rivers-lakes',

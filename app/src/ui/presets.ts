@@ -35,6 +35,12 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
     on: [...SHELLS, 'tomography-slow-bodies', 'depth-ladder'],
   },
   {
+    id: 'countries',
+    label: 'Countries',
+    description: 'the political map: every country coloured, with its borders, its name and its cities',
+    on: ['globe-surface', 'countries', 'political', 'place-labels', 'terrain'],
+  },
+  {
     id: 'surface',
     label: 'Surface',
     description: 'the far side’s land and sea floor: coasts, volcanoes, trenches and ridges',

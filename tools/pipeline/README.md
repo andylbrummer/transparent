@@ -47,6 +47,18 @@ with TauP: the layer's cutaway colours the fronts by them and quotes them.
 tools/pipeline/.cache/venv/bin/python tools/pipeline/generate_ak135_profile.py
 ```
 
+## Countries
+
+`generate_countries.py` fills Natural Earth's 1:50m countries into a
+4096 × 2048 picture of colour classes, `app/public/geo/countries.png`
+(0.2 MB), with the classes Natural Earth gives them so that no two neighbours
+share one. `test_countries.py` checks known places and that land neighbours differ.
+
+```bash
+tools/pipeline/.cache/venv/bin/python tools/pipeline/generate_countries.py
+tools/pipeline/.cache/venv/bin/python tools/pipeline/test_countries.py
+```
+
 ## One earthquake simulated
 
 `generate_quake_sim.py` bakes the 2011 Tōhoku earthquake's ground motion over
