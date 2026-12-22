@@ -220,6 +220,14 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
     look: { body: 'sun', fovDeg: 16 },
   },
   {
+    id: 'sun-red-giant',
+    group: 'The Sun',
+    label: 'The Sun as a red giant',
+    description: 'how much of the sky the Sun will fill as it swells, billions of years from now',
+    on: [...SKY_THROUGH, 'stars', 'sun', 'sun-red-giant'],
+    look: { body: 'sun', fovDeg: 100 },
+  },
+  {
     id: 'solar-system',
     group: 'Planets',
     label: 'Solar system',
@@ -286,6 +294,13 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
     label: 'High-energy sky',
     description: 'gamma rays from the Galaxy’s plane and beyond, with the pulsars and supernova remnants that make them',
     on: [...SKY_THROUGH, 'stars', 'map-gamma-fermi', 'pulsars', 'supernova-remnants'],
+  },
+  {
+    id: 'star-blasts',
+    group: 'The Galaxy',
+    label: 'Star blasts',
+    description: 'exploding stars: two that dusted the Earth with iron, the flare of 2004, bright supernovae since 1895 and thousands of gamma-ray bursts',
+    on: [...SKY_THROUGH, 'stars', 'near-blasts', 'supernovae', 'gamma-ray-bursts'],
   },
   {
     id: 'cosmology',

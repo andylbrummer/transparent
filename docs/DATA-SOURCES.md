@@ -282,6 +282,7 @@ files and can be removed without touching other layers.
 | Solar activity (`sun-activity`) | off | Active regions, X-ray level, sunspot number, 10.7 cm flux, solar wind speed | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov/products/solar-region-summary) | public domain (NOAA/NWS) |
 | Flare of May 2024, in every light (`storm-sun-2024`) | off | The Sun on 9 May 2024 in white light, its magnetism, and nine bands of ultraviolet (SDO HMI and AIA) | [Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams](https://sdo.gsfc.nasa.gov/data/rules.php) | not copyrighted; free for non-commercial and educational use, credit requested |
 | Cloud thrown out by that flare (`storm-cloud-2024`) | off | Coronagraph images of 9 May 2024 (LASCO C3), each less the one of 09:18 UT | [Courtesy of SOHO/LASCO consortium. SOHO is a project of international cooperation between ESA and NASA](https://soho.nascom.nasa.gov/data/summary/copyright.html) | free for public education and non-commercial use, credit requested |
+| The Sun as a red giant (`sun-red-giant`) | off | The Sun’s size as a red giant (a model) | [Schröder & Smith (2008), “Distant future of the Sun and Earth revisited”, MNRAS 386, 155](https://doi.org/10.1111/j.1365-2966.2008.13022.x) | published figures |
 
 ## Sky
 
@@ -363,6 +364,9 @@ files and can be removed without touching other layers.
 |  |  | Sky localisations of gravitational-wave events | [LIGO Scientific, Virgo and KAGRA Collaborations: public sky maps on GraceDB (O3, O4) and the GWTC-1 sky-map release, LIGO-P1800381](https://gracedb.ligo.org/superevents/public/O4/) | public data release of the LIGO-Virgo-KAGRA collaborations (no licence text on the files) |
 | Interstellar visitors and wind (`interstellar-directions`) | off | Orbits of the interstellar objects 1I, 2I and 3I | [JPL Small-Body Database, NASA/JPL Solar System Dynamics; checked against JPL Horizons](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | public domain (U.S. Government work) |
 |  |  | Direction, speed and temperature of the interstellar helium flow | [Bzowski, M. et al. (2015), Interstellar neutral helium in the heliosphere from IBEX observations. III, ApJS 220, 28, doi:10.1088/0067-0049/220/2/28](https://arxiv.org/abs/1510.04835) | published measurement, cited |
+| Star blasts that reached the Earth (`near-blasts`) | off | Where the two nearest supernovae of the last few million years went off (a model) | [Breitschwerdt et al. (2016), “The locations of recent supernovae near the Sun from modelling 60Fe transport”, Nature 532, 73](https://doi.org/10.1038/nature17424) | published figures |
+|  |  | The flare of the magnetar SGR 1806-20 on 27 December 2004 | [Palmer et al. (2005), “A giant γ-ray flare from the magnetar SGR 1806–20”, Nature 434, 1107](https://doi.org/10.1038/nature03525) | published figures |
+|  |  | The place of SGR 1806-20 in the sky | [Pierre Auger Collaboration, “Search for Coincidences in Time and Arrival Direction of Auger Data with Astrophysical Transients”, arXiv:0706.0989](https://arxiv.org/abs/0706.0989) | published figures |
 
 ## Sky maps
 
@@ -451,6 +455,19 @@ files and can be removed without touching other layers.
 |  |  | Apophis: path | [NASA/JPL Horizons, orbit solution 220](https://ssd.jpl.nasa.gov/horizons/) | facts from the source |
 |  |  | How many have been found | [NASA Planetary Defense Strategy and Action Plan (2023)](https://www.nasa.gov/wp-content/uploads/2023/06/nasa_-_planetary_defense_strategy_-_final-508.pdf) | facts from the source |
 |  |  | DART | [NASA Science, Didymos & Dimorphos](https://science.nasa.gov/solar-system/asteroids/didymos/) | facts from the source |
+| When stars die (`when-stars-die`) | CC BY 4.0 | Script | [Transparent Earth contributors](https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/when-stars-die.md) | CC BY 4.0 |
+|  |  | Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie) | [Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high) | MIT (voice model); recording CC BY 4.0 |
+|  |  | Betelgeuse: distance | [Harper, G.M. et al. (2017), Astronomical Journal 154, 11](https://doi.org/10.3847/1538-3881/aa6ff9) | facts from the literature |
+|  |  | Betelgeuse: how bright its supernova would be, and when | [Astronomy magazine, on simulations by J. Goldberg and E. Bauer](https://www.astronomy.com/science/when-betelgeuse-goes-supernova-what-will-it-look-like-from-earth/) | facts from the source |
+|  |  | Where the near supernovae went off | [Breitschwerdt, D. et al. (2016), Nature 532, 73–76](https://doi.org/10.1038/nature17424) | facts from the literature |
+|  |  | Iron from supernovae on the sea floor | [Wallner, A. et al. (2016), Nature 532, 69–72](https://doi.org/10.1038/nature17196) | facts from the literature |
+|  |  | How near a supernova is dangerous | [Thomas, B.C. & Yelland, A.M. (2023), Astrophysical Journal 950, 41](https://doi.org/10.3847/1538-4357/accf8a) | facts from the literature |
+|  |  | The flare of 27 December 2004 | [Palmer, D.M. et al. (2005), Nature 434, 1107–1109](https://doi.org/10.1038/nature03525) | facts from the literature |
+|  |  | What the flare did to the upper atmosphere | [Inan, U.S. et al. (2007), Geophysical Research Letters 34, L08103](https://doi.org/10.1029/2006gl029145) | facts from the literature |
+|  |  | The brightest gamma-ray burst | [Burns, E. et al. (2023), Astrophysical Journal Letters 946, L31](https://doi.org/10.3847/2041-8213/acc39c) | facts from the literature |
+|  |  | Gamma-ray bursts and the ozone layer | [Thomas, B.C. et al. (2005), Astrophysical Journal 634, 509–533](https://doi.org/10.1086/496914) | facts from the literature |
+|  |  | The Sun as a red giant | [Schröder, K.-P. & Smith, R.C. (2008), Monthly Notices of the Royal Astronomical Society 386, 155–163](https://doi.org/10.1111/j.1365-2966.2008.13022.x) | facts from the literature |
+|  |  | Andromeda: the odds of a crash | [Sawala, T. et al. (2025), Nature Astronomy](https://doi.org/10.1038/s41550-025-02563-1) | facts from the literature |
 
 ## Per-slice documents
 
@@ -469,6 +486,7 @@ files and can be removed without touching other layers.
 - [Seismic wave playback: data sources and verification](data-sources/seismic-waves.md)
 - [Sky surveys as pictures: data sources and verification](data-sources/sky-survey.md)
 - [Data sources: the sky slice](data-sources/sky.md)
+- [When stars die: data sources and verification](data-sources/star-deaths.md)
 - [Solar storms: data sources and verification](data-sources/storm-2024.md)
 - [Slabs, trenches, ridges and seafloor age: data sources and verification](data-sources/tectonics.md)
 - [Data sources: weather and surface imagery](data-sources/weather.md)
