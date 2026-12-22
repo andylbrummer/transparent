@@ -16,6 +16,7 @@
  * geocentric coordinates, rotated back to the geodetic frame.
  */
 
+export * from './planet-fields';
 import { createSynthesis, northEastDownToAxes } from './harmonics';
 import { WMM2025_COEFFICIENTS, WMM2025_EPOCH } from './wmm2025';
 
