@@ -27,6 +27,10 @@ export type VoiceCommand =
   | { readonly kind: 'identify' }
   /** A step closer (inward) or wider: in the viewer, the spyglass's; elsewhere, the view's. */
   | { readonly kind: 'zoom'; readonly inward: boolean }
+  /** The eye one stop up or down: over the ground, or under it. */
+  | { readonly kind: 'height'; readonly up: boolean }
+  /** Take off what is over the eye, or put it back. */
+  | { readonly kind: 'open'; readonly open: boolean }
   | { readonly kind: 'calibrate' }
   /** Keep the calibration: the hands-free stand-in for the viewer's button. */
   | { readonly kind: 'keep' }
@@ -167,6 +171,10 @@ function findLayer(phrase: string, switches: readonly LayerSwitch[]): LayerSwitc
 
 const ZOOM_IN = /^(?:zoom|zoom in|zoom closer|closer|get closer|go closer|magnify|enhance|deeper|go deeper)(?: on (?:that|this|it))?$/;
 const ZOOM_OUT = /^(?:zoom out|zoom back|wider|go wider|further|farther|back|go back|back out)$/;
+const GO_UP = /^(?:up|go up|higher|go higher|rise|move up|raise me|climb)$/;
+const OPEN_ABOVE = /^(?:open above|open up|open the top|take (?:the top|the layers|the layers above|everything above) off|take off (?:the top|the layers|the layers above|everything above)|remove (?:the top|the layers|the layers above|everything above)|peel)$/;
+const CLOSE_ABOVE = /^(?:close above|close up|close the top|put (?:the top|the layers|everything) back|put back (?:the top|the layers|everything))$/;
+const GO_DOWN = /^(?:down|go down|lower|go lower|descend|sink|move down|lower me|go under|go underground|underground|dive)$/;
 const OFF = [/^(?:turn off|switch off|hide|remove|disable|stop showing) (.+)$/, /^(?:turn|switch) (.+) off$/, /^(.+) off$/];
 const ON = [/^(?:turn on|switch on|show|add|enable|display|show me) (.+)$/, /^(?:turn|switch) (.+) on$/, /^(.+) on$/];
 
@@ -203,6 +211,9 @@ export function parseCommand(heard: string, vocabulary: Vocabulary, context: Spe
   if (context.guideOpen) {
     for (const [action, pattern] of GUIDE_ACTIONS) if (pattern.test(phrase)) return { kind: 'guide', action };
   }
+  // Before the clips: "open above" names none.
+  if (OPEN_ABOVE.test(phrase)) return { kind: 'open', open: true };
+  if (CLOSE_ABOVE.test(phrase)) return { kind: 'open', open: false };
   if (CLIP_HERE.test(phrase)) return { kind: 'clip-here' };
   const playClip = PLAY_CLIP.exec(phrase);
   if (playClip) return { kind: 'play-clip', title: playClip[1] };
@@ -211,6 +222,8 @@ export function parseCommand(heard: string, vocabulary: Vocabulary, context: Spe
   if (/^(?:keep|keep it|keep that|save|save it|done|thats it|thats good|lock it)$/.test(phrase)) return { kind: 'keep' };
   if (/^(?:reset|recenter|re center|center|reset offset|reset view|center view)$/.test(phrase)) return { kind: 'reset' };
   if (/^(?:help|what can i say|commands|what are the commands)$/.test(phrase)) return { kind: 'help' };
+  if (GO_UP.test(phrase)) return { kind: 'height', up: true };
+  if (GO_DOWN.test(phrase)) return { kind: 'height', up: false };
   if (ZOOM_IN.test(phrase)) return { kind: 'zoom', inward: true };
   if (ZOOM_OUT.test(phrase)) return { kind: 'zoom', inward: false };
   if (/^(?:whats that|what is that|whats this|what is this|what am i looking at|identify|identify that|name that|whats there|what is there)$/.test(phrase)) {

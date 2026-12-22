@@ -16,19 +16,19 @@ export const UNDERGROUND_HORIZON_SIN = 2;
 
 /**
  * Sine of the horizon's elevation seen from `distanceM` from the Earth's centre: 0 on the surface, negative above it;
- * UNDERGROUND_HORIZON_SIN under it.
+ * UNDERGROUND_HORIZON_SIN under it. `radiusM` is the Earth's, or what is left of it with the layers over the eye taken off.
  */
-export function horizonSin(distanceM: number): number {
-  if (distanceM < EARTH_RADIUS_M) return UNDERGROUND_HORIZON_SIN;
-  return -Math.sqrt(1 - (EARTH_RADIUS_M * EARTH_RADIUS_M) / (distanceM * distanceM));
+export function horizonSin(distanceM: number, radiusM = EARTH_RADIUS_M): number {
+  if (distanceM < radiusM) return UNDERGROUND_HORIZON_SIN;
+  return -Math.sqrt(1 - (radiusM * radiusM) / (distanceM * distanceM));
 }
 
 /**
  * |eye|^2 - R^2, worked out here in double precision: in float32 both terms are ~4e13 and their difference on the
  * ground (~2e7) is lost to cancellation.
  */
-export function earthCoverC(distanceM: number): number {
-  return distanceM * distanceM - EARTH_RADIUS_M * EARTH_RADIUS_M;
+export function earthCoverC(distanceM: number, radiusM = EARTH_RADIUS_M): number {
+  return distanceM * distanceM - radiusM * radiusM;
 }
 
 /**
@@ -57,14 +57,14 @@ export const EARTH_COVER_GLSL = `
 `;
 
 /** inSight on the CPU, stepped: true when nothing of the Earth's surface lies between `eye` and `point`, as above. */
-export function inSight(point: THREE.Vector3, eye: THREE.Vector3): boolean {
+export function inSight(point: THREE.Vector3, eye: THREE.Vector3, radiusM = EARTH_RADIUS_M): boolean {
   const dx = point.x - eye.x;
   const dy = point.y - eye.y;
   const dz = point.z - eye.z;
   const far = Math.hypot(dx, dy, dz);
   if (far === 0) return true;
   const b = (eye.x * dx + eye.y * dy + eye.z * dz) / far;
-  const c = earthCoverC(eye.length());
+  const c = earthCoverC(eye.length(), radiusM);
   const disc = b * b - c;
   if (c < 0) return far <= (b > 0 ? -c / (b + Math.sqrt(disc)) : -b + Math.sqrt(disc));
   if (disc <= 0 || b >= 0) return true;

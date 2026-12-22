@@ -5,6 +5,7 @@
  */
 
 import { WAKE_WORD, bestCommand, type GuideVoiceAction, type VoiceCommand, type Vocabulary } from './commands';
+import { heightLabel } from '../ui/height-control';
 import type { ViewAction, ViewControl } from '../view/actions';
 
 export interface VoiceActions {
@@ -20,6 +21,10 @@ export interface VoiceActions {
   keepCalibration(): void;
   exitCardboard(): void;
   resetView(): void;
+  /** Send the eye one stop up or down; the height it goes to, metres over the ground. */
+  changeHeight(up: boolean): number;
+  /** Take off what is over the eye, or put it back; false over the ground, where nothing is. */
+  openAbove(open: boolean): boolean;
   /** Zoom a step (VoiceCommand zoom); what came of it. */
   zoom(inward: boolean): VoiceZoom;
   readonly guide: VoiceGuide;
@@ -74,7 +79,7 @@ const wakeName = WAKE_WORD[0].toUpperCase() + WAKE_WORD.slice(1);
 export function helpText(inCardboard: boolean): string {
   const lead = inCardboard ? `Start with "${wakeName}". ` : '';
   const viewer = inCardboard ? ' "calibrate", "keep", "exit",' : ' "calibrate",';
-  return `${lead}Say a view, like "tectonics" or "deep space"; a layer on or off, like "show stars" or "hide plates"; or "what's that", "zoom in", "zoom out",${viewer} "reset". In a guide: "pause", "resume", "next", "back", "stop guide"; or "play guide" and its title. At a ▶ marker: "play that", or "play" and its title; "stop" closes it.`;
+  return `${lead}Say a view, like "tectonics" or "deep space"; a layer on or off, like "show stars" or "hide plates"; or "what's that", "zoom in", "zoom out", "go up", "go down",${viewer} "reset". In a guide: "pause", "resume", "next", "back", "stop guide"; or "play guide" and its title. At a ▶ marker: "play that", or "play" and its title; "stop" closes it.`;
 }
 
 /** Act on a phrase, the recognizer's guesses best first; the reply to say, or to show only. */
@@ -123,6 +128,15 @@ function perform(command: VoiceCommand, actions: VoiceActions): string | QuietRe
       const how = command.inward ? 'Closer' : 'Wider';
       return zoom.on ? `${how} on ${zoom.on}.` : `${how}.`;
     }
+    case 'height': {
+      const label = heightLabel(actions.changeHeight(command.up));
+      if (label === 'Ground') return 'On the ground.';
+      if (label === 'Centre') return 'At the centre of the Earth.';
+      return label.startsWith('\u2212') ? `${label.slice(1)} under the ground.` : `${label} up.`;
+    }
+    case 'open':
+      if (!actions.openAbove(command.open)) return 'Go under the ground first.';
+      return command.open ? 'Opened above you.' : 'Closed above you.';
     case 'calibrate':
       actions.calibrate();
       return 'Calibrating. Tilt your head to move the images together, then say keep.';

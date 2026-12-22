@@ -23,6 +23,8 @@ function app(
     calibrating?: boolean;
     inView?: string | null;
     zoom?: (inward: boolean) => VoiceZoom;
+    /** Where a change of height goes, metres. */
+    heightM?: number;
     viewSwitches?: readonly LayerSwitch[];
     lazyLayers?: Pick<LayerManager, 'preload'>;
     /** A guide open, and whether its narration is heard now. */
@@ -70,6 +72,15 @@ function app(
     keepCalibration: () => done.push('keep'),
     exitCardboard: () => done.push('exit'),
     resetView: () => done.push('reset'),
+    changeHeight: (up) => {
+      done.push(up ? 'up' : 'down');
+      return state.heightM ?? 0;
+    },
+    openAbove: (open) => {
+      if ((state.heightM ?? 0) >= 0) return false;
+      done.push(open ? 'open' : 'close');
+      return true;
+    },
     zoom: (inward) => {
       done.push(inward ? 'zoom-in' : 'zoom-out');
       return state.zoom?.(inward) ?? { done: true, on: null };
@@ -160,6 +171,16 @@ describe('respondToSpeech', () => {
     const onAndromeda = app({ inCardboard: true, zoom: () => ({ done: true, on: 'Andromeda Galaxy' }) });
     expect(respondToSpeech(['closer'], onAndromeda.actions)).toBe('Closer on Andromeda Galaxy.');
     expect(respondToSpeech(['wider'], onAndromeda.actions)).toBe('Wider on Andromeda Galaxy.');
+  });
+
+  it('goes up and down, and says how far', () => {
+    const high = app({ heightM: 3_000 });
+    expect(respondToSpeech(['go up'], high.actions)).toBe('3 km up.');
+    expect(respondToSpeech(['go down'], app({ heightM: -10_000 }).actions)).toBe('10 km under the ground.');
+    expect(respondToSpeech(['open above'], app({ heightM: -10_000 }).actions)).toBe('Opened above you.');
+    expect(respondToSpeech(['open above'], app({ heightM: 1.6 }).actions)).toBe('Go under the ground first.');
+    expect(respondToSpeech(['higher'], app({ heightM: 1.5 }).actions)).toBe('On the ground.');
+    expect(high.done).toEqual(['up']);
   });
 
   it('says why when there was nothing to zoom', () => {

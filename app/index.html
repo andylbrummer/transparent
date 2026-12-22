@@ -771,6 +771,32 @@
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
+      .eye-height__layer {
+        padding: 2px 4px 4px;
+        font-size: 11px;
+        line-height: 1.2;
+        text-align: center;
+        color: #ffc98a;
+      }
+      .eye-height__lid {
+        width: 100%;
+        min-height: 44px;
+        padding: 4px;
+        font: 600 11px/1.2 system-ui, -apple-system, sans-serif;
+        color: inherit;
+        background: none;
+        border: 0;
+        border-top: 1px solid rgba(160, 180, 255, 0.35);
+        touch-action: manipulation;
+      }
+      .eye-height__lid[aria-pressed='true'] {
+        color: #10142a;
+        background: #ffc98a;
+      }
+      .eye-height__layer[hidden],
+      .eye-height__lid[hidden] {
+        display: none;
+      }
       /* A guide stands the viewer on the ground; AR is where the phone really is. */
       body.guide-open #eye-height,
       body.ar #eye-height {

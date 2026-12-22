@@ -6,6 +6,7 @@ const quakesRecent: LayerDefinition = {
   live: true,
   label: 'Recent earthquakes (live)',
   section: 'Inside the Earth',
+  deepestKm: 700,
   order: 10,
   legend: depthRampGradient(700),
   caption: 'depth 0 – 700 km · M4.5+ past 30 days, M2.5+ past 7 (mostly US) · last 24 h ripple',

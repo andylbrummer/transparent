@@ -26,10 +26,10 @@ export const MAX_EYE_M = 3_000_000;
 
 /**
  * Lowest the eye goes, in metres: negative, under the ground. Down d, the ground overhead within about d spreads
- * over the view above, a ceiling, and the crust and mantle around the place lie level with the eye. A thousand
- * kilometres down is past the bottom of the deepest slabs.
+ * over the view above, a ceiling, and the crust and mantle around the place lie level with the eye. The lowest is the
+ * centre of the Earth, or a metre short of it: at the centre itself nothing is up.
  */
-export const MIN_EYE_M = -1_000_000;
+export const MIN_EYE_M = 1 - EARTH_RADIUS_M;
 
 /**
  * The world point the view stands at: `heightM` above the drawn sphere, along `up`, the local up as a unit vector.

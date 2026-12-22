@@ -9,6 +9,7 @@ const slabs: LayerDefinition = {
   id: 'slabs',
   label: 'Subducting slabs',
   section: 'Inside the Earth',
+  deepestKm: 700,
   order: 10,
   legend: depthRampGradient(700),
   caption: 'plates at their real thickness · depth 0 – 700 km · a line every 20 km, bright every 100',

@@ -50,6 +50,8 @@ export interface LayerSwitch {
   readonly fades?: boolean;
   /** Its layer shows today's data at any clock time: LayerDefinition.live. */
   readonly live?: true;
+  /** How deep it goes: LayerDefinition.deepestKm. */
+  readonly deepestKm?: number;
 }
 
 /** Whether a `layers` action may fade the switch in or out: the globe's shells, and lazy layers that say they fade. */
@@ -129,6 +131,7 @@ export const LAYER_SWITCHES: readonly LayerSwitch[] = [
     label: 'Earthquakes, M5+ since 1973',
     section: 'Inside the Earth',
     target: { interior: 'quakes' },
+    deepestKm: DEPTH_LEGEND_KM,
     legend: depthRampGradient(DEPTH_LEGEND_KM),
     caption: 'depth 0 – 700 km',
   },
@@ -200,6 +203,7 @@ export function switchesWithLazyLayers(definitions: readonly LayerDefinition[]):
       params: d.params,
       fades: d.fades,
       live: d.live,
+      deepestKm: d.deepestKm,
     })
   );
   const all = [...LAYER_SWITCHES, ...lazy];

@@ -22,16 +22,42 @@
  * px, set by calibration; see ui/cardboard-calibration). Spots wider apart
  * than the lenses make the eyes turn outward, and the views never merge.
  *
+ * That spacing is for the planet seen from its surface. Off the ground, up
+ * or down, the view is of what lies around the eye - the land, the
+ * earthquakes and faults of one region - and eyes 40 km apart would see it
+ * double, so the spacing shrinks with the height (stereoBaselineM), the
+ * convergence with it.
+ *
  * Built on plain WebGL viewports rather than a WebXR immersive session, so
  * it keeps the app's own compass, true-north correction and DOM labels.
  */
 
 import * as THREE from 'three';
+import { logRamp } from './eye-lift';
 
 /** Eye separation in metres. Tunable: wider reads deeper but doubles more of the near view. */
 export const CARDBOARD_BASELINE_M = 40_000;
 /** Distance in metres where the two eyes' views coincide. */
 export const CARDBOARD_CONVERGENCE_M = 4_000_000;
+/** Eye separation as a share of the height off the ground: what is as far off as the ground is stands about 2 degrees in front of the screen. */
+const NEAR_BASELINE_PER_HEIGHT = 1 / 20;
+/** Narrowest separation for the land round the eye. Wider, on a hillside, one eye of someone standing would be inside the hill. */
+const NEAR_BASELINE_MIN_M = 1;
+/** Heights off the ground, either way, over which the planet's spacing gives way to the near one. */
+const NEAR_FROM_M = 10;
+const NEAR_BY_M = 1_000;
+
+/** Eye separation that shows the land and the rock round an eye `heightM` over the ground (negative under it) in depth. */
+export function nearBaselineM(heightM: number): number {
+  return Math.min(CARDBOARD_BASELINE_M, Math.max(NEAR_BASELINE_MIN_M, Math.abs(heightM) * NEAR_BASELINE_PER_HEIGHT));
+}
+
+/** Eye separation for the scene as a whole: the planet's on the ground, the near one from a kilometre off it. */
+export function stereoBaselineM(heightM: number): number {
+  const near = nearBaselineM(heightM);
+  return CARDBOARD_BASELINE_M * (near / CARDBOARD_BASELINE_M) ** logRamp(Math.abs(heightM), NEAR_FROM_M, NEAR_BY_M);
+}
+
 /** Vertical field of view per eye, about what a Cardboard lens spreads one half-screen over. */
 export const CARDBOARD_FOV_DEG = 80;
 
@@ -50,10 +76,7 @@ export class StereoRig {
   readonly right = new THREE.PerspectiveCamera(CARDBOARD_FOV_DEG, 1, 0.1, 1e9);
   private readonly offset = new THREE.Vector3();
 
-  constructor(
-    private readonly baselineM = CARDBOARD_BASELINE_M,
-    private readonly convergenceM = CARDBOARD_CONVERGENCE_M
-  ) {
+  constructor() {
     this.left.name = 'left-eye';
     this.right.name = 'right-eye';
   }
@@ -69,8 +92,9 @@ export class StereoRig {
    * each eye is pulled back to the head's distance from the Earth's centre;
    * a rolled head only narrows the baseline, by cos(roll).
    */
-  update(head: THREE.PerspectiveCamera, eyeWidth: number, height: number, spacingPx: number): void {
-    const convergenceTan = Math.tan(convergenceHalfAngleRad(this.baselineM, this.convergenceM));
+  update(head: THREE.PerspectiveCamera, eyeWidth: number, height: number, spacingPx: number, baselineM = CARDBOARD_BASELINE_M): void {
+    // The convergence keeps its ratio to the baseline, so this angle, and with it the frustum's shift, is the same at any.
+    const convergenceTan = Math.tan(convergenceHalfAngleRad(CARDBOARD_BASELINE_M, CARDBOARD_CONVERGENCE_M));
     // NDC distance, in either eye, from the middle of its viewport in to its convergence spot.
     const spotInset = 1 - spacingPx / eyeWidth;
     const headRadius = head.position.length();
@@ -79,7 +103,7 @@ export class StereoRig {
       [this.right, 1],
     ] as const) {
       // Camera-local +x is the head's right.
-      this.offset.set((side * this.baselineM) / 2, 0, 0).applyQuaternion(head.quaternion);
+      this.offset.set((side * baselineM) / 2, 0, 0).applyQuaternion(head.quaternion);
       eye.position.copy(head.position).add(this.offset).setLength(headRadius);
       eye.quaternion.copy(head.quaternion);
       eye.aspect = eyeWidth / height;

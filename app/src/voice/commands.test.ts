@@ -107,6 +107,14 @@ describe('parseCommand', () => {
     expect(does('help please')).toBe('help');
   });
 
+  it('reads going up and down however it is put, apart from zooming', () => {
+    for (const heard of ['go up', 'higher', 'rise']) expect(parseCommand(heard, vocabulary), heard).toEqual({ kind: 'height', up: true });
+    for (const heard of ['open above', 'remove the layers above', 'peel']) expect(parseCommand(heard, vocabulary), heard).toEqual({ kind: 'open', open: true });
+    for (const heard of ['close above', 'put the layers back']) expect(parseCommand(heard, vocabulary), heard).toEqual({ kind: 'open', open: false });
+    for (const heard of ['go down', 'lower', 'go underground', 'descend']) expect(parseCommand(heard, vocabulary), heard).toEqual({ kind: 'height', up: false });
+    expect(does('go deeper')).toBe('zoom:in');
+  });
+
   it('reads zooming in and out however it is put', () => {
     for (const heard of ['zoom in', 'zoom', 'closer', 'zoom in on that', 'magnify', 'go deeper', 'zoom in please']) {
       expect(does(heard), heard).toBe('zoom:in');

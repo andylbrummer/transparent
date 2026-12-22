@@ -9,7 +9,8 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
-import { EYE_LIFT, nearSurfaceStrength } from './eye-lift';
+import { EYE_LIFT, logRamp, nearSurfaceStrength } from './eye-lift';
+import { floorIndex } from '../view/earth-layers';
 import { PREM_LAYERS, premRadiiToMeters, premColors, premAlphas, type PremLayerName } from './prem';
 import { readProjectionFrame, type ProjectionFrame } from './view-ray';
 import { SKYLINE_BINS } from './skyline';
@@ -89,6 +90,10 @@ const FRAGMENT_SHADER = `
   // Sine of the horizon's elevation (negative: a dip below level), from the
   // CPU - in float32, 1 - (R / |camera|)^2 at eye height rounds to zero.
   uniform float uHorizonSin;
+  // How strongly a boundary is drawn face on, by layer: the floor under an eye inside the Earth, and the ceiling over it.
+  uniform float uLayerFace[LAYERS];
+  // How far what is over the eye is taken off, 0 to 1.
+  uniform float uOpened;
   // How strongly the near side of the surface is drawn: 0 on the ground, rising as the eye is raised or lowered
   // (nearSurfaceStrength): the ground under a raised eye, the ground over a lowered one.
   uniform float uNearSurface;
@@ -133,8 +138,20 @@ const FRAGMENT_SHADER = `
     return vec2(lon / (2.0 * PI) + 0.5, lat / PI + 0.5);
   }
 
+  // Lines of latitude and longitude every ten degrees, a pixel and a half wide: a bare sphere shows neither how large
+  // nor how far off it is.
+  float graticule(vec3 n, float pixelsAcross) {
+    float lat = asin(clamp(n.z, -1.0, 1.0));
+    float lon = atan(n.y, n.x);
+    float every = PI / 18.0;
+    float latLine = abs(mod(lat + 0.5 * every, every) - 0.5 * every);
+    float lonLine = abs(mod(lon + 0.5 * every, every) - 0.5 * every) * cos(lat);
+    float crowded = smoothstep(4.0, 12.0, every * cos(lat) / pixelsAcross);
+    return max(1.0 - smoothstep(0.7, 1.5, latLine / pixelsAcross), crowded * (1.0 - smoothstep(0.7, 1.5, lonLine / pixelsAcross)));
+  }
+
   // Composite one boundary crossing into the running colour/transmittance.
-  void shadeBoundary(int i, vec3 p, vec3 rd, float strength, inout vec3 color, inout float trans) {
+  void shadeBoundary(int i, vec3 p, vec3 rd, float strength, float face, inout vec3 color, inout float trans) {
     vec3 n = normalize(p);
     float rim = pow(1.0 - abs(dot(n, rd)), 3.0);
     vec3 tint;
@@ -164,7 +181,14 @@ const FRAGMENT_SHADER = `
       // percent each stack into a haze over the far side - so only the rim,
       // where the ray grazes the boundary, draws the structure.
       tint = uLayerColors[i];
-      a = uLayerAlphas[i] * rim * uLayerShown[i] * uShellLight;
+      a = uLayerAlphas[i] * rim * uLayerShown[i] * uShellLight * strength;
+      if (face > 0.0) {
+        float facing = abs(dot(n, rd));
+        float pixelsAcross = uPixelAngle * length(p - uCameraPos) / length(p) / max(facing, 0.08);
+        // Lit from where the eye is, so that it is round.
+        tint *= mix(0.45, 1.0, facing) + 0.55 * graticule(n, pixelsAcross);
+        a = max(a, face);
+      }
     }
     color += trans * a * tint;
     trans *= 1.0 - a;
@@ -188,22 +212,25 @@ const FRAGMENT_SHADER = `
     // nearby continents. Raised, the ground under the viewer is a map, and
     // drawn over what lies beneath it: faintly at first, from far up nearly solid, a globe.
     if (uNearSurface > 0.0 && intersect(b, uLayerC[SURFACE], tEnter, tExit) && tEnter > 0.0) {
-      shadeBoundary(SURFACE, ro + rd * tEnter, rd, uNearSurface, color, trans);
+      shadeBoundary(SURFACE, ro + rd * tEnter, rd, uNearSurface, 0.0, color, trans);
     }
     for (int k = 1; k < LAYERS; k++) {
       int i = LAYERS - 1 - k;
       if (intersect(b, uLayerC[i], tEnter, tExit) && tEnter > 0.0) {
-        shadeBoundary(i, ro + rd * tEnter, rd, 1.0, color, trans);
+        shadeBoundary(i, ro + rd * tEnter, rd, 1.0, uLayerFace[i], color, trans);
       }
     }
     // With the ground clear, a drawn horizon is what keeps "level" legible.
     float elevationSin = dot(rd, normalize(ro));
     // Under the ground every ray leaves through the surface. Looking up it leaves through the ground overhead, a
     // ceiling, drawn as faintly as the ground under a raised eye; looking down, through the far side, as ever.
-    float exitSurface = uLayerC[SURFACE] < 0.0 ? mix(1.0, uNearSurface, smoothstep(-0.02, 0.02, elevationSin)) : 1.0;
+    // Taken off, neither is there.
+    float exitSurface = (1.0 - uOpened) * (uLayerC[SURFACE] < 0.0 ? mix(1.0, uNearSurface, smoothstep(-0.02, 0.02, elevationSin)) : 1.0);
     for (int i = 0; i < LAYERS; i++) {
       if (intersect(b, uLayerC[i], tEnter, tExit) && tExit > 0.0) {
-        shadeBoundary(i, ro + rd * tExit, rd, i == SURFACE ? exitSurface : 1.0, color, trans);
+        // Over the eye: a ceiling, there until it is taken off. Under it: the far side of a ball already shaded coming in.
+        bool over = uLayerC[i] < 0.0;
+        shadeBoundary(i, ro + rd * tExit, rd, i == SURFACE ? exitSurface : over ? 1.0 - uOpened : 1.0, over ? uLayerFace[i] : 0.0, color, trans);
       }
     }
     color += trans * SPACE;
@@ -221,12 +248,12 @@ const FRAGMENT_SHADER = `
       float slope = (s1 - s0) * uSkylineBins / TAU / max(0.05, sqrt(1.0 - elevationSin * elevationSin));
       float across = abs(elevation - sky) / sqrt(1.0 + slope * slope);
       float land = step(elevation, sky) * smoothstep(asin(uHorizonSin) - uPixelAngle, asin(uHorizonSin) + 2.0 * uPixelAngle, elevation);
-      color = mix(color, LAND_COLOR, land * 0.45 * uHorizonAlpha);
+      color = mix(color, LAND_COLOR, land * 0.45 * uHorizonAlpha * (1.0 - uOpened));
       float outline = 1.0 - smoothstep(0.5 * uPixelAngle, 1.5 * uPixelAngle, across);
-      color = mix(color, HORIZON_COLOR, outline * uHorizonAlpha);
+      color = mix(color, HORIZON_COLOR, outline * uHorizonAlpha * (1.0 - uOpened));
     } else {
       float horizon = 1.0 - smoothstep(0.5 * uPixelAngle, 1.5 * uPixelAngle, abs(elevationSin - uHorizonSin));
-      color = mix(color, HORIZON_COLOR, horizon * uHorizonAlpha);
+      color = mix(color, HORIZON_COLOR, horizon * uHorizonAlpha * (1.0 - uOpened));
     }
 
     gl_FragColor = vec4(color, 1.0);
@@ -234,6 +261,14 @@ const FRAGMENT_SHADER = `
 `;
 
 const HORIZON_ALPHA = 0.55;
+
+/** How solid the boundary under an eye inside the Earth is drawn, what is under it showing through; with the rest taken off, a ball in the sky. */
+const FLOOR_FACE = 0.45;
+const OPENED_FLOOR_FACE = 0.8;
+const CEILING_FACE = 0.4;
+/** Depths over which they come in: in the crust the rock and the far side are the view. */
+const FACE_FROM_M = 12_000;
+const FACE_BY_M = 60_000;
 
 function shellIndex(name: PremLayerName): number {
   return PREM_LAYERS.findIndex((layer) => layer.name === name);
@@ -280,6 +315,8 @@ export class GlobeRenderer {
       uSunDirection: { value: new THREE.Vector3(1, 0, 0) },
       uHorizonSin: { value: 0 },
       uNearSurface: { value: 0 },
+      uLayerFace: { value: new Float32Array(LAYER_COUNT) },
+      uOpened: { value: 0 },
       uPixelAngle: { value: 0.002 },
       uHorizonAlpha: { value: HORIZON_ALPHA },
       uSkyline: { value: this.skylineTexture },
@@ -446,6 +483,11 @@ export class GlobeRenderer {
     uniforms.uSkylineReady.value = 1;
   }
 
+  /** Take off what is over the eye, 0 to 1: the boundaries it is under, the surface among them. */
+  setOpened(opened: number): void {
+    this.material.uniforms.uOpened.value = opened;
+  }
+
   /** viewportHeightPx: drawing-buffer height, which sets the horizon line's width. */
   update(camera: THREE.Camera, viewportHeightPx: number): void {
     // Track the camera's own framing so the raymarch matches what a
@@ -471,7 +513,16 @@ export class GlobeRenderer {
     const surfaceRadius = this.layerRadii[LAYER_COUNT - 1];
     const tangentSq = Math.max(0, 1 - (surfaceRadius * surfaceRadius) / distanceSq);
     this.material.uniforms.uHorizonSin.value = -Math.sqrt(tangentSq);
-    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(Math.sqrt(distanceSq) - surfaceRadius);
+    const radiusM = Math.sqrt(distanceSq);
+    this.material.uniforms.uNearSurface.value = nearSurfaceStrength(radiusM - surfaceRadius);
+    const face = this.material.uniforms.uLayerFace.value as Float32Array;
+    const floor = floorIndex(radiusM);
+    const deep = logRamp(surfaceRadius - radiusM, FACE_FROM_M, FACE_BY_M);
+    const opened = this.material.uniforms.uOpened.value as number;
+    for (let i = 0; i < LAYER_COUNT; i++) {
+      // Of the boundaries, the nearest either way: a floor to stand over, a ceiling to be under.
+      face[i] = deep * (i === floor ? FLOOR_FACE + (OPENED_FLOOR_FACE - FLOOR_FACE) * opened : i === floor + 1 && i < LAYER_COUNT - 1 ? CEILING_FACE * (1 - opened) : 0);
+    }
 
     // Runs every frame: reuse the scratch matrix rather than allocating.
     this.rotation.makeRotationFromQuaternion(camera.quaternion);

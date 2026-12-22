@@ -6,6 +6,8 @@ const sksSplitting: LayerDefinition = {
   id: 'sks-splitting',
   label: 'Grain of the upper mantle (SKS splitting)',
   section: 'Inside the Earth',
+  // Drawn on the surface.
+  deepestKm: 0,
   order: 22,
   legend: rampGradient(SKS_RAMP),
   caption:

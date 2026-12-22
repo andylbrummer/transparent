@@ -5,6 +5,7 @@ const quakesNotable: LayerDefinition = {
   id: 'quakes-notable',
   label: 'Notable earthquakes since 1900',
   section: 'Inside the Earth',
+  deepestKm: 700,
   order: 11,
   legend: depthRampGradient(700),
   caption: 'depth 0 – 700 km · every M8.5+, and San Francisco 1906 and Türkiye 2023',

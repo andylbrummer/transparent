@@ -56,6 +56,8 @@ export interface FrameState {
    * where whatever a layer costs per draw it pays twice. Absent means 1.
    */
   readonly eyes?: 1 | 2;
+  /** The device's camera image is behind the scene (AR), seen through a window in the floor. Absent means not. */
+  readonly ar?: boolean;
   /** A magnified window inside the view, while one is open: layers that sharpen with zoom sharpen there too. */
   readonly spyglass?: SpyglassFrame;
 }
@@ -199,6 +201,8 @@ export interface LayerDefinition {
   readonly credits: readonly Credit[];
   /** The settings a guide, a link or the voice may give it beside its own control; its instance then has setParams. */
   readonly params?: LayerParams;
+  /** For a layer inside the Earth, the depth it goes down to, kilometres: with all above it taken off it goes too. Absent: to the core or beyond. */
+  readonly deepestKm?: number;
   /** It can fade in and out (a `layers` action's fadeS); its instance then has setOpacity. */
   readonly fades?: boolean;
   /** Fetch code and data and build the layer. Runs once, on first switch-on. */

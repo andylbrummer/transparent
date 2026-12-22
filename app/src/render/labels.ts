@@ -345,6 +345,8 @@ export class LabelLayer {
   private earthSubject = false;
   private skySubject = false;
   private topInset = 0;
+  /** Radius of what is left of the Earth: names further out are gone with what they name, and the sky shows past it. */
+  private earthRadiusM = EARTH_RADIUS_M;
   /** Whether the names stand in full, as in a zoomed view: terse ones change over with the zoom. */
   private inFull = true;
   private readonly boxes: number[] = [];
@@ -451,6 +453,11 @@ export class LabelLayer {
   setSubject(subject: { readonly earthSubject: boolean; readonly skySubject: boolean }): void {
     this.earthSubject = subject.earthSubject;
     this.skySubject = subject.skySubject;
+  }
+
+  /** The Earth with its outer layers taken off down to a radius (view/earth-layers); its own radius for all of it. */
+  setEarthRadius(radiusM: number): void {
+    this.earthRadiusM = radiusM;
   }
 
   /** CSS px at the top of the view where something stands over the names (the compass bar): none is placed there. */
@@ -726,12 +733,13 @@ export class LabelLayer {
       const room = sky
         ? shownSky < skyAllowance && (!reference || shownSkyReference < skyReferenceAllowance)
         : shown < allowance && (!reference || shownReference < referenceAllowance);
-      if (room && enabled && (sky || farNames || !this.beyondEarth(placed, camera))) {
+      const takenOff = !sky && this.earthRadiusM < EARTH_RADIUS_M && placed.position.length() > this.earthRadiusM + 1_000;
+      if (room && enabled && !takenOff && (sky || farNames || !this.beyondEarth(placed, camera))) {
         this.worldPoint(placed, camera);
         const inHole = this.holeCos <= 1 && this.toPoint.copy(this.view).sub(camera.position).normalize().dot(this.hole) > this.holeCos;
         if (sky) {
           // Behind the Earth, not merely below level: with the eye raised the Earth covers only its own disc.
-          below = !inSight(this.view, camera.position);
+          below = !inSight(this.view, camera.position, this.earthRadiusM);
           // With no Earth in front of it, the sky below the horizon is sky like any other.
           if (this.skyBelowHorizon === 'open') below = false;
           if (below) {

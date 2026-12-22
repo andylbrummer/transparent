@@ -6,6 +6,8 @@ const lithosphere: LayerDefinition = {
   id: 'lithosphere',
   label: 'Lithosphere thickness (the plates’ depth)',
   section: 'Inside the Earth',
+  // Drawn on the surface.
+  deepestKm: 0,
   order: 20,
   legend: rampGradient(LITHOSPHERE_RAMP),
   caption:

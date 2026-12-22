@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { GROUND_EYE_M } from '../view/standing-place';
-import { CARDBOARD_BASELINE_M, CARDBOARD_CONVERGENCE_M, StereoRig, disparityRad } from './stereo';
+import { CARDBOARD_BASELINE_M, CARDBOARD_CONVERGENCE_M, StereoRig, disparityRad, nearBaselineM, stereoBaselineM } from './stereo';
 
 const DEG = 180 / Math.PI;
 
@@ -23,6 +23,23 @@ describe('disparityRad', () => {
     expect(disparityRad(1_000_000) * DEG).toBeCloseTo(1.72, 2);
     // The antipode: the farthest the view ever reaches, gently behind the screen.
     expect(disparityRad(12_742_000) * DEG).toBeCloseTo(-0.39, 2);
+  });
+});
+
+describe('stereoBaselineM', () => {
+  it('sets the eyes for the planet on the ground, and for what is round them off it', () => {
+    expect(stereoBaselineM(1.5)).toBe(CARDBOARD_BASELINE_M);
+    for (const heightM of [1_000, -10_000, 100_000, -300_000]) expect(stereoBaselineM(heightM)).toBeCloseTo(nearBaselineM(heightM), 6);
+    expect(stereoBaselineM(3_000_000)).toBe(CARDBOARD_BASELINE_M);
+  });
+
+  it('brings something as far off as the ground a few degrees out of the screen, never double', () => {
+    for (const heightM of [-1_000, -10_000, 30_000]) {
+      const baseline = stereoBaselineM(heightM);
+      const disparity = disparityRad(Math.abs(heightM), baseline, 100 * baseline) * DEG;
+      expect(disparity).toBeGreaterThan(1);
+      expect(disparity).toBeLessThan(3);
+    }
   });
 });
 
