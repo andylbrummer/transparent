@@ -343,7 +343,7 @@ describe('LayersPanel with lazy layers', () => {
   it('lights only the picked one of presets that differ just in where they look', () => {
     const parent = document.createElement('div');
     const switches = switchesWithLazyLayers(definitions);
-    const at = (id: string): LayerPreset => ({ id, label: id, description: id, on: ['x-ray'], look: { body: id, fovDeg: 1 } });
+    const at = (id: 'mars' | 'venus'): LayerPreset => ({ id, label: id, description: id, on: ['x-ray'], look: { body: id, fovDeg: 1 } });
     const panel = new LayersPanel(parent, loadLayerVisibility(null, switches), () => {}, { setItem: () => {} }, { switches, presets: [at('mars'), at('venus')] });
     const lit = (): (string | undefined)[] => [...parent.querySelectorAll<HTMLElement>('.layers-preset[aria-pressed="true"]')].map((b) => b.dataset.preset);
     panel.showOnly(['x-ray']);
