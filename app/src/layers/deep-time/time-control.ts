@@ -62,7 +62,8 @@ const STYLE = `
   /* Only the controls themselves take touches; the gaps let drags through to the view. */
   pointer-events: none;
 }
-body.stereo #${DOCK_ID} { display: none; }
+/* A guide sets the age itself, and its captions go here. */
+body.stereo #${DOCK_ID}, body.guide-open #${DOCK_ID} { display: none; }
 .time-control {
   pointer-events: auto;
   box-sizing: border-box;

@@ -6,13 +6,15 @@
  */
 
 import * as THREE from 'three';
+import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { MAX_FOV_DEG, MIN_FOV_DEG, type LookController, type LookState } from '../input/look';
 import type { LayerManager } from '../layers/manager';
 import { paramProblems } from '../layers/params';
 import type { LayerParamValues } from '../layers/types';
 import { SKY_RADIUS_M } from '../layers/types';
+import { earthCoverC } from '../render/earth-cover';
 import type { GlobeRenderer } from '../render/globe';
-import type { LabelGroup, LabelGroupSpec, LabelStyle } from '../render/labels';
+import { NEAR_SIDE_FIRST_M, type LabelGroup, type LabelGroupSpec, type LabelStyle } from '../render/labels';
 import type { AppClock } from '../clock';
 import type { DeviceAttitude } from '../sensors';
 import { canFade, type LayerSwitch, type LayersPanel } from '../ui/layers-panel';
@@ -645,9 +647,17 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
    * far off as the sky, so both eyes in Cardboard see it the same way. The
    * 'earth' frame, because the label layer dims and rations names below the
    * horizon in the others, and a mark on something underground is usual.
+   * From a raised eye, where the names on the ground in view go before those
+   * behind the Earth, it is drawn where that line meets the ground,
+   * a thousandth short of it: at it, rounding would settle which side it is on.
    */
   function markPosition(direction: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 {
-    return out.copy(deps.camera.position).addScaledVector(direction, SKY_RADIUS_M);
+    const eye = deps.camera.position;
+    const earthC = earthCoverC(eye.length());
+    const b = eye.dot(direction);
+    const disc = b * b - earthC;
+    const meetsGround = eye.length() - EARTH_RADIUS_M >= NEAR_SIDE_FIRST_M && b < 0 && disc > 0;
+    return out.copy(eye).addScaledVector(direction, meetsGround ? (0.999 * earthC) / (-b + Math.sqrt(disc)) : SKY_RADIUS_M);
   }
 
   function update(deltaMs: number): void {

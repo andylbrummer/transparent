@@ -34,6 +34,8 @@ const CSS = `
     border-radius: 14px;
   }
   .seismic-playback[hidden],
+  /* A guide plays the waves itself, and its captions go here. */
+  body.guide-open .seismic-playback,
   body.${STEREO_BODY_CLASS} .seismic-playback {
     display: none;
   }

@@ -1,6 +1,6 @@
 import { beforeAll, describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
-import { raDecToUnit } from '@transparent-earth/core';
+import { EARTH_RADIUS_M, raDecToUnit } from '@transparent-earth/core';
 import { createClock } from '../clock';
 import { createLookController, DEFAULT_LOOK_STATE, MAX_FOV_DEG, MIN_FOV_DEG } from '../input/look';
 import { LayerManager, type SharedLayerContext } from '../layers/manager';
@@ -887,6 +887,16 @@ describe('createViewControl', () => {
       const offset = t.markSpecs[0].labels[0].position.clone().sub(t.camera.position);
       expect(offset.length() / SKY_RADIUS_M).toBeCloseTo(1, 9);
       expect(apart(offset, locatedDirection(t.viewControl, orion))).toBeLessThan(1e-9);
+    });
+
+    it('draws a mark on the ground in view from a raised eye, not behind the Earth', async () => {
+      const t = setup();
+      t.camera.position.setLength(EARTH_RADIUS_M + 1_500_000);
+      await t.viewControl.perform({ do: 'mark', target: down, text: 'Moho · 24 km' });
+      const { position } = t.markSpecs[0].labels[0];
+      expect(position.length() / EARTH_RADIUS_M).toBeCloseTo(1, 2);
+      expect(position.length()).toBeGreaterThan(EARTH_RADIUS_M);
+      expect(position.distanceTo(t.camera.position)).toBeLessThan(2_000_000);
     });
 
     it('replaces the text of a mark on the same target', async () => {

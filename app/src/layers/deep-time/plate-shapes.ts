@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { EYE_LIFT, FAR_LIGHT_GLSL } from '../../render/eye-lift';
 import type { PlateFill, PlateModel, PlateSet } from './plates-data';
 import { writePlateQuaternions } from './plates-data';
 
@@ -40,6 +41,8 @@ const TURN_GLSL = `
 
 const LINE_VERTEX_SHADER = `
   ${TURN_GLSL}
+  ${FAR_LIGHT_GLSL}
+  varying float vFarLight;
   attribute vec3 aStart;
   attribute vec3 aEnd;
   uniform vec2 uResolution;
@@ -51,6 +54,7 @@ const LINE_VERTEX_SHADER = `
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
+    vFarLight = farLight((modelMatrix * vec4(placed(position.y < 0.5 ? aStart : aEnd), 1.0)).xyz);
     vec4 a = modelViewMatrix * vec4(placed(aStart), 1.0);
     vec4 b = modelViewMatrix * vec4(placed(aEnd), 1.0);
     if (a.z > NEAR_Z && b.z > NEAR_Z) {
@@ -77,8 +81,9 @@ const LINE_VERTEX_SHADER = `
 const LINE_FRAGMENT_SHADER = `
   uniform vec3 uColor;
   uniform float uOpacity;
+  varying float vFarLight;
   void main() {
-    gl_FragColor = vec4(uColor, uOpacity);
+    gl_FragColor = vec4(uColor, uOpacity * vFarLight);
   }
 `;
 
@@ -101,24 +106,32 @@ const FILL_VERTEX_SHADER = `
  * matter, but the one under the viewer's feet would cover the whole
  * downward view. Every ray from the surface leaves the sphere at one far
  * point, a known distance off; a fragment well short of that is the near
- * ground seen from underneath, and is dropped.
+ * ground, and is clear.
+ *
+ * From a raised eye a ray also comes in through the near side, and the two
+ * distances add up to `both`: a fragment short of half that is the near
+ * ground, now the map being looked at. It fills in as the far side fades.
  *
  * The model's blocks overlap in places, and tinted twice they would show
  * as darker patches. All fragments are written at one depth with a
- * less-than test, so each pixel takes the tint once. Nothing else in the
- * scene tests depth, so this disturbs nothing.
+ * less-than test, the near side in front, so each pixel takes each side's
+ * tint once. Nothing else in the scene tests depth, so this disturbs nothing.
  */
 const FILL_FRAGMENT_SHADER = `
   uniform vec3 uColor;
   uniform float uOpacity;
+  uniform float uNearClear;
+  uniform float uFarLight;
   varying vec3 vWorld;
   void main() {
     vec3 toFragment = vWorld - cameraPosition;
     float range = length(toFragment);
-    float farSide = -2.0 * dot(cameraPosition, toFragment / range);
-    if (range < 0.75 * farSide) discard;
-    gl_FragDepth = 0.5;
-    gl_FragColor = vec4(uColor, uOpacity);
+    float both = -2.0 * dot(cameraPosition, toFragment / range);
+    bool near = range < mix(0.5, 0.75, uNearClear) * both;
+    float light = near ? 1.0 - uNearClear : uFarLight;
+    if (light < 0.004) discard;
+    gl_FragDepth = near ? 0.25 : 0.5;
+    gl_FragColor = vec4(uColor, uOpacity * light);
   }
 `;
 
@@ -143,6 +156,9 @@ interface SharedUniforms {
   readonly uAge: { value: number };
   readonly uRadius: { value: number };
   readonly uResolution: { value: THREE.Vector2 };
+  readonly uNearClear: { value: number };
+  /** This map's own, not EYE_LIFT's: see setFarLight. */
+  readonly uFarLight: { value: number };
 }
 
 /**
@@ -215,6 +231,8 @@ export class PlateShapes {
       uAge: { value: 0 },
       uRadius: { value: EARTH_RADIUS_M },
       uResolution: { value: new THREE.Vector2(1, 1) },
+      uNearClear: EYE_LIFT.uNearClear,
+      uFarLight: { value: 1 },
     };
     this.disposables.push(this.texture);
     this.group.name = 'deep-time-plates';
@@ -307,6 +325,14 @@ export class PlateShapes {
     writePlateQuaternions(this.model, ageMa, this.rotations);
     this.texture.needsUpdate = true;
     this.shared.uAge.value = ageMa;
+  }
+
+  /**
+   * The light the far side keeps. This map stands in for today's surface, which is usually switched off with it on, so
+   * the far side steps back as it would behind that surface, not as EYE_LIFT has it for the surface that is drawn.
+   */
+  setFarLight(light: number): void {
+    this.shared.uFarLight.value = light;
   }
 
   /** Line widths are in CSS pixels, so the shader needs the CSS viewport size (one eye's in stereo). */

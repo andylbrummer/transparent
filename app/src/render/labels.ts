@@ -100,7 +100,7 @@ export const MAX_VISIBLE_LABELS = 48;
 export const WIDE_VISIBLE_LABELS = 22;
 
 /** Eye height in metres from which the names on the ground in plain sight are placed first (inPlacingOrder). */
-const NEAR_SIDE_FIRST_M = 2_000;
+export const NEAR_SIDE_FIRST_M = 2_000;
 /** Names nearer the centre than this are inside the Earth - a slab, the core - and the subject, not the far side. */
 const SURFACE_NAME_MIN_RADIUS_M = EARTH_RADIUS_M - 1_000;
 export const WIDE_VISIBLE_SKY_LABELS = 16;

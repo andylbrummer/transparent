@@ -20,6 +20,7 @@
 
 import * as THREE from 'three';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
+import { farLight } from '../../render/eye-lift';
 import { LABEL_KIND_ORDER, type LabelGroup } from '../../render/labels';
 import { RENDER_ORDER } from '../../render/order';
 import type { FrameState, LayerContext, LayerInstance, LayerParamValues } from '../types';
@@ -191,6 +192,8 @@ const HERE_LABEL_RANK = LABEL_KIND_ORDER.indexOf('country') - 0.6;
 interface MovingLabel {
   readonly position: THREE.Vector3;
   readonly group: LabelGroup;
+  /** Due at the age shown. */
+  wanted: boolean;
   shown: boolean;
 }
 
@@ -222,7 +225,7 @@ export async function createContinentsLayer(context: LayerContext): Promise<Laye
     const position = new THREE.Vector3();
     const group = context.addLabels({ rank, style, frame: 'earth', labels: [{ text, priority: 0, position }] });
     group.setVisible(false);
-    return { position, group, shown: false };
+    return { position, group, wanted: false, shown: false };
   };
   const blockLabels = model.header.blocks.map((block) => ({ block, label: moving(block.name, BLOCK_LABEL_RANK, { fontPx: 12, color: '#ffd98a', italic: true, bold: true }) }));
   const assemblyLabels = ASSEMBLIES.map((assembly) => ({
@@ -258,6 +261,7 @@ export async function createContinentsLayer(context: LayerContext): Promise<Laye
     if (typeof values.playing === 'boolean') control.setPlaying(values.playing);
   }
 
+  const scratch = new THREE.Vector3();
   let visible = false;
   let age = Number.NaN;
   let crust: CrustUnderfoot | null = null;
@@ -265,11 +269,22 @@ export async function createContinentsLayer(context: LayerContext): Promise<Laye
   let groundLat = Number.NaN;
   const direction = [0, 0, 0];
 
-  const show = (label: MovingLabel, on: boolean): void => {
+  /** Whether the far side of the Earth has all but faded behind this map. */
+  let farSideGone = false;
+  const settle = (label: MovingLabel, eye: THREE.Vector3): void => {
+    // On the far side the line of sight is on its way out of the Earth, as eye-lift.ts FAR_LIGHT_GLSL has it.
+    const on = label.wanted && !(farSideGone && label.position.dot(scratch.subVectors(label.position, eye)) > 0);
     if (label.shown !== on) {
       label.shown = on;
       label.group.setVisible(on);
     }
+  };
+  /** Whether the name is due at this age. One that is not goes now; one that is, the next frame shows if the eye can see it. */
+  const show = (label: MovingLabel, on: boolean): void => {
+    label.wanted = on;
+    if (on || !label.shown) return;
+    label.shown = false;
+    label.group.setVisible(false);
   };
 
   const followGround = (): boolean => {
@@ -334,6 +349,13 @@ export async function createContinentsLayer(context: LayerContext): Promise<Laye
     update(frame: FrameState) {
       control.tick(frame.deltaMs);
       if (followGround()) apply(true);
+      const eye = frame.camera.position;
+      const light = farLight(eye.length() - EARTH_RADIUS_M, 1);
+      shapes.setFarLight(light);
+      farSideGone = light < 0.05;
+      for (const { label } of blockLabels) settle(label, eye);
+      for (const { label } of assemblyLabels) settle(label, eye);
+      settle(here, eye);
     },
     setResolution(widthCss, heightCss) {
       shapes.setResolution(widthCss, heightCss);
