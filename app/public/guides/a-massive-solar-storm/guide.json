@@ -1,0 +1,936 @@
+{
+  "$schema": "../guide.schema.json",
+  "formatVersion": 1,
+  "id": "a-massive-solar-storm",
+  "title": "A massive solar storm",
+  "summary": "What the Sun can throw at us: the flare of 1859 as it was seen, a great flare in every light, the cloud behind it, and what happens to the Earth’s shield, its skies and its wires. About five minutes.",
+  "language": "en",
+  "topics": [
+    "sun",
+    "near-space"
+  ],
+  "authors": [
+    {
+      "name": "Transparent Earth contributors",
+      "url": "https://github.com/andylbrummer/transparent"
+    }
+  ],
+  "licence": "CC BY 4.0",
+  "credits": [
+    {
+      "what": "Script",
+      "source": "Transparent Earth contributors",
+      "licence": "CC BY 4.0",
+      "url": "https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/a-massive-solar-storm.md"
+    },
+    {
+      "what": "Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie)",
+      "source": "Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)",
+      "licence": "MIT (voice model); recording CC BY 4.0",
+      "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high"
+    },
+    {
+      "what": "Carrington’s flare, and the odds of another",
+      "source": "Cliver, E.W. et al. (2022), Extreme solar events, Living Reviews in Solar Physics 19, 2",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1007/s41116-022-00033-8"
+    },
+    {
+      "what": "Time of the flare",
+      "source": "González-Esparza, J.A. & Cuevas-Cardona, M.C. (2018), Space Weather 16",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2017SW001789"
+    },
+    {
+      "what": "Strength of the flare of 1859",
+      "source": "Hayakawa, H. et al. (2023), Astrophysical Journal Letters 954, L3",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.3847/2041-8213/acd853"
+    },
+    {
+      "what": "Travel time and strength of the cloud of 1859",
+      "source": "Tsurutani, B.T. et al. (2003), The extreme magnetic storm of 1–2 September 1859, J. Geophys. Res. 108, 1268",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2002JA009504"
+    },
+    {
+      "what": "Aurora in Havana, Mexico City and Santiago",
+      "source": "Hayakawa, H. et al. (2018), Astrophysical Journal 869, 57",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.3847/1538-4357/aae47c"
+    },
+    {
+      "what": "Telegraphs",
+      "source": "Green, J.L. & Boardsen, S. (2006), Duration and extent of the great auroral storm of 1859, Advances in Space Research 38, 130–135",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1016/j.asr.2005.08.054"
+    },
+    {
+      "what": "The flare of 9 May 2024: its class and times",
+      "source": "NOAA event list, by way of NASA GSFC",
+      "licence": "public domain",
+      "url": "https://hesperia.gsfc.nasa.gov/goes/goes_event_listings/goes_xray_event_list_2024.txt"
+    },
+    {
+      "what": "The storm of May 2024",
+      "source": "NASA Scientific Visualization Studio, What Happened During the Biggest Geomagnetic Storm in Over 20 Years",
+      "licence": "facts from the source",
+      "url": "https://svs.gsfc.nasa.gov/14835/"
+    },
+    {
+      "what": "Quebec, 1989",
+      "source": "Boteler, D.H. (2019), A 21st century view of the March 1989 magnetic storm, Space Weather 17",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2019SW002278"
+    },
+    {
+      "what": "Push on the ground in 1989",
+      "source": "Love, J.J. et al. (2022), Space Weather 20, e2021SW003030",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2021SW003030"
+    },
+    {
+      "what": "The cloud of July 2012",
+      "source": "Baker, D.N. et al. (2013), A major solar eruptive event in July 2012, Space Weather 11, 585–591",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1002/swe.20097"
+    },
+    {
+      "what": "Odds of a storm like that of 1859",
+      "source": "Riley, P. (2012), On the probability of occurrence of extreme space weather events, Space Weather 10, S02012",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1029/2011SW000734"
+    },
+    {
+      "what": "Dispute over blackouts",
+      "source": "Oughton, E.J. et al. (2017), Space Weather 15, 65–83",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1002/2016SW001491"
+    },
+    {
+      "what": "Radiation and the ground",
+      "source": "NASA Science, Solar Storms and Flares",
+      "licence": "facts from the source",
+      "url": "https://science.nasa.gov/sun/solar-storms-and-flares/"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "the-flash",
+      "title": "The flash",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "1859-09-01T11:15:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "body",
+            "body": "sun"
+          },
+          "fovDeg": 40
+        }
+      },
+      "steps": [
+        {
+          "id": "the-flash",
+          "narration": {
+            "audio": "audio/01-the-flash.m4a",
+            "captions": "audio/01-the-flash.vtt"
+          },
+          "cues": [
+            {
+              "at": 7.89,
+              "do": "look",
+              "target": {
+                "kind": "body",
+                "body": "sun"
+              },
+              "fovDeg": 1.2
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-flare",
+      "title": "The flare",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "storm-sun-2024"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2024-05-09T09:13:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 121.06,
+            "altDeg": 43.057
+          },
+          "fovDeg": 1.12
+        }
+      },
+      "steps": [
+        {
+          "id": "in-every-light",
+          "narration": {
+            "audio": "audio/02-in-every-light.m4a",
+            "captions": "audio/02-in-every-light.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "white"
+                }
+              }
+            },
+            {
+              "at": 12.32,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "magnetic"
+                }
+              }
+            },
+            {
+              "at": 18.27,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "1700"
+                }
+              }
+            },
+            {
+              "at": 20.07,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "304"
+                }
+              }
+            },
+            {
+              "at": 21.33,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "171"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        },
+        {
+          "id": "the-flare",
+          "narration": {
+            "audio": "audio/03-the-flare.m4a",
+            "captions": "audio/03-the-flare.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-0916"
+                }
+              }
+            },
+            {
+              "at": 4.35,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-0845"
+                }
+              }
+            },
+            {
+              "at": 7.19,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-0905"
+                }
+              }
+            },
+            {
+              "at": 8.79,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-0916"
+                }
+              }
+            },
+            {
+              "at": 11.96,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-0946"
+                }
+              }
+            },
+            {
+              "at": 13.36,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-1005"
+                }
+              }
+            },
+            {
+              "at": 16.09,
+              "do": "layers",
+              "on": [
+                "storm-sun-2024"
+              ],
+              "params": {
+                "storm-sun-2024": {
+                  "picture": "flare-0916"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-cloud",
+      "title": "The cloud",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "storm-cloud-2024"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2024-05-09T11:18:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "body",
+            "body": "sun"
+          },
+          "fovDeg": 16
+        }
+      },
+      "steps": [
+        {
+          "id": "the-cloud",
+          "narration": {
+            "audio": "audio/04-the-cloud.m4a",
+            "captions": "audio/04-the-cloud.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "0942"
+                }
+              }
+            },
+            {
+              "at": 10.97,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1006"
+                }
+              }
+            },
+            {
+              "at": 12.37,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1030"
+                }
+              }
+            },
+            {
+              "at": 13.76,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1054"
+                }
+              }
+            },
+            {
+              "at": 15.16,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1118"
+                }
+              }
+            },
+            {
+              "at": 16.55,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1142"
+                }
+              }
+            },
+            {
+              "at": 17.95,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1230"
+                }
+              }
+            },
+            {
+              "at": 19.34,
+              "do": "layers",
+              "on": [
+                "storm-cloud-2024"
+              ],
+              "params": {
+                "storm-cloud-2024": {
+                  "frame": "1330"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-shield",
+      "title": "The shield",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "storm-shield",
+          "stars",
+          "sun",
+          "sky-below-horizon"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 0,
+          "lon": 14,
+          "name": "The equator, at dusk"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2024-05-10T17:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 288,
+            "altDeg": -14
+          },
+          "fovDeg": 75
+        }
+      },
+      "steps": [
+        {
+          "id": "the-shield",
+          "narration": {
+            "audio": "audio/05-the-shield.m4a",
+            "captions": "audio/05-the-shield.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "storm-shield"
+              ],
+              "params": {
+                "storm-shield": {
+                  "storm": "quiet"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        },
+        {
+          "id": "the-shield-gives",
+          "narration": {
+            "audio": "audio/06-the-shield-gives.m4a",
+            "captions": "audio/06-the-shield-gives.vtt"
+          },
+          "cues": [
+            {
+              "at": 0,
+              "do": "layers",
+              "on": [
+                "storm-shield"
+              ],
+              "params": {
+                "storm-shield": {
+                  "storm": "may-2024"
+                }
+              }
+            },
+            {
+              "at": 0.1,
+              "do": "time",
+              "to": "2024-05-10T16:50:00Z",
+              "rate": 600,
+              "until": "2024-05-10T18:10:00Z"
+            },
+            {
+              "at": 8.49,
+              "do": "stand",
+              "place": {
+                "kind": "at",
+                "lat": 0,
+                "lon": 120,
+                "name": "The equator, at dusk"
+              }
+            },
+            {
+              "at": 8.49,
+              "do": "time",
+              "to": "2024-05-11T10:00:00Z",
+              "rate": 0
+            },
+            {
+              "at": 15.98,
+              "do": "stand",
+              "place": {
+                "kind": "at",
+                "lat": 0,
+                "lon": -165,
+                "name": "The equator, at dusk"
+              }
+            },
+            {
+              "at": 15.98,
+              "do": "time",
+              "to": "1859-09-02T05:00:00Z",
+              "rate": 0
+            },
+            {
+              "at": 15.98,
+              "do": "look",
+              "target": {
+                "kind": "horizon",
+                "azDeg": 278,
+                "altDeg": -14
+              },
+              "fovDeg": 75
+            },
+            {
+              "at": 20.01,
+              "do": "layers",
+              "on": [
+                "storm-shield"
+              ],
+              "params": {
+                "storm-shield": {
+                  "storm": "september-1859"
+                }
+              }
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-night-of-1859",
+      "title": "The night of 1859",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 2,
+          "lon": -84,
+          "name": "Between the Americas"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "1859-09-02T07:45:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 90
+        }
+      },
+      "steps": [
+        {
+          "id": "the-night-of-1859",
+          "narration": {
+            "audio": "audio/07-the-night-of-1859.m4a",
+            "captions": "audio/07-the-night-of-1859.vtt"
+          },
+          "cues": [
+            {
+              "at": 3.84,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 23.12,
+                "lon": -82.37,
+                "name": "Havana"
+              },
+              "text": "Havana"
+            },
+            {
+              "at": 8.04,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 19.43,
+                "lon": -99.13,
+                "name": "Mexico City"
+              },
+              "text": "Mexico City"
+            },
+            {
+              "at": 11.34,
+              "do": "stand",
+              "place": {
+                "kind": "at",
+                "lat": -40,
+                "lon": -78,
+                "name": "South America"
+              }
+            },
+            {
+              "at": 11.34,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": -33.47,
+                "lon": -70.67,
+                "name": "Santiago"
+              },
+              "text": "Santiago"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-night-of-2024",
+      "title": "The night of 2024",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political",
+          "storm-aurora-2024"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 36,
+          "lon": -96,
+          "name": "North America"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2024-05-11T01:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 80
+        }
+      },
+      "steps": [
+        {
+          "id": "the-night-of-2024",
+          "narration": {
+            "audio": "audio/08-the-night-of-2024.m4a",
+            "captions": "audio/08-the-night-of-2024.vtt"
+          },
+          "cues": [
+            {
+              "at": 4.19,
+              "do": "time",
+              "to": "2024-05-11T01:00:00Z",
+              "rate": 2400,
+              "until": "2024-05-11T07:00:00Z"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-wires",
+      "title": "The wires",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 40,
+          "lon": -88,
+          "name": "North America"
+        },
+        "heightM": 2500000,
+        "time": {
+          "to": "1989-03-13T07:43:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 80
+        }
+      },
+      "steps": [
+        {
+          "id": "the-wires",
+          "narration": {
+            "audio": "audio/09-the-wires.m4a",
+            "captions": "audio/09-the-wires.vtt"
+          },
+          "cues": [
+            {
+              "at": 9.28,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 46.8,
+                "lon": -71.2,
+                "name": "Quebec"
+              },
+              "text": "Quebec"
+            },
+            {
+              "at": 21.18,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 45.3,
+                "lon": -69.2,
+                "name": "Maine"
+              },
+              "text": "Maine"
+            },
+            {
+              "at": 23.18,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 44.2,
+                "lon": -114.5,
+                "name": "Idaho"
+              },
+              "text": "Idaho"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-miss",
+      "title": "The one that missed",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "ecliptic",
+          "planets"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2012-07-23T12:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "body",
+            "body": "sun"
+          },
+          "fovDeg": 60
+        }
+      },
+      "steps": [
+        {
+          "id": "the-one-that-missed",
+          "narration": {
+            "audio": "audio/10-the-one-that-missed.m4a",
+            "captions": "audio/10-the-one-that-missed.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "the-next-one",
+      "title": "The next one",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 20,
+          "lon": 10,
+          "name": "Africa and Europe"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2026-12-20T17:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 90
+        }
+      },
+      "steps": [
+        {
+          "id": "the-next-one",
+          "narration": {
+            "audio": "audio/11-the-next-one.m4a",
+            "captions": "audio/11-the-next-one.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    }
+  ]
+}

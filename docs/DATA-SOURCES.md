@@ -418,6 +418,22 @@ files and can be removed without touching other layers.
 |  |  | Season of the impact; share of species lost | [During, M.A.D. et al. (2022), The Mesozoic terminated in boreal spring, Nature 603, 91–94](https://doi.org/10.1038/s41586-022-04446-1) | facts from the literature |
 |  |  | Tsunami model quoted | [Range, M.M. et al. (2022), The Chicxulub Impact Produced a Powerful Global Tsunami, AGU Advances 3, e2021AV000627](https://doi.org/10.1029/2021AV000627) | facts from the literature |
 |  |  | Iridium at Gubbio and Stevns Klint | [Alvarez, L.W., Alvarez, W., Asaro, F. & Michel, H.V. (1980), Extraterrestrial cause for the Cretaceous–Tertiary extinction, Science 208, 1095–1108](https://doi.org/10.1126/science.208.4448.1095) | facts from the literature |
+| A massive solar storm (`a-massive-solar-storm`) | CC BY 4.0 | Script | [Transparent Earth contributors](https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/a-massive-solar-storm.md) | CC BY 4.0 |
+|  |  | Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie) | [Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high) | MIT (voice model); recording CC BY 4.0 |
+|  |  | Carrington’s flare, and the odds of another | [Cliver, E.W. et al. (2022), Extreme solar events, Living Reviews in Solar Physics 19, 2](https://doi.org/10.1007/s41116-022-00033-8) | facts from the literature |
+|  |  | Time of the flare | [González-Esparza, J.A. & Cuevas-Cardona, M.C. (2018), Space Weather 16](https://doi.org/10.1029/2017SW001789) | facts from the literature |
+|  |  | Strength of the flare of 1859 | [Hayakawa, H. et al. (2023), Astrophysical Journal Letters 954, L3](https://doi.org/10.3847/2041-8213/acd853) | facts from the literature |
+|  |  | Travel time and strength of the cloud of 1859 | [Tsurutani, B.T. et al. (2003), The extreme magnetic storm of 1–2 September 1859, J. Geophys. Res. 108, 1268](https://doi.org/10.1029/2002JA009504) | facts from the literature |
+|  |  | Aurora in Havana, Mexico City and Santiago | [Hayakawa, H. et al. (2018), Astrophysical Journal 869, 57](https://doi.org/10.3847/1538-4357/aae47c) | facts from the literature |
+|  |  | Telegraphs | [Green, J.L. & Boardsen, S. (2006), Duration and extent of the great auroral storm of 1859, Advances in Space Research 38, 130–135](https://doi.org/10.1016/j.asr.2005.08.054) | facts from the literature |
+|  |  | The flare of 9 May 2024: its class and times | [NOAA event list, by way of NASA GSFC](https://hesperia.gsfc.nasa.gov/goes/goes_event_listings/goes_xray_event_list_2024.txt) | public domain |
+|  |  | The storm of May 2024 | [NASA Scientific Visualization Studio, What Happened During the Biggest Geomagnetic Storm in Over 20 Years](https://svs.gsfc.nasa.gov/14835/) | facts from the source |
+|  |  | Quebec, 1989 | [Boteler, D.H. (2019), A 21st century view of the March 1989 magnetic storm, Space Weather 17](https://doi.org/10.1029/2019SW002278) | facts from the literature |
+|  |  | Push on the ground in 1989 | [Love, J.J. et al. (2022), Space Weather 20, e2021SW003030](https://doi.org/10.1029/2021SW003030) | facts from the literature |
+|  |  | The cloud of July 2012 | [Baker, D.N. et al. (2013), A major solar eruptive event in July 2012, Space Weather 11, 585–591](https://doi.org/10.1002/swe.20097) | facts from the literature |
+|  |  | Odds of a storm like that of 1859 | [Riley, P. (2012), On the probability of occurrence of extreme space weather events, Space Weather 10, S02012](https://doi.org/10.1029/2011SW000734) | facts from the literature |
+|  |  | Dispute over blackouts | [Oughton, E.J. et al. (2017), Space Weather 15, 65–83](https://doi.org/10.1002/2016SW001491) | facts from the literature |
+|  |  | Radiation and the ground | [NASA Science, Solar Storms and Flares](https://science.nasa.gov/sun/solar-storms-and-flares/) | facts from the source |
 
 ## Per-slice documents
 
