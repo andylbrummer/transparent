@@ -10,7 +10,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: media-src 'self' blob: https://media.transparent.sbdev.io
+  Content-Security-Policy: media-src 'self' blob: https://media.transparent.curvatureofthemind.com
 
 # Vite fingerprints everything under assets/, so it never changes in place.
 /assets/*

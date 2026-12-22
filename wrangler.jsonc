@@ -1,4 +1,4 @@
-// transparent.sbdev.io: the built app served as Workers static assets, and a
+// transparent.curvatureofthemind.com: the built app served as Workers static assets, and a
 // Worker (app/worker/index.ts) that answers the paths the app routes - the
 // root and one segment, /kilauea - with index.html, its link-preview tags
 // written for the view the link names. Cloudflare Workers Builds runs the

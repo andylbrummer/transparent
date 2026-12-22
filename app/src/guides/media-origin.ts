@@ -4,4 +4,4 @@
  * from outside its own origin. app/public/_headers names the same origin in its media-src policy; a test holds the two
  * together.
  */
-export const MEDIA_ORIGIN = 'https://media.transparent.sbdev.io';
+export const MEDIA_ORIGIN = 'https://media.transparent.curvatureofthemind.com';

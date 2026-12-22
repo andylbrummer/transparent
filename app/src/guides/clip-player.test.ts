@@ -9,7 +9,7 @@ import { silentWav } from './narration';
 const CREDIT = { what: 'Diagram', source: 'USGS', licence: 'public domain', url: 'https://www.usgs.gov/' };
 const IMAGE: Clip = { kind: 'image', src: 'images/prem.webp', alt: 'Rays through the mantle', caption: 'Waves bend at each boundary.', credit: CREDIT };
 const AUDIO: Clip = { kind: 'audio', src: 'audio/prem.m4a', captions: 'audio/prem.vtt', credit: CREDIT };
-const FILM = 'https://media.transparent.sbdev.io/guides/g/prem.0123abcd.mp4';
+const FILM = 'https://media.transparent.curvatureofthemind.com/guides/g/prem.0123abcd.mp4';
 const VIDEO: Clip = {
   kind: 'video',
   src: FILM,

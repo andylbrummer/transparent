@@ -60,7 +60,7 @@ Decisions:
   network. "Show stars" stays instant, free and offline-capable. Only an
   `unknown` goes to the AI, and only when the AI is on.
 - **A second Worker, not Worker code on the site.** `transparent-ai` at
-  `ai.transparent.sbdev.io` is its own Worker with its own `wrangler.jsonc`.
+  `ai.transparent.curvatureofthemind.com` is its own Worker with its own `wrangler.jsonc`.
   The site's Worker stays assets-only, so AGENTS.md's claim about it stays
   true and the site deploys with no secret. GitHub Pages can use the same
   service.
@@ -290,7 +290,7 @@ a count is exact under concurrency.
   BeagleTerm's secrets, and is in no file, no log and no
   chat. A deploy is verified by a 401 from `/v1/turn` with no token and a
   200 with one, never by printing anything.
-- **CORS** allows `https://transparent.sbdev.io` and
+- **CORS** allows `https://transparent.curvatureofthemind.com` and
   `https://andylbrummer.github.io` only.
 
 ### 5.7 On the site

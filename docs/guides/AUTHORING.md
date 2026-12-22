@@ -219,13 +219,13 @@ step. The validator checks it with the guides.
 ### Video
 
 A film is too large for the repository and for the site's 25 MiB file cap, so it lives on the media host,
-`https://media.transparent.sbdev.io`, under a name that carries its hash. Its captions and poster stay in the
+`https://media.transparent.curvatureofthemind.com`, under a name that carries its hash. Its captions and poster stay in the
 guide's folder. The file must be H.264 with AAC sound in an `.mp4`, at most 1080p either way up and 200 MiB.
 
 ```json
 "clip": {
   "kind": "video",
-  "src": "https://media.transparent.sbdev.io/guides/<id>/wave-paths.a0306900.mp4",
+  "src": "https://media.transparent.curvatureofthemind.com/guides/<id>/wave-paths.a0306900.mp4",
   "captions": "audio/wave-paths.vtt",
   "poster": "images/wave-paths-poster.webp",
   "video": { "bytes": 16898239, "sha256": "a0306900…", "durationS": 90.006, "width": 1280, "height": 720 },

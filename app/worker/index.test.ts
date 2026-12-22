@@ -18,10 +18,10 @@ describe('isViewPath', () => {
 
 describe('previewFor', () => {
   it('names a featured place by its title, with the eye height', () => {
-    const preview = previewFor(new URL('https://transparent.sbdev.io/kilauea?eye=-100&look=90,-5,75'));
+    const preview = previewFor(new URL('https://transparent.curvatureofthemind.com/kilauea?eye=-100&look=90,-5,75'));
     expect(preview?.title).toBe('Kīlauea · 100 km down · Transparent Earth');
     expect(preview?.description).toContain('from 100 km under Kīlauea');
-    expect(preview?.url).toBe('https://transparent.sbdev.io/kilauea?eye=-100&look=90,-5,75');
+    expect(preview?.url).toBe('https://transparent.curvatureofthemind.com/kilauea?eye=-100&look=90,-5,75');
   });
 
   it('names any other slug by its words, a coordinate place by its name, the root by the site', () => {

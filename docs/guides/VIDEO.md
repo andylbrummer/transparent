@@ -17,8 +17,8 @@ In the Cloudflare dashboard, R2 → Create bucket:
 ## 2. The domain
 
 Bucket → Settings → Custom Domains → Connect domain:
-`media.transparent.sbdev.io`. Cloudflare adds the DNS record in the
-`sbdev.io` zone. Leave the `r2.dev` public URL off; the guides only use the
+`media.transparent.curvatureofthemind.com`. Cloudflare adds the DNS record in the
+`curvatureofthemind.com` zone. Leave the `r2.dev` public URL off; the guides only use the
 custom domain, and `MEDIA_ORIGIN` (`app/src/guides/media-origin.ts`) names it.
 If the domain changes, change `MEDIA_ORIGIN` and `_headers` together; a test
 holds them equal.
@@ -30,7 +30,7 @@ Bucket → Settings → CORS policy:
 ```json
 [
   {
-    "AllowedOrigins": ["https://transparent.sbdev.io", "https://andylbrummer.github.io"],
+    "AllowedOrigins": ["https://transparent.curvatureofthemind.com", "https://andylbrummer.github.io"],
     "AllowedMethods": ["GET", "HEAD"],
     "AllowedHeaders": ["Range"],
     "ExposeHeaders": ["Content-Length", "Content-Range", "Accept-Ranges"],
@@ -58,7 +58,7 @@ Add the listener to the exposure table in the same commit as the first video
 
 | listener | posture | notes |
 |---|---|---|
-| `media.transparent.sbdev.io` (R2 bucket `transparent-media`) | `public` | static objects, GET/HEAD only, no auth by decision: it holds only published guide video |
+| `media.transparent.curvatureofthemind.com` (R2 bucket `transparent-media`) | `public` | static objects, GET/HEAD only, no auth by decision: it holds only published guide video |
 
 ## Uploading a video
 

@@ -33,7 +33,7 @@ const AUDIO_CLIP: Json = { kind: 'audio', src: 'audio/prem.m4a', captions: 'audi
 const SHA256 = 'a1b2c3d4'.padEnd(64, '5');
 const VIDEO_CLIP: Json = {
   kind: 'video',
-  src: 'https://media.transparent.sbdev.io/guides/down-through-the-earth/prem.a1b2c3d4.mp4',
+  src: 'https://media.transparent.curvatureofthemind.com/guides/down-through-the-earth/prem.a1b2c3d4.mp4',
   captions: 'video/prem.vtt',
   poster: 'images/prem-poster.webp',
   video: { bytes: 18234567, sha256: SHA256, durationS: 94, width: 1280, height: 720 },
@@ -158,12 +158,12 @@ describe('the guide schema', () => {
     [
       'a video on another host',
       `${HOTSPOT}/clip`,
-      (g) => (step(g).hotspots = [hotspot({ ...VIDEO_CLIP, src: 'https://media.transparentXsbdev.io/media/prem.a1b2c3d4.mp4' })]),
+      (g) => (step(g).hotspots = [hotspot({ ...VIDEO_CLIP, src: 'https://media.transparentXcurvatureofthemind.com/media/prem.a1b2c3d4.mp4' })]),
     ],
     [
       'a video not named by its hash',
       `${HOTSPOT}/clip`,
-      (g) => (step(g).hotspots = [hotspot({ ...VIDEO_CLIP, src: 'https://media.transparent.sbdev.io/media/prem.mp4' })]),
+      (g) => (step(g).hotspots = [hotspot({ ...VIDEO_CLIP, src: 'https://media.transparent.curvatureofthemind.com/media/prem.mp4' })]),
     ],
     ['a video over 200 MiB', `${HOTSPOT}/clip`, (g) => (step(g).hotspots = [videoWith({ bytes: 200 * 1024 * 1024 + 1 })])],
     ['a video wider than 1080p', `${HOTSPOT}/clip`, (g) => (step(g).hotspots = [videoWith({ width: 2560, height: 1440 })])],

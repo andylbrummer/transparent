@@ -806,11 +806,11 @@ says what the captions say. Whether a video on R2 matches its declared hash
 ### 10.1 Hosting
 
 - Bucket `transparent-media`, public through the custom domain
-  `media.transparent.sbdev.io`. R2 answers range requests.
+  `media.transparent.curvatureofthemind.com`. R2 answers range requests.
 - Objects are named by content: `guides/<id>/<name>.<first 8 of sha256>.mp4`.
   A changed video is a new name, so objects are cached for a year and never
   purged.
-- The bucket's CORS allows `GET` and `HEAD` from `https://transparent.sbdev.io`
+- The bucket's CORS allows `GET` and `HEAD` from `https://transparent.curvatureofthemind.com`
   and `https://andylbrummer.github.io`. Video used as a WebGL texture needs
   it (§8.4).
 - Upload: `beaglectl secret run CLOUDFLARE_API_TOKEN -- npx wrangler r2 object put …`, wrapped in
@@ -833,7 +833,7 @@ commit that creates the bucket:
 
 | listener | posture | notes |
 |---|---|---|
-| `media.transparent.sbdev.io` (R2 bucket `transparent-media`) | `public` | static objects, GET/HEAD only, no auth by decision: it holds only published guide video |
+| `media.transparent.curvatureofthemind.com` (R2 bucket `transparent-media`) | `public` | static objects, GET/HEAD only, no auth by decision: it holds only published guide video |
 
 R2 serves objects. There is no Worker code, no route to authenticate and no
 request body. The caps are Cloudflare's.
@@ -851,7 +851,7 @@ breaks a layer with no message. This design adds only what video needs:
 
 ```
 /*
-  Content-Security-Policy: media-src 'self' https://media.transparent.sbdev.io
+  Content-Security-Policy: media-src 'self' https://media.transparent.curvatureofthemind.com
 ```
 
 A policy with one directive restricts only that directive. Audio and video
@@ -862,7 +862,7 @@ policy closes it (Q6).
 Two limits:
 
 - **GitHub Pages ignores `_headers`.** The policy applies on
-  `transparent.sbdev.io` only. On the Pages site media loads from anywhere
+  `transparent.curvatureofthemind.com` only. On the Pages site media loads from anywhere
   the code asks. The code asks only for the one origin.
 - The media origin is written twice: in `_headers` and in the app as
   `MEDIA_ORIGIN`. A test reads `_headers` and fails if the two differ.

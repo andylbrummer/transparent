@@ -1,5 +1,5 @@
 /**
- * transparent.sbdev.io's Worker: every page of the app is the one index.html, and a link to a view previews as
+ * transparent.curvatureofthemind.com's Worker: every page of the app is the one index.html, and a link to a view previews as
  * that view. A path the app routes (view/view-link.ts) - the root or one segment, /kilauea, /far-side,
  * /@19.42,-155.29 - is answered with index.html, its title, description and preview tags written for the view the
  * link names: "Kīlauea · 100 km down · Transparent Earth". Everything else is the static file, as before.

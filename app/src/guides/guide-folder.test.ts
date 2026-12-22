@@ -282,7 +282,7 @@ describe('guidesProblems on clips', () => {
   const CLIP = '/chapters/0/steps/0/hotspots';
   const VIDEO = {
     kind: 'video',
-    src: `https://media.transparent.sbdev.io/guides/${ID}/prem.a1b2c3d4.mp4`,
+    src: `https://media.transparent.curvatureofthemind.com/guides/${ID}/prem.a1b2c3d4.mp4`,
     captions: 'video/prem.vtt',
     poster: 'images/poster.webp',
     video: { bytes: 1000, sha256: 'a1b2c3d4'.padEnd(64, '0'), durationS: 6, width: 1280, height: 720 },

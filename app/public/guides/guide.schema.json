@@ -1637,7 +1637,7 @@
                                   },
                                   "src": {
                                     "type": "string",
-                                    "pattern": "^https://media\\.transparent\\.sbdev\\.io/(guides/[a-z0-9-]+|media)/[a-z0-9-]+\\.[0-9a-f]{8}\\.mp4$",
+                                    "pattern": "^https://media\\.transparent\\.curvatureofthemind\\.com/(guides/[a-z0-9-]+|media)/[a-z0-9-]+\\.[0-9a-f]{8}\\.mp4$",
                                     "description": "An .mp4 on the media host, as npm run guides:put-video prints it."
                                   },
                                   "captions": {
@@ -2719,7 +2719,7 @@
                                   },
                                   "src": {
                                     "type": "string",
-                                    "pattern": "^https://media\\.transparent\\.sbdev\\.io/(guides/[a-z0-9-]+|media)/[a-z0-9-]+\\.[0-9a-f]{8}\\.mp4$",
+                                    "pattern": "^https://media\\.transparent\\.curvatureofthemind\\.com/(guides/[a-z0-9-]+|media)/[a-z0-9-]+\\.[0-9a-f]{8}\\.mp4$",
                                     "description": "An .mp4 on the media host, as npm run guides:put-video prints it."
                                   },
                                   "captions": {

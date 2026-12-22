@@ -54,7 +54,7 @@ const video = (folder: string, named = 'a1b2c3d4', width = 1280, height = 720): 
   anchor: DOWN,
   clip: {
     kind: 'video',
-    src: `https://media.transparent.sbdev.io/${folder}/prem.${named}.mp4`,
+    src: `https://media.transparent.curvatureofthemind.com/${folder}/prem.${named}.mp4`,
     captions: 'video/prem.vtt',
     poster: 'images/prem-poster.webp',
     video: { bytes: 1000, sha256: 'a1b2c3d4'.padEnd(64, '0'), durationS: 30, width, height },
@@ -68,7 +68,7 @@ describe('hotspotsProblems', () => {
   });
 
   it.each<[string, Json, string, string]>([
-    ['in a guide folder', video('guides/down-through-the-earth'), '/hotspots/0/clip/src', 'is not in https://media.transparent.sbdev.io/media/'],
+    ['in a guide folder', video('guides/down-through-the-earth'), '/hotspots/0/clip/src', 'is not in https://media.transparent.curvatureofthemind.com/media/'],
     ['named for another hash', video('media', 'ffffffff'), '/hotspots/0/clip/src', 'is named for a hash that starts ffffffff, not a1b2c3d4'],
     ['over 1080p, standing up', video('media', 'a1b2c3d4', 1440, 1920), '/hotspots/0/clip/video', '1440 × 1920 is over 1080p'],
   ])('refuses a video %s', (_, hotspot, path, reason) => {
@@ -176,7 +176,7 @@ describe('guideProblems', () => {
       'a video in another guide\'s folder',
       (g) => (steps(g)[0].hotspots = [video('guides/another-guide')]),
       `${STEP}/hotspots/0/clip/src`,
-      `https://media.transparent.sbdev.io/guides/another-guide/prem.a1b2c3d4.mp4 is not in https://media.transparent.sbdev.io/guides/${EXAMPLE_GUIDE.id}/`,
+      `https://media.transparent.curvatureofthemind.com/guides/another-guide/prem.a1b2c3d4.mp4 is not in https://media.transparent.curvatureofthemind.com/guides/${EXAMPLE_GUIDE.id}/`,
     ],
     [
       'a clip of a hotspot the guide does not have',

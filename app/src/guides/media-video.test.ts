@@ -89,14 +89,14 @@ describe('guides:put-video', () => {
       },
     ]);
     expect(JSON.parse(t.out.join('\n'))).toEqual({
-      src: `https://media.transparent.sbdev.io/${key}`,
+      src: `https://media.transparent.curvatureofthemind.com/${key}`,
       video: { bytes: mp4().length, sha256: SHA, durationS: 94, width: 1280, height: 720 },
     });
   });
 
   it('puts a media layer film under media/', () => {
     const t = put(['media', 'quake.mp4'], BUCKET);
-    expect((JSON.parse(t.out.join('\n')) as { src: string }).src).toBe(`https://media.transparent.sbdev.io/media/quake.${SHA.slice(0, 8)}.mp4`);
+    expect((JSON.parse(t.out.join('\n')) as { src: string }).src).toBe(`https://media.transparent.curvatureofthemind.com/media/quake.${SHA.slice(0, 8)}.mp4`);
   });
 
   it('prints the block and uploads nothing on a dry run, which needs no bucket', () => {
@@ -129,7 +129,7 @@ describe('guides:put-video', () => {
   });
 });
 
-const FILM = `https://media.transparent.sbdev.io/media/quake.${SHA.slice(0, 8)}.mp4`;
+const FILM = `https://media.transparent.curvatureofthemind.com/media/quake.${SHA.slice(0, 8)}.mp4`;
 const declared = (sha256 = SHA, bytes = mp4().length): DeclaredVideo => ({
   where: 'media/hotspots.json /hotspots/0/clip',
   clip: {
@@ -167,7 +167,7 @@ describe('guides:check-media', () => {
     ['a film that is not there', declared(), host({}, 404), 'HEAD answered 404'],
     ['a length other than declared', declared(SHA, 12), host(), `${mp4().length} bytes served, 12 declared`],
     ['a film served as another type', declared(), host({ 'content-type': 'application/octet-stream' }), 'served as application/octet-stream, not video/mp4'],
-    ['a host with no CORS for the site', declared(), host({ 'access-control-allow-origin': 'https://example.org' }), 'CORS does not allow https://transparent.sbdev.io'],
+    ['a host with no CORS for the site', declared(), host({ 'access-control-allow-origin': 'https://example.org' }), 'CORS does not allow https://transparent.curvatureofthemind.com'],
     ['bytes that hash to something else', declared('f'.repeat(64)), host(), `its sha256 is ${SHA}, not the declared ${'f'.repeat(64)}`],
   ])('reports %s', async (_, video, h, reason) => {
     const problems = await checkMedia([video], h.fetch);

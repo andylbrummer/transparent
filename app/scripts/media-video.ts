@@ -24,7 +24,7 @@ export const BUCKET_VARIABLE = 'TRANSPARENT_MEDIA_BUCKET';
 /** Named by content, so cached for a year and never purged (spec/guides.md §10.1). */
 export const VIDEO_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 /** The sites whose pages play the video: the media host's CORS has to allow both. */
-export const SITE_ORIGINS = ['https://transparent.sbdev.io', 'https://andylbrummer.github.io'] as const;
+export const SITE_ORIGINS = ['https://transparent.curvatureofthemind.com', 'https://andylbrummer.github.io'] as const;
 
 type VideoClip = Extract<Clip, { kind: 'video' }>;
 
