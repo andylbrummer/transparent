@@ -39,9 +39,10 @@ commit `0d0bb71`.
   3,000 km, or take it straight down, to 1,000 km under the ground with the
   ground overhead as a ceiling (`ui/height-control.ts`, decided 2026-12-20
   and 2026-12-21): from 1.5 m the land for hundreds of kilometres lies in the
-  few pixels under the horizon. A guide is still written for someone on the
-  ground: borrowing the view brings the eye back to the ground at once, and
-  ending the borrow sends it back. The viewer may also stand at any baked
+  few pixels under the horizon. A guide starts on the ground: borrowing the
+  view brings the eye back to it at once, and ending the borrow sends it back.
+  A guide may raise or sink the eye itself, with a scene's `heightM` or a
+  `height` cue (decided 2026-12-22, for the walkthroughs of extreme events). The viewer may also stand at any baked
   name, or here or the far side, from Places (`ui/place-picker.ts`): a
   `stand` action, made in the dark like a guide's, with no flight between.
   The address bar follows the view (`view/view-route.ts`, decided
@@ -135,6 +136,8 @@ export type ViewAction =
   /** Named switches on or off; the rest stay. */
   | { readonly do: 'layers'; readonly on?: readonly string[]; readonly off?: readonly string[] }
   | { readonly do: 'stand'; readonly place: Place }
+  /** The eye straight up over the place, or down under it, in metres. */
+  | { readonly do: 'height'; readonly heightM: number }
   /**
    * The app clock. `to` is an ISO 8601 instant or 'now'. `rate` is simulated
    * seconds per real second: 1 is real time, 0 is frozen. With `until`, the

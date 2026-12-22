@@ -41,6 +41,7 @@ export function sceneView(scene: Scene): FoldedView {
     // A scene is the whole view, so one that says nothing of the place stands here, and one that says nothing of the
     // time is now.
     place: scene.place ?? HERE,
+    ...(scene.heightM === undefined ? {} : { heightM: scene.heightM }),
     time: scene.time ?? LIVE,
     look: scene.look,
     marks: [],

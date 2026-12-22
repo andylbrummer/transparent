@@ -20,7 +20,7 @@ import type { LayerPreset } from '../ui/presets';
 import { CAPTURE_DEG, FRAME_MARGIN, type SpyglassTarget } from '../ui/spyglass';
 import type { ActionOutcome, AimMode, AwaitedGaze, ClipControl, FoldedView, Located, Target, TargetUnresolved, TimeSetting, ViewAction, ViewBorrow, ViewControl } from './actions';
 import { easeAim, type Aim, type AimEase } from './aim-ease';
-import { GROUND_EYE_M, samePlace, type StandingPlace } from './standing-place';
+import { GROUND_EYE_M, MAX_EYE_M, MIN_EYE_M, samePlace, type StandingPlace } from './standing-place';
 import { horizonOf, loadBodyPositions, needsBodyPositions, targetDirection, targetKey, targetName, type LabelIndex, type LoadedLabels } from './targets';
 
 export interface ViewControlDeps {
@@ -323,7 +323,8 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
           const loaded = await bodiesLoaded();
           if (!loaded.ok) return loaded;
         }
-        const located = locate(action.target);
+        // From the height the eye is on its way to: a look beside a climb is aimed where the climb ends.
+        const located = locate(action.target, deps.standing.position(), deps.standing.heightTarget());
         if (!located.ok) return { ok: false, code: 'target-unresolved', message: located.message };
         const gaze = gazeOn(action.target, located, action.fovDeg);
         // The guide cannot turn someone holding the phone: the pointer shows them the way.
@@ -386,6 +387,22 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
           return { ok: true };
         });
       }
+      case 'height': {
+        const { heightM } = action;
+        const badHeight = heightOutOfRange(heightM);
+        if (badHeight) return badHeight;
+        if (heightM === deps.standing.heightTarget()) return { ok: true };
+        // With less motion the climb is a cut, in the dark, as a change of place is.
+        if (deps.prefersReducedMotion()) {
+          return inTheDark(() => {
+            deps.standing.setHeight(heightM);
+            return { ok: true };
+          });
+        }
+        // Seeing the ground fall away is the point, so it eases, and the narration runs on over it.
+        deps.standing.moveHeightTo(heightM);
+        return { ok: true };
+      }
       case 'clip': {
         if (action.hotspot === null) {
           deps.clips?.stop();
@@ -417,17 +434,20 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     if (view.place.kind === 'at' && !(Math.abs(view.place.lat) <= 90 && Math.abs(view.place.lon) <= 180)) {
       return { ok: false, code: 'bad-value', message: `no place at ${view.place.lat}, ${view.place.lon}` };
     }
+    const heightM = view.heightM ?? GROUND_EYE_M;
+    const badHeight = heightOutOfRange(heightM);
+    if (badHeight) return badHeight;
     const checkedTime = checkTime(view.time);
     if (!checkedTime.ok) return checkedTime;
     const time = withoutTimeLapse(checkedTime);
     // Found from where the view will stand, which is not yet where it stands.
     const destination = deps.standing.positionOf(view.place);
-    const located = locate(look.target, destination);
+    const located = locate(look.target, destination, heightM);
     if (!located.ok) return { ok: false, code: 'target-unresolved', message: located.message };
     const placed: { readonly target: Target; readonly text: string; readonly direction: THREE.Vector3 }[] = [];
     for (const mark of view.marks) {
       if (mark.text === '') return { ok: false, code: 'bad-value', message: 'mark text is empty' };
-      const found = locate(mark.target, destination);
+      const found = locate(mark.target, destination, heightM);
       if (!found.ok) return { ok: false, code: 'target-unresolved', message: found.message };
       placed.push({ target: mark.target, text: mark.text, direction: found.direction });
     }
@@ -441,6 +461,7 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     return inTheDark(async () => {
       // First, so the look and the marks below are found from there.
       if (!samePlace(view.place, deps.standing.place())) deps.standing.set(view.place);
+      deps.standing.setHeight(heightM);
       if (!(time.live && deps.clock.isLive())) applyTime(time);
       deps.layersPanel.showOnly(switches.on);
       const posed = aimMode() === 'pose';
@@ -509,6 +530,11 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     return null;
   }
 
+  function heightOutOfRange(heightM: number): Extract<ActionOutcome, { ok: false }> | null {
+    if (heightM >= MIN_EYE_M && heightM <= MAX_EYE_M) return null;
+    return { ok: false, code: 'bad-value', message: `no eye height ${heightM} m: it is from ${MIN_EYE_M} to ${MAX_EYE_M}` };
+  }
+
   /** The targets a folded view locates: its look's and its marks'. */
   function viewTargets(view: FoldedView): Target[] {
     return [view.look.target, ...view.marks.map((mark) => mark.target)];
@@ -537,7 +563,7 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     if (borrowed) throw new Error('the view is already borrowed');
     const fovDeg = deps.look.getState().fovDeg;
     const place = deps.standing.place();
-    // A guide is written for someone standing on the ground (spec/guides.md §1): the eye comes down at once for it.
+    // A guide starts on the ground (spec/guides.md §1) and says so when it goes up or down: the eye comes down at once for it.
     const heightM = deps.standing.heightTarget();
     deps.standing.setHeight(GROUND_EYE_M);
     const clock = deps.clock.save();
@@ -874,13 +900,13 @@ export function createViewControl(deps: ViewControlDeps): ViewControl & {
     return { ok: true };
   }
 
-  /** `position`: where the view stands, unless the question is about where it is about to. */
-  function locate(target: Target, position = deps.standing.position()): Located | TargetUnresolved {
+  /** `position` and `heightM`: where the view stands, unless the question is about where it is about to. */
+  function locate(target: Target, position = deps.standing.position(), heightM = deps.standing.height()): Located | TargetUnresolved {
     if (!position) return { ok: false, code: 'target-unresolved', message: 'no position yet' };
     const labels = deps.getLabels();
     // Not yet loaded is not unknown: say which, rather than "no label named".
     if (target.kind === 'label' && !labels) return { ok: false, code: 'target-unresolved', message: 'the label files have not loaded' };
-    const found = targetDirection(target, position, deps.clock.now(), labels ?? NO_LABELS, deps.loadedLabels, deps.standing.height());
+    const found = targetDirection(target, position, deps.clock.now(), labels ?? NO_LABELS, deps.loadedLabels, heightM);
     if (!found.ok) return found;
     // The camera as it is now, so the answer holds in a pose as well as in a drag.
     const offCentreDeg = THREE.MathUtils.radToDeg(found.direction.angleTo(deps.camera.getWorldDirection(forward)));

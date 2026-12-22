@@ -27,6 +27,8 @@ export function foldAction(view: FoldedView, action: ViewAction): FoldedView {
       return { ...view, marks: foldMark(view.marks, action.target, action.text) };
     case 'stand':
       return { ...view, place: action.place };
+    case 'height':
+      return { ...view, heightM: action.heightM };
     case 'time':
       // The whole setting, not merged: a cue that leaves out the rate means the real rate, not the last one.
       return { ...view, time: timeSetting(action) };

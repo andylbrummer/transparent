@@ -1443,6 +1443,62 @@ describe('createViewControl', () => {
     });
   });
 
+  describe('height', () => {
+    it('sends the eye up over the place, eased, with no dark', async () => {
+      const t = setup();
+      expect(await t.viewControl.perform({ do: 'height', heightM: 400_000 })).toEqual({ ok: true });
+      expect(t.standing.height()).toBe(GROUND_EYE_M);
+      expect(t.standing.heightTarget()).toBe(400_000);
+      expect(t.dips.count).toBe(0);
+    });
+
+    it('with less motion, cuts to the height in the dark', async () => {
+      const t = setup();
+      t.view.reducedMotion = true;
+      expect(await t.viewControl.perform({ do: 'height', heightM: -50_000 })).toEqual({ ok: true });
+      expect(t.standing.height()).toBe(-50_000);
+      expect(t.dips.count).toBe(1);
+    });
+
+    it('refuses a height out of range, and stays', async () => {
+      const t = setup();
+      expect(await t.viewControl.perform({ do: 'height', heightM: 4_000_000 })).toMatchObject({ ok: false, code: 'bad-value' });
+      expect(t.standing.heightTarget()).toBe(GROUND_EYE_M);
+    });
+
+    it('is put back by restore: the height the view has, or the ground', async () => {
+      const t = setup();
+      const view: FoldedView = {
+        layers: { only: [] },
+        place: { kind: 'here' },
+        time: { to: 'now' },
+        look: { target: { kind: 'horizon', azDeg: 0, altDeg: -90 }, fovDeg: 60 },
+        marks: [],
+      };
+      expect(await t.viewControl.restore({ ...view, heightM: 900_000 })).toMatchObject({ ok: true });
+      expect(t.standing.height()).toBe(900_000);
+      expect(await t.viewControl.restore(view)).toMatchObject({ ok: true });
+      expect(t.standing.height()).toBe(GROUND_EYE_M);
+    });
+
+    it('aims a look beside a climb from where the climb ends', async () => {
+      const t = setup();
+      const ground = { kind: 'ground', lat: 32, lon: -97.74 } as const;
+      const altAt = async (heightM: number): Promise<number> => {
+        t.standing.setHeight(heightM);
+        const located = t.viewControl.locate(ground);
+        if (!located.ok) throw new Error(located.message);
+        return located.altDeg;
+      };
+      const fromAbove = await altAt(400_000);
+      t.standing.setHeight(GROUND_EYE_M);
+      await t.viewControl.perform({ do: 'height', heightM: 400_000 });
+      t.view.reducedMotion = true;
+      await t.viewControl.perform({ do: 'look', target: ground });
+      expect(THREE.MathUtils.radToDeg(t.look.getState().pitchRad)).toBeCloseTo(fromAbove, 4);
+    });
+  });
+
   describe('restore', () => {
     const down = { kind: 'horizon', azDeg: 0, altDeg: -90 } as const;
     const east = { kind: 'horizon', azDeg: 90, altDeg: 0 } as const;

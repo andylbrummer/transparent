@@ -12,6 +12,7 @@
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 import { EARTH_RADIUS_M } from '@transparent-earth/core';
 import { MAX_FOV_DEG, MIN_FOV_DEG } from '../input/look';
+import { MAX_EYE_M, MIN_EYE_M } from './standing-place';
 import { FOV_NEEDS_TARGET_BELOW_DEG, MAX_FADE_S, MAX_TIME_RATE } from './view-control';
 
 /** Arrays and fields read-only all the way down; anything else as it is. */
@@ -195,6 +196,13 @@ export const STAND_FIELDS = {
   properties: { do: { const: 'stand' }, place: PLACE_SCHEMA },
   required: ['do', 'place'],
 } as const;
+/** How high the eye is over the place: metres, negative under the ground. */
+export const HEIGHT_M = { type: 'number', minimum: MIN_EYE_M, maximum: MAX_EYE_M } as const;
+export const HEIGHT_FIELDS = {
+  description: 'Send the eye straight up or down over the place, eased, to `heightM` metres: negative is under the ground, 1.5 is standing on it.',
+  properties: { do: { const: 'height' }, heightM: HEIGHT_M },
+  required: ['do', 'heightM'],
+} as const;
 export const MARK_FIELDS = {
   description: 'A ring and a line of text on a target; `text: null` removes it.',
   properties: { do: { const: 'mark' }, target: TARGET_SCHEMA, text: { type: ['string', 'null'], minLength: 1 } },
@@ -219,6 +227,7 @@ export const VIEW_ACTION_SCHEMA = {
     { type: 'object', ...FOV_FIELDS, additionalProperties: false },
     { type: 'object', ...MARK_FIELDS, additionalProperties: false },
     { type: 'object', ...STAND_FIELDS, additionalProperties: false },
+    { type: 'object', ...HEIGHT_FIELDS, additionalProperties: false },
     { type: 'object', ...TIME_FIELDS, additionalProperties: false },
     { type: 'object', ...CLIP_FIELDS, additionalProperties: false },
   ],

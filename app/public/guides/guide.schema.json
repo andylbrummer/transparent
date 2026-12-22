@@ -188,6 +188,12 @@
                     ],
                     "description": "Where the view stands. Left out: here."
                   },
+                  "heightM": {
+                    "type": "number",
+                    "minimum": -6370999,
+                    "maximum": 3000000,
+                    "description": "How high the eye is over the place, in metres; negative is under the ground. Left out: standing on it."
+                  },
                   "time": {
                     "type": "object",
                     "description": "The app clock at the chapter's start. Left out: now, at the real rate.",
@@ -470,6 +476,12 @@
                       }
                     ],
                     "description": "Where the view stands. Left out: here."
+                  },
+                  "heightM": {
+                    "type": "number",
+                    "minimum": -6370999,
+                    "maximum": 3000000,
+                    "description": "How high the eye is over the place, in metres; negative is under the ground. Left out: standing on it."
                   },
                   "time": {
                     "type": "object",
@@ -1253,6 +1265,31 @@
                             "required": [
                               "do",
                               "place",
+                              "at"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "description": "Send the eye straight up or down over the place, eased, to `heightM` metres: negative is under the ground, 1.5 is standing on it.",
+                            "properties": {
+                              "do": {
+                                "const": "height"
+                              },
+                              "heightM": {
+                                "type": "number",
+                                "minimum": -6370999,
+                                "maximum": 3000000
+                              },
+                              "at": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Seconds from the start of the step's narration."
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "heightM",
                               "at"
                             ],
                             "additionalProperties": false
@@ -2335,6 +2372,31 @@
                             "required": [
                               "do",
                               "place",
+                              "at"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "description": "Send the eye straight up or down over the place, eased, to `heightM` metres: negative is under the ground, 1.5 is standing on it.",
+                            "properties": {
+                              "do": {
+                                "const": "height"
+                              },
+                              "heightM": {
+                                "type": "number",
+                                "minimum": -6370999,
+                                "maximum": 3000000
+                              },
+                              "at": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Seconds from the start of the step's narration."
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "heightM",
                               "at"
                             ],
                             "additionalProperties": false

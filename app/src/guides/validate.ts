@@ -193,6 +193,7 @@ export function guideProblems(guide: Guide, world: GuideWorld): GuideProblem[] {
             break;
           case 'fov':
           case 'stand':
+          case 'height':
             break;
           case 'clip':
             // The hotspots shown when the cue fires: this step's and the chapter's earlier steps' (guide-session.ts).

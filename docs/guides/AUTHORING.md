@@ -101,8 +101,9 @@ in the app under **Layers → Data credits** and in [docs/DATA-SOURCES.md](../DA
 
 A chapter opens with a **scene**: the whole view at its start. It is required, and it is what lets someone skip into
 the middle of a guide and see the right thing. Give it exactly one of `preset` (a preset id from the Layers panel,
-or `default`) or `layers` (exactly the switches to have on), plus a `look`. It may also give a `place` and a `time`,
-as the `stand` and `time` cues below take them; left out, they are here and now.
+or `default`) or `layers` (exactly the switches to have on), plus a `look`. It may also give a `place`, a
+`heightM` and a `time`, as the `stand`, `height` and `time` cues below take them; left out, they are here, on the
+ground and now.
 
 ### Steps
 
@@ -139,6 +140,7 @@ audio's length. Take `at` from narrate.py's sentence starts, so a layer appears 
 | `fov` | `fovDeg` (30 or more) | Zooms. Under 30° a target is needed: use `look` with `fovDeg`. |
 | `mark` | `target`, `text` | Puts a marker with a short text on the target; `text: null` takes it down. |
 | `stand` | `place` | Stands the view somewhere else: `{"kind": "here"}`, `{"kind": "antipode"}`, or `{"kind": "at", "lat", "lon", "name"}`. A chip names the place. |
+| `height` | `heightM` | Sends the eye straight up over the place, or down under it, with an ease of about a second: metres, negative under the ground. 1.5 stands on it, 3,000,000 is the highest, and about -6,371,000 is the Earth's centre. |
 | `time` | `to`, optional `rate`, `until` | Sets the clock: `to` is an ISO 8601 instant or `"now"`; `rate` is simulated seconds a second (0 stops it); `until` stops it there. A chip shows the time. |
 | `clip` | `hotspot`: an id, or `null` | Opens that hotspot's clip, as a tap on its marker would; `null` closes the clip that is open. The hotspot must be in this step or an earlier step of the chapter. |
 

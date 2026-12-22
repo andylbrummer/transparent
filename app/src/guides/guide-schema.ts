@@ -11,6 +11,8 @@
 import {
   CLIP_FIELDS,
   FOV_FIELDS,
+  HEIGHT_FIELDS,
+  HEIGHT_M,
   LAYERS_FIELDS,
   LOOK_FIELDS,
   MARK_FIELDS,
@@ -134,6 +136,9 @@ const SCENE_LOOK = {
 /** Where the view stands at a chapter's start. Left out, it stands here: a scene is still the whole view. */
 const SCENE_PLACE = { ...PLACE_SCHEMA, description: 'Where the view stands. Left out: here.' } as const;
 
+/** How high the eye is at a chapter's start. Left out, on the ground. */
+const SCENE_HEIGHT = { ...HEIGHT_M, description: 'How high the eye is over the place, in metres; negative is under the ground. Left out: standing on it.' } as const;
+
 /** The app clock at a chapter's start. Left out, live time. */
 const SCENE_TIME = {
   type: 'object',
@@ -148,7 +153,7 @@ const SCENE = {
   oneOf: [
     {
       type: 'object',
-      properties: { preset: TEXT, place: SCENE_PLACE, time: SCENE_TIME, look: SCENE_LOOK },
+      properties: { preset: TEXT, place: SCENE_PLACE, heightM: SCENE_HEIGHT, time: SCENE_TIME, look: SCENE_LOOK },
       required: ['preset', 'look'],
       additionalProperties: false,
     },
@@ -157,6 +162,7 @@ const SCENE = {
       properties: {
         layers: { type: 'array', items: TEXT, uniqueItems: true, description: 'The switches that are on; every other is off. Empty is all off.' },
         place: SCENE_PLACE,
+        heightM: SCENE_HEIGHT,
         time: SCENE_TIME,
         look: SCENE_LOOK,
       },
@@ -185,6 +191,7 @@ const CUE = {
     { type: 'object', ...FOV_FIELDS, properties: { ...FOV_FIELDS.properties, at: AT }, required: [...FOV_FIELDS.required, 'at'], additionalProperties: false },
     { type: 'object', ...MARK_FIELDS, properties: { ...MARK_FIELDS.properties, at: AT }, required: [...MARK_FIELDS.required, 'at'], additionalProperties: false },
     { type: 'object', ...STAND_FIELDS, properties: { ...STAND_FIELDS.properties, at: AT }, required: [...STAND_FIELDS.required, 'at'], additionalProperties: false },
+    { type: 'object', ...HEIGHT_FIELDS, properties: { ...HEIGHT_FIELDS.properties, at: AT }, required: [...HEIGHT_FIELDS.required, 'at'], additionalProperties: false },
     { type: 'object', ...TIME_FIELDS, properties: { ...TIME_FIELDS.properties, at: AT }, required: [...TIME_FIELDS.required, 'at'], additionalProperties: false },
     { type: 'object', ...CLIP_FIELDS, properties: { ...CLIP_FIELDS.properties, at: AT }, required: [...CLIP_FIELDS.required, 'at'], additionalProperties: false },
   ],

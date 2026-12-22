@@ -38,6 +38,8 @@ export interface FoldedView {
     | { readonly only: readonly string[] };
   /** Where the view stands. */
   readonly place: Place;
+  /** How high the eye is over the place, in metres, negative under the ground; absent on the ground. */
+  readonly heightM?: number;
   /** The app clock's setting, as the last time cue or the scene gave it. */
   readonly time: TimeSetting;
   /** What the view looks at and how wide. */
