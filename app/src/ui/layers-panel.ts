@@ -13,6 +13,7 @@ import type { LabelKind } from '../render/labels';
 import { PLUME_COLOR, depthRampGradient } from '../render/interior';
 import { PREM_LAYERS, type PremLayerName } from '../render/prem';
 import { LAYER_SECTIONS, type Credit, type LayerDefinition, type LayerParams, type LayerSection, type StatusTone } from '../layers/types';
+import type { WalkthroughSet } from '../guides/walkthroughs';
 import { PRESET_GROUPS, matchesPreset, presetVisibility, type LayerPreset } from './presets';
 
 export type InteriorLayerName = 'quakes' | 'plumes';
@@ -270,6 +271,10 @@ export interface LayersPanelOptions {
   readonly presets?: readonly LayerPreset[];
   /** A preset was picked in the panel, and its switches are set. */
   readonly onPick?: (preset: LayerPreset) => void;
+  /** Guides offered under the presets, under their own heading. */
+  readonly walkthroughs?: WalkthroughSet;
+  /** A walkthrough was picked in the panel, which has closed. */
+  readonly onWalkthrough?: (id: string) => void;
 }
 
 interface SectionParts {
@@ -339,6 +344,7 @@ export class LayersPanel {
     this.noMatches.hidden = true;
     this.panel.appendChild(this.noMatches);
     if (options.presets && options.presets.length > 0) this.panel.appendChild(this.renderPresets(options.presets));
+    if (options.walkthroughs) this.panel.appendChild(this.renderWalkthroughs(options.walkthroughs, options.onWalkthrough));
 
     // One collapsible block per section.
     for (const layer of this.switches) {
@@ -433,6 +439,34 @@ export class LayersPanel {
       for (const preset of members) row.appendChild(this.renderPreset(preset));
       block.appendChild(row);
     }
+    return block;
+  }
+
+  /** The walkthroughs, looking like one more group of presets. They set no switches here: the guide does, and gives them back. */
+  private renderWalkthroughs(set: WalkthroughSet, onWalkthrough: ((id: string) => void) | undefined): HTMLElement {
+    const block = document.createElement('div');
+    block.className = 'layers-presets';
+    const heading = document.createElement('h3');
+    heading.id = 'walkthroughs-heading';
+    heading.textContent = set.heading;
+    const row = document.createElement('div');
+    row.className = 'layers-presets__group';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', heading.id);
+    for (const { id, label, description } of set.walkthroughs) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'layers-preset';
+      button.dataset.walkthrough = id;
+      button.textContent = label;
+      button.title = description;
+      button.addEventListener('click', () => {
+        this.setOpen(false);
+        onWalkthrough?.(id);
+      });
+      row.appendChild(button);
+    }
+    block.append(heading, row);
     return block;
   }
 

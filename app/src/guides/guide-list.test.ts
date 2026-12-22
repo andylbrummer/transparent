@@ -43,6 +43,18 @@ describe('GuideList', () => {
     expect(status().hidden).toBe(true);
   });
 
+  it('puts the walkthroughs last, under their own heading', async () => {
+    list.dispose();
+    const other = { ...EXAMPLE_GUIDE, id: 'other', title: 'Other' };
+    deps = { ...deps, load: vi.fn(() => Promise.resolve([{ id: EXAMPLE_GUIDE.id, guide: EXAMPLE_GUIDE }, { id: 'other', guide: other }])) };
+    const walkthroughs = { heading: 'Death from the skies', walkthroughs: [{ id: EXAMPLE_GUIDE.id, label: 'x', description: 'x' }] };
+    list = new GuideList({ ...(deps as unknown as GuideListDeps), walkthroughs });
+    toggle().click();
+    await flush();
+    expect(guides().map((b) => b.dataset.guide)).toEqual(['other', EXAMPLE_GUIDE.id]);
+    expect(panel().querySelector('h3')?.textContent).toBe('Death from the skies');
+  });
+
   it('fetches once however often it opens', async () => {
     toggle().click();
     await flush();

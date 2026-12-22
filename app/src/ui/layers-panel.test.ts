@@ -340,6 +340,24 @@ describe('LayersPanel with lazy layers', () => {
     expect(picked).toEqual(['sun']);
   });
 
+  it('offers the walkthroughs under their heading, and closes when one is picked', () => {
+    const parent = document.createElement('div');
+    const switches = switchesWithLazyLayers(definitions);
+    const picked: string[] = [];
+    const panel = new LayersPanel(parent, loadLayerVisibility(null, switches), () => {}, { setItem: () => {} }, {
+      switches,
+      walkthroughs: { heading: 'Death from the skies', walkthroughs: [{ id: 'a-guide', label: 'A guide', description: 'what it tells' }] },
+      onWalkthrough: (id) => picked.push(id),
+    });
+    panel.setOpen(true);
+    const button = parent.querySelector<HTMLButtonElement>('[data-walkthrough="a-guide"]')!;
+    const row = button.closest('[role="group"]')!;
+    expect(parent.querySelector(`#${row.getAttribute('aria-labelledby')}`)?.textContent).toBe('Death from the skies');
+    button.click();
+    expect(picked).toEqual(['a-guide']);
+    expect(parent.querySelector('#layers-toggle')?.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('lights only the picked one of presets that differ just in where they look', () => {
     const parent = document.createElement('div');
     const switches = switchesWithLazyLayers(definitions);

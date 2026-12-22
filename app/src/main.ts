@@ -73,6 +73,7 @@ import { createHotspotField, TAP_SLOP_PX, type HotspotFuse } from './guides/hots
 import { silentWav } from './guides/narration';
 import { fetchGuides, guideLink } from './guides/guide-files';
 import { GuideList, type GuideListing } from './guides/guide-list';
+import { DEATH_FROM_THE_SKIES } from './guides/walkthroughs';
 import { createGuideSession, type GuideStatus } from './guides/guide-session';
 import { createPresetAim } from './view/preset-aim';
 import { CARDBOARD_MAX_TIME_RATE, createViewControl } from './view/view-control';
@@ -432,6 +433,8 @@ export function init(): App | null {
     openSections: loadOpenSections(localStorage.getItem(SECTIONS_STORAGE_KEY)),
     presets,
     onPick: (preset) => void aimAtPreset(preset),
+    walkthroughs: DEATH_FROM_THE_SKIES,
+    onWalkthrough: (id) => openGuide(id),
   });
 
   const appState: AppState = DEFAULT_STATE;
@@ -568,14 +571,17 @@ export function init(): App | null {
   const count = createUsage({ hostname: window.location.hostname, navigator, url: `${appRoot}count` });
   const stopCounting = countControls(document.body, count);
   count('open', isAppSearch(window.location.search) || window.location.pathname !== appRoot ? 'link' : 'app');
+  /** Open a guide's card, from the guide list or the layers panel. */
+  function openGuide(id: string): void {
+    count('guide', id);
+    void guideSession.open({ id, at: null });
+  }
   // The list shares the top-left corner with the layers panel: one open closes the other.
   const guideList = new GuideList({
     parent: container,
     load: loadGuides,
-    choose: (id) => {
-      count('guide', id);
-      return guideSession.open({ id, at: null });
-    },
+    walkthroughs: DEATH_FROM_THE_SKIES,
+    choose: openGuide,
     onOpen: () => {
       layersPanel.setOpen(false);
       placePicker.setOpen(false);

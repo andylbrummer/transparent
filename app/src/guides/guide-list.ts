@@ -7,6 +7,7 @@
  */
 
 import type { Guide } from './format';
+import type { WalkthroughSet } from './walkthroughs';
 
 /** One guide as the list shows it: the guide, or why it could not be read. */
 export type GuideListing = { readonly id: string; readonly guide: Guide } | { readonly id: string; readonly problem: string };
@@ -15,6 +16,8 @@ export interface GuideListDeps {
   readonly parent: HTMLElement;
   /** The guides, in index.json's order. Called at the first open, and again after it failed. */
   load(): Promise<readonly GuideListing[]>;
+  /** Guides listed last, under a heading of their own. */
+  readonly walkthroughs?: WalkthroughSet;
   /** Open this guide's card. The list closes first. */
   choose(id: string): void;
   /** The list has opened: whatever else shares its corner closes. */
@@ -26,6 +29,7 @@ export class GuideList {
   private readonly panel: HTMLElement;
   private readonly status: HTMLParagraphElement;
   private readonly items: HTMLUListElement;
+  private readonly walkthroughs: HTMLElement;
   /** null until the first open; a failed load is forgotten, so the next open tries again. */
   private loading: Promise<void> | null = null;
 
@@ -52,7 +56,8 @@ export class GuideList {
     this.status.setAttribute('role', 'status');
     this.items = doc.createElement('ul');
     this.items.className = 'guide-list__items';
-    this.panel.append(heading, this.status, this.items);
+    this.walkthroughs = doc.createElement('div');
+    this.panel.append(heading, this.status, this.items, this.walkthroughs);
     // Escape closes the list and gives the focus back to its button, as a menu does.
     this.panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -92,9 +97,24 @@ export class GuideList {
       this.loading = null;
       return;
     }
-    this.items.replaceChildren(...listings.map((listing) => this.renderItem(listing)));
+    const set = this.deps.walkthroughs;
+    const inSet = new Set(set?.walkthroughs.map(({ id }) => id));
+    this.items.replaceChildren(...listings.filter(({ id }) => !inSet.has(id)).map((listing) => this.renderItem(listing)));
+    const featured = listings.filter(({ id }) => inSet.has(id));
+    this.walkthroughs.replaceChildren(...(set && featured.length > 0 ? this.renderWalkthroughs(set.heading, featured) : []));
     this.status.textContent = listings.length === 0 ? 'No guides yet.' : '';
     this.status.hidden = listings.length > 0;
+  }
+
+  private renderWalkthroughs(title: string, listings: readonly GuideListing[]): HTMLElement[] {
+    const doc = this.panel.ownerDocument;
+    const heading = doc.createElement('h3');
+    heading.className = 'guide-list__heading';
+    heading.textContent = title;
+    const items = doc.createElement('ul');
+    items.className = 'guide-list__items';
+    items.append(...listings.map((listing) => this.renderItem(listing)));
+    return [heading, items];
   }
 
   private renderItem(listing: GuideListing): HTMLLIElement {
