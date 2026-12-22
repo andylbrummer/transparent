@@ -1,4 +1,5 @@
 {
   "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
   "include": ["./**/*.ts", "../src/view/view-link.ts", "../src/view/places.ts", "../src/usage.ts"]
 }
