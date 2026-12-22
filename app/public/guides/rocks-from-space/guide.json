@@ -1,0 +1,527 @@
+{
+  "$schema": "../guide.schema.json",
+  "formatVersion": 1,
+  "id": "rocks-from-space",
+  "title": "Rocks from space",
+  "summary": "The rock that broke a city’s windows in 2013, the bigger one of 1908, the scars of the biggest, and the asteroid that will pass closer than the television satellites in April 2029. About three minutes.",
+  "language": "en",
+  "topics": [
+    "near-space"
+  ],
+  "authors": [
+    {
+      "name": "Transparent Earth contributors",
+      "url": "https://github.com/andylbrummer/transparent"
+    }
+  ],
+  "licence": "CC BY 4.0",
+  "credits": [
+    {
+      "what": "Script",
+      "source": "Transparent Earth contributors",
+      "licence": "CC BY 4.0",
+      "url": "https://github.com/andylbrummer/transparent/blob/main/tools/guides/scripts/rocks-from-space.md"
+    },
+    {
+      "what": "Narration, synthesized with Piper from the script (voice en_US-ljspeech-high, by Bryce Beattie)",
+      "source": "Rhasspy Piper voices, trained on the LJ Speech Dataset (public domain)",
+      "licence": "MIT (voice model); recording CC BY 4.0",
+      "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high"
+    },
+    {
+      "what": "Chelyabinsk: size, speed, path and broken windows",
+      "source": "Popova, O.P. et al. (2013), Science 342, 1069–1073",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1126/science.1242642"
+    },
+    {
+      "what": "Chelyabinsk: its direction, close to the Sun",
+      "source": "NASA/JPL, Additional Details on the Large Fireball Event over Russia on Feb. 15, 2013",
+      "licence": "facts from the source",
+      "url": "https://cneos.jpl.nasa.gov/news/fireball_130301.html"
+    },
+    {
+      "what": "Fireballs since 1988",
+      "source": "NASA/JPL Center for Near Earth Object Studies",
+      "licence": "facts from the source",
+      "url": "https://cneos.jpl.nasa.gov/fireballs/"
+    },
+    {
+      "what": "Tunguska: size",
+      "source": "Wheeler, L.F. & Mathias, D.L. (2019), Icarus 327, 83–96",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1016/j.icarus.2018.12.017"
+    },
+    {
+      "what": "Tunguska: fallen trees",
+      "source": "Ol’khovatov, A. (2025), arXiv:2505.05484",
+      "licence": "facts from the literature",
+      "url": "https://arxiv.org/abs/2505.05484"
+    },
+    {
+      "what": "Craters",
+      "source": "Schmieder, M. & Kring, D.A. (2020), Astrobiology 20, 91–141",
+      "licence": "facts from the literature",
+      "url": "https://doi.org/10.1089/ast.2019.2085"
+    },
+    {
+      "what": "Apophis: size, and no risk for at least 100 years",
+      "source": "NASA, Earth Is Safe From Asteroid Apophis for 100-Plus Years",
+      "licence": "facts from the source",
+      "url": "https://www.nasa.gov/solar-system/nasa-analysis-earth-is-safe-from-asteroid-apophis-for-100-plus-years/"
+    },
+    {
+      "what": "Apophis: where it can be seen, and how rare it is",
+      "source": "European Space Agency, Apophis",
+      "licence": "facts from the source",
+      "url": "https://www.esa.int/Space_Safety/Planetary_Defence/Apophis"
+    },
+    {
+      "what": "Apophis: path",
+      "source": "NASA/JPL Horizons, orbit solution 220",
+      "licence": "facts from the source",
+      "url": "https://ssd.jpl.nasa.gov/horizons/"
+    },
+    {
+      "what": "How many have been found",
+      "source": "NASA Planetary Defense Strategy and Action Plan (2023)",
+      "licence": "facts from the source",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/06/nasa_-_planetary_defense_strategy_-_final-508.pdf"
+    },
+    {
+      "what": "DART",
+      "source": "NASA Science, Didymos & Dimorphos",
+      "licence": "facts from the source",
+      "url": "https://science.nasa.gov/solar-system/asteroids/didymos/"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "chelyabinsk",
+      "title": "Chelyabinsk",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "globe-surface",
+          "terrain"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 55.16,
+          "lon": 61.4,
+          "name": "Chelyabinsk"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2013-02-15T03:20:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 112,
+            "altDeg": 8
+          },
+          "fovDeg": 60
+        }
+      },
+      "steps": [
+        {
+          "id": "out-of-the-sunrise",
+          "narration": {
+            "audio": "audio/01-out-of-the-sunrise.m4a",
+            "captions": "audio/01-out-of-the-sunrise.vtt"
+          },
+          "cues": [
+            {
+              "at": 16.65,
+              "do": "layers",
+              "on": [
+                "airbursts"
+              ]
+            },
+            {
+              "at": 16.65,
+              "do": "look",
+              "target": {
+                "kind": "horizon",
+                "azDeg": 150,
+                "altDeg": 8
+              },
+              "fovDeg": 100
+            },
+            {
+              "at": 20.87,
+              "do": "look",
+              "target": {
+                "kind": "horizon",
+                "azDeg": 200,
+                "altDeg": 14
+              },
+              "fovDeg": 70
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "broken-glass",
+      "title": "Broken glass",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political",
+          "airbursts"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 54.6,
+          "lon": 62.3,
+          "name": "Southern Urals"
+        },
+        "heightM": 1000000,
+        "time": {
+          "to": "2013-02-15T03:23:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 28
+        }
+      },
+      "steps": [
+        {
+          "id": "broken-glass",
+          "narration": {
+            "audio": "audio/02-broken-glass.m4a",
+            "captions": "audio/02-broken-glass.vtt"
+          },
+          "cues": [
+            {
+              "at": 3.03,
+              "do": "mark",
+              "target": {
+                "kind": "ground",
+                "lat": 55.16,
+                "lon": 61.4,
+                "name": "Chelyabinsk"
+              },
+              "text": "Chelyabinsk"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "fireballs",
+      "title": "Fireballs",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political",
+          "fireballs"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 30,
+          "lon": 60,
+          "name": "Asia"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2026-11-10T06:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 90
+        }
+      },
+      "steps": [
+        {
+          "id": "every-few-weeks",
+          "narration": {
+            "audio": "audio/03-every-few-weeks.m4a",
+            "captions": "audio/03-every-few-weeks.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "tunguska",
+      "title": "Tunguska",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political",
+          "airbursts"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 60.883,
+          "lon": 101.9,
+          "name": "Tunguska"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2026-06-30T05:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 40
+        }
+      },
+      "steps": [
+        {
+          "id": "tunguska",
+          "narration": {
+            "audio": "audio/04-tunguska.m4a",
+            "captions": "audio/04-tunguska.vtt"
+          },
+          "cues": [
+            {
+              "at": 8.28,
+              "do": "height",
+              "heightM": 1000000
+            },
+            {
+              "at": 8.28,
+              "do": "look",
+              "target": {
+                "kind": "horizon",
+                "azDeg": 0,
+                "altDeg": -90
+              },
+              "fovDeg": 16
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "scars",
+      "title": "Scars",
+      "scene": {
+        "layers": [
+          "globe-surface",
+          "terrain",
+          "political",
+          "impact-craters"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 20,
+          "lon": 5,
+          "name": "Africa and Europe"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2026-06-30T12:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 0,
+            "altDeg": -90
+          },
+          "fovDeg": 90
+        }
+      },
+      "steps": [
+        {
+          "id": "scars",
+          "narration": {
+            "audio": "audio/05-scars.m4a",
+            "captions": "audio/05-scars.vtt"
+          },
+          "cues": [
+            {
+              "at": 8.68,
+              "do": "stand",
+              "place": {
+                "kind": "at",
+                "lat": -27,
+                "lon": 27.5,
+                "name": "Vredefort"
+              }
+            },
+            {
+              "at": 8.68,
+              "do": "height",
+              "heightM": 600000
+            },
+            {
+              "at": 16.65,
+              "do": "height",
+              "heightM": 3000000
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "apophis",
+      "title": "Friday the thirteenth",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "apophis-2029",
+          "globe-surface",
+          "terrain"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2029-04-13T20:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 205,
+            "altDeg": 20
+          },
+          "fovDeg": 100
+        }
+      },
+      "steps": [
+        {
+          "id": "friday-the-thirteenth",
+          "narration": {
+            "audio": "audio/06-friday-the-thirteenth.m4a",
+            "captions": "audio/06-friday-the-thirteenth.vtt"
+          },
+          "cues": [
+            {
+              "at": 13.85,
+              "do": "time",
+              "to": "2029-04-13T20:00:00Z",
+              "rate": 600,
+              "until": "2029-04-13T21:45:00Z"
+            }
+          ],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "closer",
+      "title": "Closer than the satellites",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "apophis-2029",
+          "globe-surface"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 29,
+          "lon": -43,
+          "name": "The Atlantic"
+        },
+        "heightM": 3000000,
+        "time": {
+          "to": "2029-04-13T21:45:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 180,
+            "altDeg": 48
+          },
+          "fovDeg": 100
+        }
+      },
+      "steps": [
+        {
+          "id": "closer-than-the-satellites",
+          "narration": {
+            "audio": "audio/07-closer-than-the-satellites.m4a",
+            "captions": "audio/07-closer-than-the-satellites.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    },
+    {
+      "id": "looking-out",
+      "title": "Looking out",
+      "scene": {
+        "layers": [
+          "stars",
+          "sun",
+          "sky-below-horizon",
+          "planets",
+          "ecliptic",
+          "asteroid-belt-cloud"
+        ],
+        "place": {
+          "kind": "at",
+          "lat": 51.5,
+          "lon": -0.1,
+          "name": "London"
+        },
+        "heightM": 1.5,
+        "time": {
+          "to": "2026-12-21T00:00:00Z",
+          "rate": 0
+        },
+        "look": {
+          "target": {
+            "kind": "horizon",
+            "azDeg": 180,
+            "altDeg": 45
+          },
+          "fovDeg": 100
+        }
+      },
+      "steps": [
+        {
+          "id": "looking-out",
+          "narration": {
+            "audio": "audio/08-looking-out.m4a",
+            "captions": "audio/08-looking-out.vtt"
+          },
+          "cues": [],
+          "advance": "auto"
+        }
+      ]
+    }
+  ]
+}
