@@ -11,10 +11,14 @@ import { fillWords } from './words';
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
+// The core package from source, not its built dist/, as the app has it (../vite.config.ts).
+const coreSrc = here('../../packages/core/src');
+
 export default defineConfig({
   root: here('.'),
   // Relative, so the same build works at the top of a domain and under /transparent/ on GitHub Pages.
   base: './',
+  resolve: { alias: [{ find: /^@transparent-earth\/core(.*)$/, replacement: `${coreSrc}$1` }] },
   plugins: [
     {
       name: 'words',
