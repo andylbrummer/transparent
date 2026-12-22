@@ -83,7 +83,7 @@ import { HeightControl, heightFromLocation } from './ui/height-control';
 import { PlacePicker } from './ui/place-picker';
 import { ShareButton } from './ui/share-button';
 import { countControls, createUsage } from './usage';
-import { placeSlugs, type PlaceSlugs } from './view/places';
+import { FEATURED_PLACES, placeSlugs, type PlaceSlugs } from './view/places';
 import { isAppSearch, linkPreview, SITE_TITLE, type ViewLink } from './view/view-link';
 import { ViewRoute } from './view/view-route';
 import { earthCoverC, horizonSin } from './render/earth-cover';

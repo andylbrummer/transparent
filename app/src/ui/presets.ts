@@ -18,7 +18,7 @@ export type PresetGroup = (typeof PRESET_GROUPS)[number];
 
 /** Where a preset's subject is, for one that is a single small thing in the sky. */
 export interface PresetLook {
-  readonly body: string;
+  readonly body: PlanetName | 'sun' | 'moon';
   readonly fovDeg: number;
 }
 

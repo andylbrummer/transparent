@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { COUNTING_HOST, countControls, createUsage } from './usage';
 
 const setup = (over: { hostname?: string; doNotTrack?: string; globalPrivacyControl?: boolean } = {}) => {
-  const sendBeacon = vi.fn((_url: string | URL, _body?: BodyInit | null) => true);
+  const sendBeacon = vi.fn<(url: string | URL, body?: BodyInit | null) => boolean>(() => true);
   const { hostname = COUNTING_HOST, ...asked } = over;
   return { sendBeacon, count: createUsage({ hostname, navigator: { sendBeacon, ...asked }, url: './count' }) };
 };
