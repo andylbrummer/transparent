@@ -30,7 +30,7 @@ describe('the landing page', () => {
 
   it('links each stop to a view the app can open', () => {
     const views = attributes('href').filter((href) => href.startsWith('app/') && href.includes('preset='));
-    expect(views).toHaveLength(6);
+    expect(views).toHaveLength(5);
     for (const href of views) {
       const [path = '', search = ''] = `/${href}`.split('?');
       const link = parseViewLink(path, `?${search}`, '/app/');

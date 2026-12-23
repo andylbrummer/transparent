@@ -14,12 +14,6 @@
    "link": "Open the Hawaiʻi view",
    "alt": "The Hawaiian Islands rise like mountains from the blue slopes of the sea floor. Orange and red balls mark earthquakes around Hawaiʻi Island."
   },
-  "quakes": {
-   "heading": "The ground is your ceiling",
-   "text": "Beneath Japan’s Tōhoku coast, near the Japan Trench, hundreds of earthquakes surround you. The larger the ball, the greater the magnitude. Colour shows how deep each quake began. Labels name the faults and show which way they slope.",
-   "link": "Look up beneath Japan",
-   "alt": "Looking up and west towards the Tōhoku coast, hundreds of coloured balls mark earthquakes. Fault labels show names and directions of slope."
-  },
   "slab": {
    "heading": "Where the sea floor goes",
    "text": "Deeper down, a sheet of old Pacific sea floor sinks into the mantle beneath Tonga. Colour shows depth, from yellow at the shallow end to violet at the deepest. Each line traces a single depth.",
@@ -75,7 +69,7 @@
   "heading": "How we draw the Earth",
   "text": "We draw the deep Earth from measurements. In the app, every point, line and image comes from a published dataset. Our sources include USGS, NASA, NOAA and ESA. You can check each source and its licence across more than 170 layers.",
   "link": "See sources and licences",
-  "film": "In the film, we simulate the earthquake wave, the Sun’s boiling cells and the flow of the solar wind. We draw in the water, the platform’s smaller steel parts, the people and the dusk light. Sizes and places are true except where the captions say otherwise, and we shorten the distances between planets.",
+  "film": "In the film, we simulate the earthquake waves, the Sun’s boiling cells and the flow of the solar wind. The magnetic bubbles and the bowl of sand come from models. We draw in the water, the platform’s smaller steel parts, the people and the dusk light. Sizes and places are true except where a caption says otherwise.",
   "credits": "Orion Nebula pictures: ESO/G. Beccari; NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team."
  },
  "end": {
@@ -87,12 +81,12 @@
  },
  "reels": {
   "los-angeles": {
-   "alt": "From deep beneath Los Angeles, the ground overhead ripples with a simulated earthquake wave. Around you are mapped fault surfaces and balls marking recorded earthquakes.",
+   "alt": "From low beside the land, a simulated earthquake wave forms a glowing blue sphere beneath Los Angeles. A pale gold ring marks where it meets the surface.",
    "captions": {
     "over": "You’re low over Los Angeles at dusk, the lights below, heading towards the San Gabriel Mountains.",
     "under": "Under the mountains, you’re among mapped faults, including the San Andreas. Balls mark 45 years of earthquakes.",
-    "wave": "We simulate the waves live: first the magnitude 6.7 Northridge quake, about 18 km down, then seven of its largest aftershocks.",
-    "pond": "From above, we greatly magnify the ripples. The ground moved less than a metre, and those aftershocks really came over two months."
+    "wave": "The 1994 Northridge quake, magnitude 6.7, began about 18 km down. That growing sphere is its wave, simulated live as you watch.",
+    "rings": "Where each sphere meets the surface, a ring spreads. Three of the larger aftershocks follow seconds apart, though they spanned two months."
    },
    "labels": {
     "los-angeles": "Los Angeles",
@@ -109,19 +103,22 @@
     "sea": "The Bullwinkle oil platform was set in the Gulf of Mexico in 1988.",
     "drain": "The water draws back to reveal the steel frame, built in one piece. The decks were added at sea.",
     "floor": "Here, 412 metres down, people stand beside the foundation piles for scale.",
-    "wells": "Below, 68 wells drilled between 1988 and 2014 follow their surveyed paths. They are drawn wider than life.",
-    "bearing": "Each light marks where drillers reported oil or gas. The deepest well ends nearly 4 km below the sea."
+    "mounds": "Beside Bullwinkle, a mound rises about 180 m. In this part of the Gulf, rising salt lifts mounds and lets basins sink.",
+    "wells": "Beneath the glass sea floor, 68 wells drilled between 1988 and 2014 follow their surveyed paths. They’re drawn wider than life.",
+    "bowl": "Lights mark reported oil or gas. This simple bowl fits the depths where 20 wells met the sand; it’s not a survey."
    },
    "labels": {
     "platform-height": "529 m tall",
     "platform-people": "People, 1.75 m",
-    "platform-piles": "Steel foundation piles",
+    "platform-mound": "Sea floor mound",
+    "platform-basin": "Sea floor basin",
     "platform-1km": "1 km",
     "platform-2km": "2 km",
     "platform-3km": "3 km",
     "platform-itself": "Bullwinkle, same scale",
     "platform-deepest": "Deepest well",
-    "platform-farthest": "3.2 km sideways"
+    "platform-farthest": "3.2 km sideways",
+    "platform-sand": "Bowl of sand"
    }
   },
   "mount-fuji": {
@@ -151,8 +148,8 @@
    }
   },
   "sun": {
-   "heading": "From the Sun to Neptune",
-   "alt": "Earth sits inside its magnetic field, with field lines curving round the planet as the solar wind streams past.",
+   "heading": "From the Sun to our sky",
+   "alt": "Beside the full Moon, Jupiter’s magnetic bubble is a disc over twice as wide, with blue field lines curling inside it.",
    "captions": {
     "corona": "On 9 May 2024, two spacecraft photographed this flare in the Sun’s outer atmosphere. Chosen colours show light your eyes can’t see.",
     "sunspots": "In ordinary light, you see the sunspots of that flare.",
@@ -160,11 +157,10 @@
     "earth-for-scale": "We’ve put Earth alongside at true size. It was never there.",
     "solar-wind": "The solar wind is gas blown past the planets at about 400 km a second.",
     "magnetosphere": "Earth’s magnetic field holds that wind off about 69,000 km out. We simulate the flow live.",
-    "jupiter": "Jupiter’s magnetic bubble starts about 5.3 million km out from the planet, on the side facing the Sun.",
-    "saturn": "Saturn’s starts about 1.6 million km out.",
-    "uranus": "Uranus’s magnetic field tilts 59 degrees from its spin.",
-    "neptune": "Neptune’s tilts 47 degrees.",
-    "side-by-side": "All five, true size, not true distance."
+    "night": "All four giant planets are up over Mount Fuji. We draw their invisible magnetic bubbles from models.",
+    "jupiter": "Jupiter was about 1,600 times as far away as the Moon. Yet its bubble looked about 2.4 times as wide.",
+    "saturn": "The outline matches the Moon’s width. Saturn’s bubble was about two fifths as wide.",
+    "over-fuji": "Japan, 10 pm, 11 September 2022. The Moon and Jupiter’s bubble really filled this much sky over Mount Fuji."
    },
    "labels": {
     "earth": "Earth",
@@ -175,7 +171,9 @@
     "saturn": "Saturn",
     "uranus": "Uranus",
     "neptune": "Neptune",
-    "earth-magnetosphere": "Earth’s bubble"
+    "moon": "Moon",
+    "moon-size": "Moon-sized outline",
+    "mount-fuji": "Mount Fuji"
    }
   },
   "sky": {

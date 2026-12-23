@@ -48,7 +48,7 @@
               <p data-caption="over">{{reels.los-angeles.captions.over}}</p>
               <p data-caption="under">{{reels.los-angeles.captions.under}}</p>
               <p data-caption="wave">{{reels.los-angeles.captions.wave}}</p>
-              <p data-caption="pond">{{reels.los-angeles.captions.pond}}</p>
+              <p data-caption="rings">{{reels.los-angeles.captions.rings}}</p>
             </div>
             <p class="actions">
               <a class="button" href="app/" data-count="open">{{open}}</a>
@@ -74,13 +74,15 @@
           <div class="names" aria-hidden="true">
               <span data-label="platform-height">{{reels.platform.labels.platform-height}}</span>
               <span data-label="platform-people">{{reels.platform.labels.platform-people}}</span>
-              <span data-label="platform-piles">{{reels.platform.labels.platform-piles}}</span>
+              <span data-label="platform-mound">{{reels.platform.labels.platform-mound}}</span>
+              <span data-label="platform-basin">{{reels.platform.labels.platform-basin}}</span>
               <span data-label="platform-1km">{{reels.platform.labels.platform-1km}}</span>
               <span data-label="platform-2km">{{reels.platform.labels.platform-2km}}</span>
               <span data-label="platform-3km">{{reels.platform.labels.platform-3km}}</span>
               <span data-label="platform-itself">{{reels.platform.labels.platform-itself}}</span>
               <span data-label="platform-deepest">{{reels.platform.labels.platform-deepest}}</span>
               <span data-label="platform-farthest">{{reels.platform.labels.platform-farthest}}</span>
+              <span data-label="platform-sand">{{reels.platform.labels.platform-sand}}</span>
           </div>
           <div class="words">
             <h2>{{reels.platform.heading}}</h2>
@@ -88,8 +90,9 @@
               <p data-caption="sea">{{reels.platform.captions.sea}}</p>
               <p data-caption="drain">{{reels.platform.captions.drain}}</p>
               <p data-caption="floor">{{reels.platform.captions.floor}}</p>
+              <p data-caption="mounds">{{reels.platform.captions.mounds}}</p>
               <p data-caption="wells">{{reels.platform.captions.wells}}</p>
-              <p data-caption="bearing">{{reels.platform.captions.bearing}}</p>
+              <p data-caption="bowl">{{reels.platform.captions.bowl}}</p>
             </div>
             <div class="controls">
               <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">
@@ -171,19 +174,6 @@
           </div>
         </section>
 
-        <section class="stop" id="quakes" data-km="-90">
-          <picture>
-            <source media="(max-width: 819px)" srcset="./shots/quakes-phone.webp" width="960" height="1120" />
-            <img src="./shots/quakes-wide.webp" width="1680" height="1760" alt="{{stops.quakes.alt}}" loading="lazy" decoding="async" />
-          </picture>
-          <div class="panel">
-            <p class="where">90 km {{depth.down}}</p>
-            <h2>{{stops.quakes.heading}}</h2>
-            <p>{{stops.quakes.text}}</p>
-            <p class="actions"><a href="app/japan-trench?eye=-90&amp;look=270,20,90&amp;time=2026-12-20T18:00Z&amp;preset=underground" data-count="quakes">{{stops.quakes.link}}</a></p>
-          </div>
-        </section>
-
         <section class="stop" id="slab" data-km="-450">
           <picture>
             <source media="(max-width: 819px)" srcset="./shots/slab-phone.webp" width="960" height="1120" />
@@ -256,7 +246,9 @@
               <span data-label="saturn">{{reels.sun.labels.saturn}}</span>
               <span data-label="uranus">{{reels.sun.labels.uranus}}</span>
               <span data-label="neptune">{{reels.sun.labels.neptune}}</span>
-              <span data-label="earth-magnetosphere">{{reels.sun.labels.earth-magnetosphere}}</span>
+              <span data-label="moon">{{reels.sun.labels.moon}}</span>
+              <span data-label="moon-size">{{reels.sun.labels.moon-size}}</span>
+              <span data-label="mount-fuji">{{reels.sun.labels.mount-fuji}}</span>
           </div>
           <div class="words">
             <h2>{{reels.sun.heading}}</h2>
@@ -267,11 +259,10 @@
               <p data-caption="earth-for-scale">{{reels.sun.captions.earth-for-scale}}</p>
               <p data-caption="solar-wind">{{reels.sun.captions.solar-wind}}</p>
               <p data-caption="magnetosphere">{{reels.sun.captions.magnetosphere}}</p>
+              <p data-caption="night">{{reels.sun.captions.night}}</p>
               <p data-caption="jupiter">{{reels.sun.captions.jupiter}}</p>
               <p data-caption="saturn">{{reels.sun.captions.saturn}}</p>
-              <p data-caption="uranus">{{reels.sun.captions.uranus}}</p>
-              <p data-caption="neptune">{{reels.sun.captions.neptune}}</p>
-              <p data-caption="side-by-side">{{reels.sun.captions.side-by-side}}</p>
+              <p data-caption="over-fuji">{{reels.sun.captions.over-fuji}}</p>
             </div>
             <div class="controls">
               <button class="play" type="button" aria-pressed="false" aria-label="{{film.play}}">

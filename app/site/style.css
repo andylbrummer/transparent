@@ -299,7 +299,6 @@ a:focus-visible {
   font-stretch: var(--wide);
 }
 #sea { --ground: #12306e; --wide: 118%; --size: 4.2; }
-#quakes { --ground: #7d3f0d; --wide: 106%; --size: 4.7; }
 #slab { --ground: #1f5230; --wide: 94%; --size: 5.1; }
 #core { --ground: #7a2412; --wide: 78%; --size: 5.8; }
 #centre { --ground: #5b4c10; --wide: 62%; --size: 7; }

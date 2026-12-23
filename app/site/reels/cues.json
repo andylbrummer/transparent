@@ -13,8 +13,8 @@
    "caption": "wave"
   },
   {
-   "at": 33,
-   "caption": "pond"
+   "at": 25,
+   "caption": "rings"
   }
  ],
  "platform": [
@@ -32,11 +32,15 @@
   },
   {
    "at": 23,
+   "caption": "mounds"
+  },
+  {
+   "at": 32.5,
    "caption": "wells"
   },
   {
-   "at": 31,
-   "caption": "bearing"
+   "at": 41.5,
+   "caption": "bowl"
   }
  ],
  "mount-fuji": [
@@ -85,24 +89,20 @@
    "caption": "magnetosphere"
   },
   {
-   "at": 32.5,
+   "at": 36,
+   "caption": "night"
+  },
+  {
+   "at": 42,
    "caption": "jupiter"
   },
   {
-   "at": 41.6,
+   "at": 49.6,
    "caption": "saturn"
   },
   {
-   "at": 46.2,
-   "caption": "uranus"
-  },
-  {
-   "at": 49.7,
-   "caption": "neptune"
-  },
-  {
-   "at": 52.6,
-   "caption": "side-by-side"
+   "at": 55.4,
+   "caption": "over-fuji"
   }
  ],
  "sky": [
