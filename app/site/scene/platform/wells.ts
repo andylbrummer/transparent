@@ -1,11 +1,13 @@
 /** The bores under the platform, from the survey file (tools/pipeline/generate_landing_platform.py) to pieces of pipe to draw. */
 
 import type { Vec3 } from '../flight';
+import type { SandFile } from './ground';
 
 export interface WellFile {
   readonly lat: number;
   readonly lon: number;
   readonly waterFt: number;
+  readonly sand: SandFile;
   readonly wells: readonly {
     readonly name: string;
     readonly year: number;

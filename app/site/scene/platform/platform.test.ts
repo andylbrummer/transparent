@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { placeAt } from '../flight';
+import { hull, inside, readRelief, readSand, RELIEF_HALF, RELIEF_SIDE } from './ground';
 import { buildPlatform, FLOOR_PEOPLE, FLOOR_Y, halfPlan, levels, Finish, TIP_Y } from './jacket';
-import { DRILLED, KEYS, PIT_R, SECONDS, waterAt } from './shots';
+import { DRILLED, KEYS, LABELS, PIT_R, SECONDS, waterAt } from './shots';
 import { alongBore, bearingPieces, pipes, readWells, type WellFile } from './wells';
 import { makeWaves, seaAt } from './waves';
 
-const bores = readWells(JSON.parse(readFileSync('site/public/scene/platform.json', 'utf8')) as WellFile);
+const file = JSON.parse(readFileSync('site/public/scene/platform.json', 'utf8')) as WellFile;
+const bores = readWells(file);
 const stations = bores.flatMap((bore) => bore.path);
 
 describe('the wells', () => {
@@ -45,6 +48,44 @@ describe('the wells', () => {
   });
 });
 
+describe('the ground', () => {
+  const relief = readRelief(gunzipSync(readFileSync('site/public/scene/platform-floor.bin')));
+  const floorAt = (x: number, z: number): number => {
+    const step = (2 * RELIEF_HALF) / (RELIEF_SIDE - 1);
+    return relief[Math.round((z + RELIEF_HALF) / step) * RELIEF_SIDE + Math.round((x + RELIEF_HALF) / step)]!;
+  };
+
+  it('is as deep as the platform stands in, and rises to a mound and sinks to a basin where they are named', () => {
+    expect(Math.abs(floorAt(0, 0) - FLOOR_Y)).toBeLessThan(0.5);
+    for (const id of ['platform-mound', 'platform-basin']) {
+      const { at } = LABELS.find((label) => label.id === id)!;
+      expect(Math.abs(floorAt(at[0], at[2]) - at[1])).toBeLessThan(2);
+    }
+    const [x, , z] = LABELS.find((label) => label.id === 'platform-basin')!.at;
+    // Higher ground stands all round the basin.
+    for (let turn = 0; turn < 2 * Math.PI; turn += 0.1) {
+      const way = Array.from({ length: 70 }, (_, i) => floorAt(x + 100 * i * Math.cos(turn), z + 100 * i * Math.sin(turn)));
+      expect(Math.max(...way)).toBeGreaterThan(floorAt(x, z) + 10);
+    }
+  });
+
+  it('has a bowl of sand through the depths the wells met it at', () => {
+    const sand = readSand(file.sand);
+    expect(sand.tops).toHaveLength(20);
+    expect(file.sand.shape[3]).toBeGreaterThan(0);
+    const off = sand.tops.map(([x, y, z]) => y - sand.at(x, z));
+    expect(Math.sqrt(off.reduce((sum, v) => sum + v * v, 0) / off.length)).toBeCloseTo(file.sand.rmsM, -1);
+    expect(Math.max(...off.map(Math.abs))).toBeLessThan(130);
+    // And it goes no farther than they do.
+    for (const [x, , z] of sand.tops) expect(inside(sand.round, x, z)).toBeGreaterThan(-0.01);
+    expect(inside(sand.round, 0, -3000)).toBeLessThan(0);
+  });
+
+  it('rings points in order, without the ones inside', () => {
+    expect(hull([[0, 0], [2, 2], [1, 1], [2, 0], [0, 2], [1, 0.5]])).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
+  });
+});
+
 describe('the steel', () => {
   it('has the published size at the sea and at the floor', () => {
     expect(halfPlan(15 * 0.3048).map((v) => Math.round((v * 2) / 0.3048)).sort()).toEqual([135, 158]);
@@ -76,7 +117,7 @@ describe('the film', () => {
   });
 
   it('keeps the eye inside the wall of water and clear of the people, and never looks at its own feet', () => {
-    for (let t = 0; t < 24; t += 0.1) {
+    for (let t = 0; t < 23.4; t += 0.1) {
       const [eye, look] = [placeAt(KEYS, t, 'eye'), placeAt(KEYS, t, 'look')];
       expect(Math.hypot(eye[0], eye[2])).toBeLessThan(PIT_R - 60);
       expect(Math.hypot(eye[0] - look[0], eye[2] - look[2])).toBeGreaterThan(30);

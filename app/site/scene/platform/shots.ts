@@ -3,7 +3,7 @@
 import type { Key, Track, Vec3 } from '../flight';
 import { FLARE_TIP, FLOOR_PEOPLE, FLOOR_Y } from './jacket';
 
-export const SECONDS = 38;
+export const SECONDS = 50;
 /** How far round the platform the water is taken away, m. */
 export const PIT_R = 340;
 
@@ -19,28 +19,42 @@ export const KEYS: readonly Key[] = [
   { t: 18.3, eye: [px + 4.4, FLOOR_Y + 3.4, pz + 15.5], look: [0, FLOOR_Y + 28, 0] },
   { t: 19.4, eye: [px + 2.8, FLOOR_Y + 1.5, pz + 10.4], look: [0, FLOOR_Y + 17, 0] },
   { t: 21.6, eye: [px + 2.4, FLOOR_Y + 1.5, pz + 9], look: [0, FLOOR_Y + 180, 0] },
-  { t: 22, eye: [px + 3, FLOOR_Y + 2.4, pz + 11], look: [0, FLOOR_Y + 174, 0] },
-  { t: 24, eye: [px + 60, FLOOR_Y + 32, pz + 110], look: [0, FLOOR_Y - 60, 0] },
-  { t: 26.5, eye: [300, -760, 760], look: [-160, -960, 0] },
-  { t: 30, eye: [1500, -1900, 2700], look: [-520, -2080, 200] },
-  { t: 34, eye: [1800, -2200, 6000], look: [-300, -2130, 0] },
-  { t: 38, eye: [-300, -2300, 6700], look: [-300, -2130, 0] },
+  { t: 22, eye: [px + 4, FLOOR_Y + 4.2, pz + 16], look: [0, FLOOR_Y + 174, 0] },
+  { t: 24, eye: [-150, FLOOR_Y + 190, 520], look: [0, FLOOR_Y + 110, 0] },
+  { t: 27, eye: [-1900, 900, 3500], look: [500, -480, -900] },
+  { t: 31, eye: [-3900, 2100, 5600], look: [1800, -600, -2600] },
+  { t: 34.5, eye: [-3300, -260, 5200], look: [500, -700, -900] },
+  { t: 37, eye: [-2500, -1500, 5000], look: [-100, -1700, 0] },
+  { t: 41, eye: [-1500, -2300, 5700], look: [-250, -2050, 0] },
+  { t: 45, eye: [1200, -2700, 5400], look: [-200, -2420, 300] },
+  { t: 50, eye: [3300, -2850, 4300], look: [-200, -2460, 500] },
 ];
 
-export const LENS: Track = [[0, 48], [6, 50], [11, 58], [17, 62], [21.6, 66], [24, 56], [30, 46], [38, 42]];
-export const NEAR: Track = [[0, 0.5], [22, 0.5], [24.5, 2], [30, 12]];
-/** The sea floor turned to glass, and the water round it gone from the picture. */
-export const GLASS: Track = [[21.8, 0], [24.2, 1]];
+export const LENS: Track = [[0, 48], [6, 50], [11, 58], [17, 62], [21.6, 66], [24, 58], [31, 50], [37, 48], [50, 46]];
+export const NEAR: Track = [[0, 0.5], [22, 0.5], [24.5, 2], [28, 12]];
+/** The rest of the sea gone from the picture too, and the floor under it bare. */
+export const BARE: Track = [[21.8, 0], [23.8, 1]];
+/** The sea floor turned to glass. */
+export const GLASS: Track = [[31.4, 0], [34, 1]];
 /** How far along themselves the wells have got, m from the drill floor. */
-export const DRILLED: Track = [[23, 440], [26.5, 1500], [33, 5300]];
-/** How far the reported intervals have lit. */
-export const LIT: Track = [[31, 0], [34.5, 1]];
+export const DRILLED: Track = [[32.6, 440], [35.4, 1500], [42, 5300]];
+/** How far the reported intervals have lit, and the bowl of sand. */
+export const LIT: Track = [[41, 0], [43, 1]];
+export const SAND: Track = [[41.4, 0], [45, 1]];
+/** When the deepest well is named: it has got there. */
+export const LOWEST_LABEL_AT = 42;
+/** And when its name gives way to the sand's, which would lie on it. */
+export const SAND_LABEL_AT = 46.2;
 
 const DRAIN_FROM = 6;
 const DRAIN_TO = 16.8;
 
 /** How much farther off an upright screen stands, so the whole fan of wells is in it. */
-export const UPRIGHT: Track = [[26, 1], [33, 1.75]];
+export const UPRIGHT: Track = [[24, 1], [27, 1.35], [36, 1.35], [42, 1.75]];
+
+/** How far the picture is moved over, parts of its width and of its height: the words lie at the lower left of a wide one and at the foot of an upright one. */
+export const ASIDE: Track = [[32.5, 0], [37, 1]];
+export const ASIDE_BY = { wide: { right: 0.13, up: 0.16 }, upright: { right: 0, up: 0.06 } } as const;
 
 /** The eye never goes lower than this over the floor before it is glass, m. */
 export const STANDING = 1.45;
@@ -52,13 +66,15 @@ export function waterAt(t: number): number {
 }
 
 export function captionAt(t: number): string {
-  return t < 6 ? 'sea' : t < 17 ? 'drain' : t < 23 ? 'floor' : t < 31 ? 'wells' : 'bearing';
+  return t < 6 ? 'sea' : t < 17 ? 'drain' : t < 23 ? 'floor' : t < 32.5 ? 'mounds' : t < 41.5 ? 'wells' : 'bowl';
 }
 
 /** Names at places the survey file does not give; the ends of the wells are added where it is read. */
 export const LABELS: readonly { id: string; at: Vec3; from: number; to: number }[] = [
   { id: 'platform-height', at: FLARE_TIP, from: 0.9, to: 4.6 },
   { id: 'platform-people', at: [px, FLOOR_Y + 2.1, pz], from: 18.2, to: 21.4 },
-  { id: 'platform-piles', at: [px, FLOOR_Y - 90, pz - 30], from: 23.8, to: 26.4 },
-  { id: 'platform-itself', at: [0, 60, 0], from: 32, to: 39 },
+  // The top of the mound north-east of the platform, and the floor of the basin behind it, on the surveyed sea floor.
+  { id: 'platform-mound', at: [2240, -236, -2960], from: 26.4, to: 33 },
+  { id: 'platform-basin', at: [6000, -428, -8000], from: 27.6, to: 33 },
+  { id: 'platform-itself', at: [0, 60, 0], from: 25.4, to: SECONDS + 1 },
 ];

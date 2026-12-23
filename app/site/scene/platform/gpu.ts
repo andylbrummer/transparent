@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import type { Vec3 } from '../flight';
+import { RELIEF_HALF, RELIEF_SIDE, inside, type Sand } from './ground';
 import { FLOOR_Y, TURN, type Box, type Lamp, type Pipe } from './jacket';
 import { PIT_R } from './shots';
 import { LIFTING, WAVES, type Wave } from './waves';
@@ -102,9 +103,9 @@ const LIGHT = `
   // Steel, mud or cloth at p: dusk from above through the mouth of the pit, the glow of the water all round, and the lamps.
   vec3 lit(vec3 p, vec3 n, vec3 v, vec3 albedo, float shine) {
     float down = max(-p.y, 0.0) / PIT;
-    float open = 1.0 / (1.0 + down * down * 2.2);
+    float open = mix(1.0, 1.0 / (1.0 + down * down * 2.2), uSea);
     vec3 above = vec3(0.020, 0.034, 0.066) * (0.55 + 0.45 * n.y) * open;
-    vec3 west = vec3(0.30, 0.115, 0.036) * max(0.0, -dot(n.xz, vec2(0.92, 0.39))) * smoothstep(-40.0, 10.0, p.y);
+    vec3 west = vec3(0.30, 0.115, 0.036) * max(0.0, -dot(n.xz, vec2(0.92, 0.39))) * mix(4.0, smoothstep(-40.0, 10.0, p.y), uSea);
     float turn = atan(n.z, n.x);
     vec3 water = wallColour(turn, min(p.y, -4.0)) * (1.0 - abs(n.y) * 0.6) * smoothstep(4.0, -30.0, p.y) * uSea;
     vec3 c = albedo * (above * 2.2 + west + water * 3.2 + lampLight(p, n));
@@ -341,16 +342,20 @@ const SEA_FRAGMENT = `
 const BACK_FRAGMENT = `
   ${LIGHT}
   uniform mat4 uUnproject;
+  uniform float uGlass;
   varying vec2 vUv;
   void main() {
     vec4 far = uUnproject * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
     vec3 d = normalize(far.xyz / far.w - uEye);
     vec3 above = skyColour(d);
-    // Behind the wall of water there is only dark, once it has gone from the picture.
+    // Behind the wall of water there is only dark, once it has gone from the picture; the sky stays until the floor is glass.
+    float sky = 1.0 - uGlass;
     float a = max(dot(d.xz, d.xz), 1.0e-6), b = dot(uEye.xz, d.xz), c = dot(uEye.xz, uEye.xz) - PIT * PIT;
-    if (c < 0.0) above = mix(rockColour(d), above, smoothstep(-8.0, 8.0, uEye.y + d.y * (-b + sqrt(b * b - a * c)) / a) * uSea);
-    else above = mix(rockColour(d), above, uSea);
-    gl_FragColor = vec4(mix(d.y < 0.0 ? rockColour(d) : above, rockColour(d), uUnder), 1.0);
+    if (c < 0.0) above = mix(rockColour(d), above, smoothstep(-8.0, 8.0, uEye.y + d.y * (-b + sqrt(b * b - a * c)) / a) * sky);
+    else above = mix(rockColour(d), above, sky);
+    // Past the edge of the surveyed floor the distance takes the colour of the sky over it.
+    vec3 haze = mix(rockColour(d), skyColour(vec3(d.x, 0.0, d.z)), exp(d.y * 9.0) * sky * (1.0 - uSea));
+    gl_FragColor = vec4(mix(d.y < 0.0 ? haze : above, rockColour(d), uUnder), 1.0);
   }
 `;
 
@@ -444,6 +449,63 @@ const WELL_FRAGMENT = `
     // The nearer wells stand out from the farther.
     if (vKind < 0.5) c *= clamp(1.9 - far / max(distance(uEye, vec3(0.0, vAt.y, 0.0)), 1.0), 0.28, 1.7) * (far > 900.0 ? 1.0 : 0.9);
     gl_FragColor = vec4(c, 1.0);
+  }
+`;
+
+/** Lines of equal height, each about a pixel wide at any distance: every `step` metres, and stronger every fifth. */
+const CONTOURS = `
+  float contour(float y, float step_) {
+    float at = y / step_;
+    float wide = max(fwidth(at), 1.0e-5);
+    float line = 1.0 - smoothstep(0.6, 1.5, abs(fract(at + 0.5) - 0.5) / wide);
+    // Lines closer together than a few pixels would only be a grey.
+    return line * smoothstep(0.45, 0.12, wide);
+  }
+  float contours(float y, float step_) { return 0.42 * contour(y, step_) + contour(y, step_ * 5.0); }
+`;
+
+const RELIEF_FRAGMENT = `
+  ${LIGHT}
+  ${CONTOURS}
+  uniform float uGlass;
+  uniform float uBare;
+  varying vec3 vAt;
+  varying vec3 vNormal;
+  void main() {
+    float out_ = length(vAt.xz);
+    vec3 n = normalize(vNormal), v = normalize(uEye - vAt);
+    float edge = smoothstep(${num(RELIEF_HALF * 0.985)}, ${num(RELIEF_HALF * 0.70)}, out_) * uBare;
+    // The last of the dusk, low from the west, and the sky.
+    float west = max(0.0, dot(n, normalize(vec3(-0.88, 0.10, -0.46))));
+    vec3 mud = mix(vec3(0.20, 0.19, 0.17), vec3(0.075, 0.13, 0.19), smoothstep(-330.0, -620.0, vAt.y));
+    vec3 c = mud * (vec3(5.6, 3.5, 2.2) * west + vec3(0.06, 0.12, 0.22));
+    c += vec3(0.010, 0.030, 0.038) * contours(vAt.y, 20.0);
+    float grazing = pow(1.0 - abs(dot(n, v)), 3.0);
+    // Turned to glass it is only its lines, and brighter where it is steep or seen edge on.
+    float steep = smoothstep(0.02, 0.22, length(n.xz));
+    vec3 glass = vec3(0.05, 0.19, 0.23) * (contours(vAt.y, 20.0) * 0.55 + 0.05 + 0.22 * steep + 0.10 * grazing);
+    float keep = (1.0 - uGlass) * edge;
+    gl_FragColor = vec4(c * keep + glass * uGlass * edge, keep);
+  }
+`;
+
+const SAND_FRAGMENT = `
+  ${LIGHT}
+  ${CONTOURS}
+  uniform float uSand;
+  varying vec3 vAt;
+  varying vec3 vNormal;
+  varying float vIn;
+  void main() {
+    if (vIn < 0.0) discard;
+    vec3 n = normalize(vNormal), v = normalize(uEye - vAt);
+    // It lights outwards from under the platform.
+    float lit = smoothstep(0.0, 1.0, (uSand * 4.2 - 0.001 * length(vAt.xz)) / 0.7);
+    float grain = 0.75 + 0.5 * fbm(vAt.xz * 0.02);
+    float grazing = pow(1.0 - abs(dot(n, v)), 2.0);
+    float rim = exp(-vIn / 30.0);
+    vec3 c = vec3(0.60, 0.27, 0.065) * (0.17 * grain + 0.22 * grazing + 0.75 * contours(vAt.y, 20.0) + 0.7 * rim);
+    gl_FragColor = vec4(c * lit, 0.0);
   }
 `;
 
@@ -612,15 +674,74 @@ export function floorMesh(shared: Shared, glass: THREE.IUniform<number>): THREE.
     vertexShader: 'varying vec3 vAt; void main() { vAt = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
     fragmentShader: FLOOR_FRAGMENT, uniforms: { ...shared, uGlass: glass }, side: THREE.DoubleSide, transparent: true,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: true,
+    // The surveyed floor is laid over this one at the same height.
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8,
   }));
   mesh.frustumCulled = false;
   return mesh;
 }
 
-export function backMesh(shared: Shared, unproject: THREE.IUniform<THREE.Matrix4>): THREE.Mesh {
+/** A square sheet of points, `side` a side, with its own normals. `y` gives the height of a column and a row. */
+function sheetShape(side: number, x0: number, z0: number, step: number, y: (column: number, row: number) => number): THREE.BufferGeometry {
+  const at = new Float32Array(side * side * 3);
+  const index = new Uint32Array((side - 1) ** 2 * 6);
+  let k = 0;
+  for (let row = 0; row < side; row++) {
+    for (let column = 0; column < side; column++) {
+      const n = row * side + column;
+      at.set([x0 + column * step, y(column, row), z0 + row * step], n * 3);
+      if (row === side - 1 || column === side - 1) continue;
+      index.set([n, n + side, n + 1, n + 1, n + side, n + side + 1], k);
+      k += 6;
+    }
+  }
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.BufferAttribute(at, 3));
+  shape.setIndex(new THREE.BufferAttribute(index, 1));
+  shape.computeVertexNormals();
+  return shape;
+}
+
+/** The surveyed sea floor for 16 km each way, brought level with the flat floor at the platform's foot. */
+export function reliefMesh(heights: Float32Array, shared: Shared, glass: THREE.IUniform<number>, bare: THREE.IUniform<number>): THREE.Mesh {
+  const step = (2 * RELIEF_HALF) / (RELIEF_SIDE - 1);
+  const shape = sheetShape(RELIEF_SIDE, -RELIEF_HALF, -RELIEF_HALF, step, (column, row) => {
+    const out = Math.hypot(column * step - RELIEF_HALF, row * step - RELIEF_HALF);
+    const own = Math.min(1, Math.max(0, (out - PIT_R - 90) / 500));
+    return FLOOR_Y + (heights[row * RELIEF_SIDE + column]! - FLOOR_Y) * own * own * (3 - 2 * own);
+  });
+  const mesh = new THREE.Mesh(shape, new THREE.ShaderMaterial({
+    vertexShader: 'varying vec3 vAt; varying vec3 vNormal; void main() { vAt = position; vNormal = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+    fragmentShader: RELIEF_FRAGMENT, uniforms: { ...shared, uGlass: glass, uBare: bare }, side: THREE.DoubleSide, transparent: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false,
+  }));
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/** The bowl the sand lies in, as far as the wells that reached it stand round it. */
+export function sandMesh(sand: Sand, shared: Shared, lit: THREE.IUniform<number>): THREE.Mesh {
+  const xs = sand.round.map((p) => p[0]);
+  const zs = sand.round.map((p) => p[1]);
+  const [x0, z0] = [Math.min(...xs), Math.min(...zs)];
+  const side = 121;
+  const step = Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0) / (side - 1);
+  const shape = sheetShape(side, x0, z0, step, (column, row) => sand.at(x0 + column * step, z0 + row * step));
+  shape.setAttribute('aIn', new THREE.BufferAttribute(Float32Array.from({ length: side * side }, (_, n) => inside(sand.round, x0 + (n % side) * step, z0 + Math.floor(n / side) * step)), 1));
+  const mesh = new THREE.Mesh(shape, new THREE.ShaderMaterial({
+    vertexShader: 'attribute float aIn; varying float vIn; varying vec3 vAt; varying vec3 vNormal; void main() { vIn = aIn; vAt = position; vNormal = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+    fragmentShader: SAND_FRAGMENT, uniforms: { ...shared, uSand: lit }, side: THREE.DoubleSide, transparent: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 0.4;
+  return mesh;
+}
+
+export function backMesh(shared: Shared, unproject: THREE.IUniform<THREE.Matrix4>, glass: THREE.IUniform<number>): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main() { vUv = 0.5 * position.xy + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: BACK_FRAGMENT, uniforms: { ...shared, uUnproject: unproject }, depthTest: false, depthWrite: false,
+    fragmentShader: BACK_FRAGMENT, uniforms: { ...shared, uUnproject: unproject, uGlass: glass }, depthTest: false, depthWrite: false,
   }));
   mesh.frustumCulled = false;
   mesh.renderOrder = -1;
