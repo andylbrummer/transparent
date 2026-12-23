@@ -9,8 +9,9 @@ import type { Vec3 } from '../flight';
 import { Glow } from '../post';
 import { NIGHT_FROM, SECONDS, SUN_KM, add, captionAt, counter, cross, curve, earthHeight, pose, smooth, toSpot, unit, type Keys } from './course';
 import { Granules } from './granules';
-import { Ground } from './ground';
-import { Planet } from './planet';
+import { GIANT_LINES, Ground } from './ground';
+import { traced } from './lines';
+import { EARTH_LINES, Planet } from './planet';
 import { SHELLS } from './shell';
 import { Space } from './space';
 import { Star } from './star';
@@ -152,13 +153,18 @@ export const chapter: Chapter = {
   id: 'sun',
   seconds: SECONDS,
   poster: 44.5,
+  // The star, the Earth's field in the wind, and the night sky over the ground.
+  looks: [0, 27, 45],
   async load(renderer, base) {
     const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+    // The worker traces while the page's own thread and the graphics card run the simulations.
+    const lines = traced([EARTH_LINES, ...GIANT_LINES]);
+    const ground = Ground.load(base, lines);
+    ground.catch(() => undefined);
     const [star, space] = await Promise.all([Star.load(renderer, base), Space.load(base)]);
     const granules = new Granules(renderer, 192);
     await granules.prepare((GRANULES_TO - GRANULES_FROM) * SUN_RATE, pause);
-    const earth = await Planet.load(renderer, `${base}sun/earth.jpg`, NIGHT_FROM - FIELD_FROM, pause);
-    const ground = await Ground.load(base, pause);
-    return new SunScene(renderer, new Glow(renderer), star, granules, space, earth, ground);
+    const earth = await Planet.load(renderer, `${base}sun/earth.jpg`, lines.get('earth')!, NIGHT_FROM - FIELD_FROM, pause);
+    return new SunScene(renderer, new Glow(renderer), star, granules, space, earth, await ground);
   },
 };

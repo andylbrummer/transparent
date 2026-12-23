@@ -37,9 +37,10 @@ export function giantFieldTurned(id: GiantId, date: Date, seconds: number): Mat3
 
 /**
  * The lines of a planet's own field, planet radii, in its model's axes. `arches` says where a dipole's lines from each
- * ring of feet would reach, planet radii, and `around` how many feet are in a ring.
+ * ring of feet would reach, planet radii, and `around` how many feet are in a ring. Seconds of work for all five planets: lines.ts has
+ * it done off the page's own thread.
  */
-export async function tracedLines(id: BodyId, arches: readonly number[], around: number, pause: () => Promise<void>): Promise<TracedLine[]> {
+export function tracedLines(id: BodyId, arches: readonly number[], around: number): TracedLine[] {
   const nose = SHELLS[id].nose;
   const lines: TracedLine[] = [];
   const earth = earthField(YEAR);
@@ -56,27 +57,34 @@ export async function tracedLines(id: BodyId, arches: readonly number[], around:
     const north = ring(latitude);
     lines.push(...north);
     if (north.some((line) => line.end === 'outer')) lines.push(...ring(-latitude).filter((line) => line.end === 'outer'));
-    await pause();
   }
   return lines;
 }
 
+export interface LinePairs {
+  readonly positions: Float32Array<ArrayBuffer>;
+  readonly colours: Float32Array<ArrayBuffer>;
+  readonly runs: Float32Array<ArrayBuffer>;
+}
+
 /** The lines as pairs of points, each with its colour (as light) and how far along its line it is, 0 to 1: closed lines run from both feet. */
-export function linePairs(traced: readonly TracedLine[]): { readonly positions: number[]; readonly colours: number[]; readonly runs: number[] } {
-  const positions: number[] = [];
-  const colours: number[] = [];
-  const runs: number[] = [];
+export function linePairs(traced: readonly TracedLine[]): LinePairs {
+  const ends = traced.reduce((sum, line) => sum + 2 * (line.strengths.length - 1), 0);
+  const positions = new Float32Array(3 * ends);
+  const colours = new Float32Array(3 * ends);
+  const runs = new Float32Array(ends);
+  let n = 0;
   const colour = [0, 0, 0];
   for (const line of traced) {
     const count = line.strengths.length;
     for (let i = 0; i + 1 < count; i++) {
       for (const k of [i, i + 1]) {
-        positions.push(line.points[k * 3], line.points[k * 3 + 1], line.points[k * 3 + 2]);
+        for (let axis = 0; axis < 3; axis++) positions[3 * n + axis] = line.points[k * 3 + axis];
         strengthColor(line.strengths[k], colour);
         // The app's colours are for a screen; here light adds up.
-        colours.push(colour[0] ** 2.2, colour[1] ** 2.2, colour[2] ** 2.2);
+        for (let c = 0; c < 3; c++) colours[3 * n + c] = colour[c] ** 2.2;
         const run = k / (count - 1);
-        runs.push(line.end === 'inner' ? 1 - Math.abs(1 - 2 * run) : run);
+        runs[n++] = line.end === 'inner' ? 1 - Math.abs(1 - 2 * run) : run;
       }
     }
   }

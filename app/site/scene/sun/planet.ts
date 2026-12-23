@@ -7,7 +7,8 @@
 
 import * as THREE from 'three';
 import type { Vec3 } from '../flight';
-import { earthTurned, linePairs, radiusKm, tracedLines } from './field';
+import { earthTurned, radiusKm, type LinePairs } from './field';
+import type { Trace } from './lines';
 import { PRESS_GLSL, SHELLS, WIND_KM_S } from './shell';
 import { STEP, Wind } from './wind';
 
@@ -18,8 +19,7 @@ const RATE = 200;
 const GRAINS = 20000;
 const WIDE = 4.4;
 /** Where a dipole's lines from each ring of feet would reach, planet radii, and how many to a ring. */
-const ARCHES = [2, 3.2, 5, 7.5, 11, 17, 28, 50];
-const AROUND = 24;
+export const EARTH_LINES: Trace = { id: 'earth', arches: [2, 3.2, 5, 7.5, 11, 17, 28, 50], around: 24 };
 const SQUASH = 0.99665;
 const SHELL = SHELLS.earth;
 
@@ -134,15 +134,15 @@ export class Planet {
   private readonly lines: THREE.LineSegments<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly skin: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 
-  static async load(renderer: THREE.WebGLRenderer, mapUrl: string, seconds: number, pause: () => Promise<void>): Promise<Planet> {
-    const map = await new THREE.TextureLoader().loadAsync(mapUrl);
+  static async load(renderer: THREE.WebGLRenderer, mapUrl: string, lines: Promise<LinePairs>, seconds: number, pause: () => Promise<void>): Promise<Planet> {
+    const [map, pairs] = await Promise.all([new THREE.TextureLoader().loadAsync(mapUrl), lines]);
     const wind = new Wind(renderer, SHELL.flare, SHELL.nose, GRAINS, WIDE);
-    const planet = new Planet(map, linePairs(await tracedLines('earth', ARCHES, AROUND, pause)), wind);
+    const planet = new Planet(map, pairs, wind);
     await wind.prepare(Math.ceil(planet.windTime(seconds) / STEP), pause);
     return planet;
   }
 
-  private constructor(private readonly map: THREE.Texture, { positions, colours, runs }: ReturnType<typeof linePairs>, private readonly wind: Wind) {
+  private constructor(private readonly map: THREE.Texture, { positions, colours, runs }: LinePairs, private readonly wind: Wind) {
     map.anisotropy = 8;
     // Three's sphere has its poles on y and its seam at -x: turned to have them on z, longitude 0 in the map's middle.
     const sphere = new THREE.SphereGeometry(1, 96, 64).rotateX(Math.PI / 2);
@@ -152,9 +152,9 @@ export class Planet {
     const { nose, flare } = SHELL;
     const shell = { value: new THREE.Vector2(nose, flare) };
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('aColour', new THREE.Float32BufferAttribute(colours, 3));
-    geometry.setAttribute('aRun', new THREE.Float32BufferAttribute(runs, 1));
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('aColour', new THREE.BufferAttribute(colours, 3));
+    geometry.setAttribute('aRun', new THREE.BufferAttribute(runs, 1));
     this.lines = new THREE.LineSegments(geometry, new THREE.ShaderMaterial({
       vertexShader: LINES_VERTEX, fragmentShader: PLAIN_FRAGMENT, uniforms: { uShell: shell, uTurn: { value: new THREE.Matrix3() }, uBright: { value: 1 }, uFade: { value: 1.25 } }, ...GLOW,
     }));

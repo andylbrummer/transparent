@@ -12,8 +12,9 @@ import type { Vec3 } from '../flight';
 import { aimEye, eyeUniforms, fetched, skylineTexture, starPoints, texture, type Manifest } from '../sky/parts';
 import { pinned, toGalactic, turnBy } from '../sky/path';
 import { DIRECTION, EYE, FULL_SCREEN, GROUND, PROJECT, STARS_FRAGMENT, STARS_VERTEX } from '../sky/shaders';
-import { GIANTS, NIGHT_FROM, SECONDS, add, cross, dot, smooth, unit, type GiantId } from './course';
-import { giantFieldTurned, linePairs, radiusKm, tracedLines, windAxes } from './field';
+import { GIANTS, NIGHT_FROM, SECONDS, add, cross, dot, smooth, unit, type BodyId, type GiantId } from './course';
+import { giantFieldTurned, radiusKm, windAxes, type LinePairs } from './field';
+import type { Trace } from './lines';
 import { NIGHT, PLANET_LIGHT, heightAt, nightAt, nightLook, widthInSky } from './night';
 import { PRESS_GLSL, SHELLS } from './shell';
 
@@ -23,7 +24,7 @@ const RATE = 1.5 * 3600;
 const ARCHES: Readonly<Record<GiantId, readonly number[]>> = {
   jupiter: [5, 16, 30, 55, 100, 200, 420], saturn: [5, 9, 16, 30, 60, 130], uranus: [5, 9, 16, 30, 70], neptune: [5, 9, 16, 32, 80],
 };
-const AROUND = 20;
+export const GIANT_LINES: readonly Trace[] = GIANTS.map((id) => ({ id, arches: ARCHES[id], around: 20 }));
 /** When they light up, seconds into the chapter. */
 const SHOWN_FROM = 37.4;
 
@@ -177,7 +178,7 @@ export class Ground {
   private readonly glare: THREE.ShaderMaterial;
   private readonly kept: { dispose(): void }[] = [];
 
-  static async load(base: string, pause: () => Promise<void>): Promise<Ground> {
+  static async load(base: string, lines: ReadonlyMap<BodyId, Promise<LinePairs>>): Promise<Ground> {
     const from = `${base}sky/`;
     const around = (t: THREE.Texture): void => { t.wrapS = THREE.RepeatWrapping; };
     const [about, data, sky, land, moon] = await Promise.all([
@@ -187,12 +188,12 @@ export class Ground {
     // Without smaller copies: along the far side's seam the smallest would be read.
     moon.generateMipmaps = false;
     moon.minFilter = THREE.LinearFilter;
-    const lines = new Map<GiantId, ReturnType<typeof linePairs>>();
-    for (const id of GIANTS) lines.set(id, linePairs(await tracedLines(id, ARCHES[id], AROUND, pause)));
-    return new Ground(about, data, { sky, land, moon }, lines);
+    const drawn = new Map<BodyId, LinePairs>();
+    for (const { id } of GIANT_LINES) drawn.set(id, await lines.get(id)!);
+    return new Ground(about, data, { sky, land, moon }, drawn);
   }
 
-  private constructor(about: Manifest, data: ArrayBuffer, maps: Readonly<Record<'sky' | 'land' | 'moon', THREE.Texture>>, lines: ReadonlyMap<GiantId, ReturnType<typeof linePairs>>) {
+  private constructor(about: Manifest, data: ArrayBuffer, maps: Readonly<Record<'sky' | 'land' | 'moon', THREE.Texture>>, lines: ReadonlyMap<BodyId, LinePairs>) {
     const { night, eye } = this;
     const { way, away, up } = night;
     const skyline = skylineTexture(about, data);
@@ -230,9 +231,9 @@ export class Ground {
       };
       const geometry = new THREE.BufferGeometry();
       const { positions, colours, runs } = lines.get(id)!;
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geometry.setAttribute('aColour', new THREE.Float32BufferAttribute(colours, 3));
-      geometry.setAttribute('aRun', new THREE.Float32BufferAttribute(runs, 1));
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('aColour', new THREE.BufferAttribute(colours, 3));
+      geometry.setAttribute('aRun', new THREE.BufferAttribute(runs, 1));
       const threads = material(LINES_VERTEX, PLAIN_FRAGMENT, { ...place, uShell: { value: new THREE.Vector2(nose, flare) }, uTurn: { value: new THREE.Matrix3() }, uBright: { value: 0 }, uGrown: { value: 0 } }, GLOW);
       add_(new THREE.LineSegments(geometry, threads), 2);
       const profile = Array.from({ length: 48 }, (_, i) => {
