@@ -41,22 +41,40 @@ class Reel {
   private readonly labels = new Map<string, HTMLElement>();
   private readonly captions: HTMLElement[];
   private readonly km: HTMLElement | null;
+  private readonly words: HTMLElement | null;
 
   constructor(readonly section: HTMLElement) {
     this.id = section.dataset.chapter ?? '';
     this.frame = section.querySelector<HTMLElement>('.frame') ?? section;
     this.button = section.querySelector('button.play');
     this.km = section.querySelector('.km');
+    this.words = section.querySelector('.words');
     this.captions = [...section.querySelectorAll<HTMLElement>('[data-caption]')];
     for (const label of section.querySelectorAll<HTMLElement>('[data-label]')) this.labels.set(label.dataset.label ?? '', label);
   }
 
+  /** Where the words at the foot of the picture begin, and how far across they reach, px. */
+  private wordsAt(): { readonly top: number; readonly right: number } {
+    const first = this.words?.firstElementChild;
+    if (!(this.words && first instanceof HTMLElement)) return { top: Infinity, right: 0 };
+    return { top: this.words.offsetTop + first.offsetTop, right: first.offsetLeft + first.offsetWidth };
+  }
+
   say(frame: ChapterFrame): void {
+    const words = this.wordsAt();
     for (const { id, x, y, shown } of frame.labels) {
       const label = this.labels.get(id);
       if (!label) continue;
-      label.style.opacity = shown.toFixed(2);
-      if (shown > 0) label.style.transform = `translate(${(x * this.frame.clientWidth).toFixed(1)}px, ${(y * this.frame.clientHeight).toFixed(1)}px)`;
+      if (shown <= 0) {
+        label.style.opacity = '0';
+        continue;
+      }
+      // A name near the right edge stays whole: it is held back by as much as it would run over. One that would lie on the words is left out.
+      const across = Math.min(x * this.frame.clientWidth, this.frame.clientWidth - label.offsetWidth - 8);
+      const down = y * this.frame.clientHeight;
+      const hidden = down + label.offsetHeight / 2 > words.top && across < words.right;
+      label.style.opacity = hidden ? '0' : shown.toFixed(2);
+      label.style.transform = `translate(${across.toFixed(1)}px, ${down.toFixed(1)}px)`;
     }
     this.caption(frame.caption);
     if (this.km) this.km.textContent = counted(frame);
