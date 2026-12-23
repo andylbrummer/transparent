@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import type { Chapter, ChapterFrame, ChapterScene } from './chapter';
 import { CHAPTERS } from './chapters';
+import { Pace } from './pace';
+import { ready } from './ready';
 import cues from '../reels/cues.json';
 
 /** For each chapter, when each caption begins, for the recordings: tools/landing/record.mjs writes it from the chapters. */
@@ -19,15 +21,28 @@ const SEEN = 0.45;
 const TURN = 1.6;
 const FARTHEST_YAW = 0.9;
 const FARTHEST_PITCH = 0.45;
-/** Frames measured before deciding the picture is too large for the machine. */
+/** Frames measured before deciding whether the picture is too large for the machine (pace.ts). */
 const SAMPLE = 45;
-const SLOW_MS = 30;
-const HOPELESS_MS = 80;
-const LEAST_RATIO = 0.6;
 
 interface Loaded {
   readonly chapter: Chapter;
   readonly scene: ChapterScene;
+}
+
+/** Where the words lie over the picture, px: measured when it changes size, not at every frame. */
+interface Layout {
+  readonly width: number;
+  readonly height: number;
+  /** Where the words at the foot of the picture begin, and how far across they reach. */
+  readonly top: number;
+  readonly right: number;
+  readonly labels: ReadonlyMap<string, { readonly width: number; readonly height: number }>;
+}
+
+/** Writes a style only where it is another: the browser need not look again at what has not changed. */
+function put(element: HTMLElement, opacity: string, transform = element.style.transform): void {
+  if (element.style.opacity !== opacity) element.style.opacity = opacity;
+  if (element.style.transform !== transform) element.style.transform = transform;
 }
 
 class Reel {
@@ -38,10 +53,14 @@ class Reel {
   loaded: Loaded | undefined;
   video: HTMLVideoElement | undefined;
   t = 0;
+  pace: Pace | undefined;
   private readonly labels = new Map<string, HTMLElement>();
   private readonly captions: HTMLElement[];
   private readonly km: HTMLElement | null;
   private readonly words: HTMLElement | null;
+  private layout: Layout | undefined;
+  /** The caption that shows, undefined for none; null before the first is set. */
+  private said: string | undefined | null = null;
 
   constructor(readonly section: HTMLElement) {
     this.id = section.dataset.chapter ?? '';
@@ -51,9 +70,18 @@ class Reel {
     this.words = section.querySelector('.words');
     this.captions = [...section.querySelectorAll<HTMLElement>('[data-caption]')];
     for (const label of section.querySelectorAll<HTMLElement>('[data-label]')) this.labels.set(label.dataset.label ?? '', label);
+    const watcher = new ResizeObserver(() => { this.layout = undefined; });
+    for (const each of [this.frame, this.words, this.words?.firstElementChild, ...this.labels.values()]) if (each) watcher.observe(each);
   }
 
-  /** Where the words at the foot of the picture begin, and how far across they reach, px. */
+  measured(): Layout {
+    this.layout ??= {
+      width: this.frame.clientWidth, height: this.frame.clientHeight, ...this.wordsAt(),
+      labels: new Map([...this.labels].map(([id, label]) => [id, { width: label.offsetWidth, height: label.offsetHeight }])),
+    };
+    return this.layout;
+  }
+
   private wordsAt(): { readonly top: number; readonly right: number } {
     const first = this.words?.firstElementChild;
     if (!(this.words && first instanceof HTMLElement)) return { top: Infinity, right: 0 };
@@ -61,26 +89,29 @@ class Reel {
   }
 
   say(frame: ChapterFrame): void {
-    const words = this.wordsAt();
+    const layout = this.measured();
     for (const { id, x, y, shown } of frame.labels) {
       const label = this.labels.get(id);
-      if (!label) continue;
+      const size = layout.labels.get(id);
+      if (!label || !size) continue;
       if (shown <= 0) {
-        label.style.opacity = '0';
+        put(label, '0');
         continue;
       }
       // A name near the right edge stays whole: it is held back by as much as it would run over. One that would lie on the words is left out.
-      const across = Math.min(x * this.frame.clientWidth, this.frame.clientWidth - label.offsetWidth - 8);
-      const down = y * this.frame.clientHeight;
-      const hidden = down + label.offsetHeight / 2 > words.top && across < words.right;
-      label.style.opacity = hidden ? '0' : shown.toFixed(2);
-      label.style.transform = `translate(${across.toFixed(1)}px, ${down.toFixed(1)}px)`;
+      const across = Math.min(x * layout.width, layout.width - size.width - 8);
+      const down = y * layout.height;
+      const hidden = down + size.height / 2 > layout.top && across < layout.right;
+      put(label, hidden ? '0' : String(Number(shown.toFixed(2))), `translate(${across.toFixed(1)}px, ${down.toFixed(1)}px)`);
     }
     this.caption(frame.caption);
-    if (this.km) this.km.textContent = counted(frame);
+    const count = counted(frame);
+    if (this.km && this.km.textContent !== count) this.km.textContent = count;
   }
 
   caption(id: string | undefined): void {
+    if (id === this.said) return;
+    this.said = id;
     for (const caption of this.captions) caption.classList.toggle('now', caption.dataset.caption === id);
   }
 
@@ -123,14 +154,17 @@ export function startFilm(sections: readonly HTMLElement[]): void {
   if (canDraw(canvas)) {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     renderer.setClearColor(0x000000, 1);
+    // three.js asks this once, at the first texture: asked behind a queued simulation, the answer holds the page up until that is done.
+    renderer.capabilities.getMaxAnisotropy();
   }
-  let ratio = Math.min(devicePixelRatio, coarse ? 1.25 : 1.5);
+  const full = Math.min(devicePixelRatio, coarse ? 1.25 : 1.5);
   let active: Reel | undefined;
   let playing = false;
   /** What the visitor asked for with the button; until then, their setting. */
   let wanted: boolean | undefined;
   let last = 0;
   let took: number[] = [];
+  const size = new THREE.Vector2();
   let yaw = 0;
   let pitch = 0;
   let held: { x: number; y: number } | undefined;
@@ -140,7 +174,9 @@ export function startFilm(sections: readonly HTMLElement[]): void {
       const make = CHAPTERS[reel.id];
       if (!make || !renderer) throw new Error(`no chapter ${reel.id}`);
       const { chapter } = await make();
-      reel.loaded = { chapter, scene: await chapter.load(renderer, BASE) };
+      const scene = await chapter.load(renderer, BASE);
+      await ready(renderer, chapter, scene);
+      reel.loaded = { chapter, scene };
       return reel.loaded;
     })();
     return reel.loading;
@@ -154,9 +190,13 @@ export function startFilm(sections: readonly HTMLElement[]): void {
 
   function draw(reel: Reel): void {
     if (!renderer || !reel.loaded) return;
-    const { clientWidth: width, clientHeight: height } = reel.frame;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
+    const { width, height } = reel.measured();
+    const { ratio } = (reel.pace ??= new Pace(full));
+    renderer.getSize(size);
+    if (size.x !== width || size.y !== height || renderer.getPixelRatio() !== ratio) {
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+    }
     renderer.setRenderTarget(null);
     renderer.autoClear = true;
     reel.say(reel.loaded.scene.draw(reel.t, { yaw, pitch, aspect: width / height }));
@@ -178,18 +218,18 @@ export function startFilm(sections: readonly HTMLElement[]): void {
       pitch *= ease;
     }
     draw(reel);
-    if (took.length === SAMPLE) judge(took.sort((a, b) => a - b)[SAMPLE >> 1]);
+    if (took.length === SAMPLE) {
+      const keeps = reel.pace?.judge(took.sort((a, b) => a - b)[SAMPLE >> 1]) ?? true;
+      took = [];
+      if (!keeps) {
+        giveUp();
+        return;
+      }
+    }
     requestAnimationFrame(tick);
   }
 
-  /** Fewer pixels for a machine that cannot keep up; the recording for one that cannot at all. */
-  function judge(median: number): void {
-    took = [];
-    if (median < SLOW_MS) return;
-    if (ratio > LEAST_RATIO) ratio = Math.max(LEAST_RATIO, ratio * 0.75);
-    else if (median > HOPELESS_MS) giveUp();
-  }
-
+  /** The recording instead, for a machine that cannot draw it live. */
   function giveUp(): void {
     const reel = active;
     reels.forEach(unload);
@@ -220,6 +260,7 @@ export function startFilm(sections: readonly HTMLElement[]): void {
 
   function enter(reel: Reel): void {
     active = reel;
+    took = [];
     const start = wanted ?? !less.matches;
     if (!start) {
       reel.showPlaying(false);

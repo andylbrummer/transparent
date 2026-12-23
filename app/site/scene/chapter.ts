@@ -46,6 +46,8 @@ export interface Chapter {
   readonly seconds: number;
   /** The moment that stands for the whole: the still picture. */
   readonly poster: number;
+  /** Moments that between them draw with every shader the chapter has (ready.ts); its first, if not given. */
+  readonly looks?: readonly number[];
   /** `base` is the folder of the site's own files (public/scene), ending in a slash. */
   load(renderer: THREE.WebGLRenderer, base: string): Promise<ChapterScene>;
 }
