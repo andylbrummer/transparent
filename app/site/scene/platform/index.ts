@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { aim, pinned, type Chapter, type ChapterScene } from '../chapter';
 import { placeAt, valueAt, type Vec3 } from '../flight';
-import { Glow } from '../post';
+import { Glow, SAMPLES } from '../post';
 import { backMesh, boxMesh, floorMesh, GLOWERS, lampPoints, reliefMesh, sandMesh, seaMesh, steelMesh, wellMesh, type Shared, type Strand } from './gpu';
 import { fetchRelief, readSand } from './ground';
 import { buildPlatform, FLOOR_Y, turned } from './jacket';
@@ -103,7 +103,7 @@ async function load(renderer: THREE.WebGLRenderer, base: string): Promise<Chapte
   const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 45000);
   const size = new THREE.Vector2();
   // Every shader is made ready now, for the kind of target Glow draws into, or the film would stop where each first shows.
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: SAMPLES });
   const into = (draw: () => void): void => {
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(target);

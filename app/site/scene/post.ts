@@ -4,6 +4,8 @@ import * as THREE from 'three';
 
 const VERTEX = 'varying vec2 vUv; void main() { vUv = 0.5 * position.xy + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const LEVELS = 5;
+/** Samples a pixel. Four look the same in motion, and cost up to a third of the frame on a laptop's own graphics. */
+export const SAMPLES = 2;
 
 const SHRINK = `
   uniform sampler2D uFrom;
@@ -64,7 +66,8 @@ export class Glow {
   private readonly size = new THREE.Vector2();
 
   constructor(private readonly renderer: THREE.WebGLRenderer) {
-    this.scene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    // Nothing reads the depth once the scene is drawn: it is dropped, not resolved and written out.
+    this.scene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: SAMPLES, resolveDepthBuffer: false });
     this.down = Array.from({ length: LEVELS }, () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }));
     const material = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, blending: THREE.Blending = THREE.NoBlending): THREE.ShaderMaterial =>
       new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader, uniforms, depthTest: false, depthWrite: false, blending, toneMapped: false });
