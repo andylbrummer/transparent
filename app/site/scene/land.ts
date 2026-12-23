@@ -41,24 +41,19 @@ export function landGeometry(grid: HeightGrid, holeKm: number, stride = 1): THRE
   return geometry;
 }
 
-const LAND_VERTEX = (waveGlsl: string): string => `
+const LAND_VERTEX = `
   attribute vec2 aSlope;
-  uniform float uLift;
   varying vec3 vAt;
   varying vec2 vSlope;
-  ${waveGlsl}
   void main() {
     vAt = position;
     vSlope = aSlope;
-    vec3 p = position;
-    p.y += uLift * wave(vec3(position.x, -0.3, position.z));
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
 const LAND_FRAGMENT = (waveGlsl: string): string => `
   uniform float uGlass;
-  uniform float uLift;
   uniform float uHalfKm;
   uniform float uHoleKm;
   uniform sampler2D uLights;
@@ -93,17 +88,11 @@ const LAND_FRAGMENT = (waveGlsl: string): string => `
     bool under = cameraPosition.y < vAt.y && !gl_FrontFacing;
     vec3 normal = normalize(vec3(-vSlope.x, 1.0, -vSlope.y));
 
-    // The wave tips the surface as it passes, and bends the light it lets through: bright where it gathers, as on a pond's floor.
-    float gather = 0.0;
-    float u = 0.0;
+    // The wave is a sphere in the rock; this is where that cuts the land.
+    float ring = 0.0;
     if (uWaveOn > 0.5) {
-      vec3 s = vec3(vAt.x, -0.3, vAt.z);
-      const float e = 1.05;
-      u = wave(s);
-      float a = wave(s + vec3(e, 0.0, 0.0)), b = wave(s - vec3(e, 0.0, 0.0));
-      float c = wave(s + vec3(0.0, 0.0, e)), d = wave(s - vec3(0.0, 0.0, e));
-      normal = normalize(normal + uLift * 3.0 * vec3(b - a, 0.0, d - c) / (2.0 * e));
-      gather = 4.0 * u - a - b - c - d;
+      float u = max(0.0, crest(vec3(vAt.x, -0.3, vAt.z)));
+      ring = 0.22 * smoothstep(0.4, 2.0, u) + smoothstep(1.6, 4.2, u);
     }
 
     float lit = texture2D(uLights, vec2(vAt.x, -vAt.z) / (2.0 * uHalfKm) + 0.5).r;
@@ -132,18 +121,13 @@ const LAND_FRAGMENT = (waveGlsl: string): string => `
     float relief = max(0.0, dot(normal, normalize(vec3(-0.7, 0.35, 0.5))));
     glass += vec3(0.02, 0.045, 0.09) * relief;
     glass += vec3(0.20, 0.42, 0.70) * 0.16 * max(lines(h, 0.25), 0.0) * exp(-away / 45.0);
-    // Only the crest is bright, and it is held short of white, so that a wave is a line on the land and not a band over it.
-    float crest = max(0.0, gather - 0.02);
-    crest = crest / (0.10 + crest);
-    crest *= crest * mix(0.45, 1.5, smoothstep(12.0, 45.0, away));
-    glass += vec3(0.30, 0.78, 1.0) * (crest + 0.10 * max(0.0, u));
-    glass += vec3(1.0, 0.75, 0.45) * 1.2 * crest * lit;
+    glass += vec3(1.0, 0.72, 0.36) * ring * (0.55 + 1.2 * lit);
 
     vec3 color = mix(solid, glass, uGlass) + city * mix(1.0, under ? 0.9 : 0.7, uGlass);
     float haze = 1.0 - exp(-away / 170.0);
     float edge = 1.0 - smoothstep(0.72, 0.98, max(abs(vAt.x), abs(vAt.z)) / uHalfKm);
     color = mix(color, vec3(0.006, 0.010, 0.026), haze * mix(0.85, 0.6, uGlass));
-    float solidity = mix(1.0, clamp(0.16 + 0.5 * rim , 0.0, 0.85), uGlass);
+    float solidity = mix(1.0, clamp(0.16 + 0.5 * rim + 0.5 * ring, 0.0, 0.85), uGlass);
     // Glass right at the eye would only be a smear.
     solidity *= mix(1.0, smoothstep(0.15, 1.8, away), uGlass);
     gl_FragColor = vec4(color * mix(1.0, smoothstep(0.15, 1.8, away), uGlass), solidity) * edge;
@@ -294,10 +278,8 @@ export interface PlaceState {
 export interface Waves {
   readonly glsl: string;
   readonly uniforms: Record<string, THREE.IUniform>;
-  /** Kilometres the land is drawn moved for a wave of 1: far more than any earthquake moves it. */
-  readonly liftKm: number;
 }
-export const STILL: Waves = { glsl: 'const float uWaveOn = 0.0; float wave(vec3 km) { return 0.0; }', uniforms: {}, liftKm: 0 };
+export const STILL: Waves = { glsl: 'const float uWaveOn = 0.0; float wave(vec3 km) { return 0.0; } float crest(vec3 km) { return 0.0; }', uniforms: {} };
 
 function vertexNormals(positions: Float32Array, triangles: Uint32Array): THREE.BufferAttribute {
   const geometry = new THREE.BufferGeometry();
@@ -331,12 +313,12 @@ export class PlaceView {
     );
     this.add(dome, 0);
 
-    const landUniforms = { ...waves.uniforms, uGlass: shared.uGlass, uLift: { value: waves.liftKm }, uLights: { value: lights }, uHalfKm: { value: data.far.halfKm } };
+    const landUniforms = { ...waves.uniforms, uGlass: shared.uGlass, uLights: { value: lights }, uHalfKm: { value: data.far.halfKm } };
     // The coarse land reaches a little under the fine, and is cut where the fine one ends: two surfaces in one place would flicker.
     for (const [geometry, holeKm] of [[landGeometry(data.near, 0, stride), 0], [landGeometry(data.far, data.near.halfKm - 0.8, 1), data.near.halfKm]] as const) {
       const uniforms = { ...landUniforms, uHoleKm: { value: holeKm } };
       const material = new THREE.ShaderMaterial({
-        vertexShader: LAND_VERTEX(waves.glsl),
+        vertexShader: LAND_VERTEX,
         fragmentShader: LAND_FRAGMENT(waves.glsl),
         uniforms,
         side: THREE.DoubleSide,
@@ -348,7 +330,7 @@ export class PlaceView {
       });
       // Its nearest slope only: the depth first, then the colour where the depth is its own. Called transparent so that three.js
       // keeps it in order with what is seen through the land, and does not draw it before everything.
-      const depth = new THREE.ShaderMaterial({ vertexShader: LAND_VERTEX(waves.glsl), fragmentShader: DEPTH_FRAGMENT, uniforms, side: THREE.DoubleSide, colorWrite: false, transparent: true });
+      const depth = new THREE.ShaderMaterial({ vertexShader: LAND_VERTEX, fragmentShader: DEPTH_FRAGMENT, uniforms, side: THREE.DoubleSide, colorWrite: false, transparent: true });
       for (const each of [depth, material]) {
         const mesh = new THREE.Mesh(geometry, each);
         this.land.push(mesh);

@@ -16,6 +16,8 @@ import type { Shock } from '../flight';
 
 export const CELLS = 192;
 export const LAYERS = 48;
+/** The middle of the block, kilometres east of the scene's: under Northridge's side of the city, so that its waves have room. */
+export const BLOCK_EAST = -45;
 /** Kilometres a cell. */
 export const CELL_KM = 200 / CELLS;
 const ACROSS = 8;
@@ -86,6 +88,11 @@ const SHOW_FRAGMENT = `
   }
 `;
 
+/** The most earthquakes in a flight. */
+export const SHOCKS = 4;
+/** What a crest of the first earthquake's wave times its kilometres from there comes to, turned to 1. */
+const EVEN = 0.9;
+
 /** Reads the wave at a place in the scene, kilometres east, up and south: 0 outside the block. */
 export const WAVE_GLSL = `
   uniform sampler2D uWave;
@@ -95,17 +102,26 @@ export const WAVE_GLSL = `
     return texture2D(uWave, (vec2(mod(layer, ${ACROSS.toFixed(1)}), floor(layer / ${ACROSS.toFixed(1)})) + inTile) / vec2(${ACROSS.toFixed(1)}, ${DOWN.toFixed(1)})).r;
   }
   float wave(vec3 km) {
-    vec2 at = km.xz / 200.0 + 0.5;
+    vec2 at = (km.xz - vec2(${BLOCK_EAST.toFixed(1)}, 0.0)) / 200.0 + 0.5;
     float layer = -km.y / ${CELL_KM.toFixed(6)} - 0.5;
     if (uWaveOn < 0.5 || at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0 || layer > ${(LAYERS - 1).toFixed(1)}) return 0.0;
     layer = max(layer, 0.0);
     float under = floor(layer);
     return mix(waveLayer(at, under), waveLayer(at, min(under + 1.0, ${(LAYERS - 1).toFixed(1)})), layer - under);
   }
+  uniform vec3 uShocks[${String(SHOCKS)}];
+  uniform int uStruck;
+  // A wave thins as it spreads, as one over the way it has come. Drawn, it is given that back, or only its birth would be seen: 1 is
+  // about the crest of the first earthquake's wave, however far out.
+  float crest(vec3 km) {
+    float way = 200.0;
+    for (int i = 0; i < ${String(SHOCKS)}; i++) if (i < uStruck) way = min(way, distance(km, uShocks[i]));
+    return wave(km) * max(way, 3.0) * ${EVEN.toFixed(3)};
+  }
 `;
 
 export class WaveField {
-  readonly uniforms = { uWave: { value: null as THREE.Texture | null }, uWaveOn: { value: 0 } };
+  readonly uniforms = { uWave: { value: null as THREE.Texture | null }, uWaveOn: { value: 0 }, uShocks: { value: [] as THREE.Vector3[] }, uStruck: { value: 0 } };
   private readonly states: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
   private readonly shown: THREE.WebGLRenderTarget;
   private readonly step: THREE.ShaderMaterial;
@@ -141,6 +157,7 @@ export class WaveField {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.step);
     this.quad.frustumCulled = false;
     this.uniforms.uWave.value = this.shown.texture;
+    this.uniforms.uShocks.value = Array.from({ length: SHOCKS }, (_, i) => new THREE.Vector3(...(shocks[i] ?? shocks[0]).from));
   }
 
   /** The shock pushing `seconds` into the wave, and how hard: they are far enough apart that no two push at once. */
@@ -149,7 +166,7 @@ export class WaveField {
     const since = (shock: Shock): number => seconds - (shock.at - shocks[0].at) * rate;
     const shock = shocks.filter((each) => since(each) >= 0).at(-1) ?? shocks[0];
     const [east, up, south] = shock.from;
-    (this.step.uniforms.uSource.value as THREE.Vector3).set(east / CELL_KM + CELLS / 2, south / CELL_KM + CELLS / 2, -up / CELL_KM);
+    (this.step.uniforms.uSource.value as THREE.Vector3).set((east - BLOCK_EAST) / CELL_KM + CELLS / 2, south / CELL_KM + CELLS / 2, -up / CELL_KM);
     return shock.push * push(since(shock));
   }
 
@@ -157,6 +174,7 @@ export class WaveField {
   update(t: number): void {
     const seconds = (t - this.shocks[0].at) * this.rate;
     this.uniforms.uWaveOn.value = seconds < 0 ? 0 : 1;
+    this.uniforms.uStruck.value = this.shocks.filter((shock) => t >= shock.at).length;
     if (seconds < 0) return;
     const { renderer } = this;
     const target = renderer.getRenderTarget();

@@ -27,15 +27,22 @@ smaller than can be seen.
 **The wave.** `app/site/scene/los-angeles/wave.ts` solves the scalar wave
 equation on a grid of 192 x 192 x 48 cells of about 1 km, live on the
 visitor's graphics card, at shear speed in the layered crust of Hadley and
-Kanamori (1977). It has one kind of wave, not three; each earthquake is a
+Kanamori (1977), in a block 200 km a side and 50 km deep. It has one kind of wave, not three; each earthquake is a
 point pushing alike every way; and the basins, which slow and trap shaking,
 are not in it. It shows how a wave travels, not how hard the ground shook.
 
+**The spheres and the rings.** The blue shells (`shells.ts`) are the crest of
+that wave, its light added up along each line of sight through the block, so
+that a sphere is brightest at its edge. The orange ring is the same crest where
+it meets the land. A real wave weakens as it spreads; the drawing gives that
+back, or only its start would be seen. The rock bends the wave and the surface
+sends it back, so the shells are not quite spheres, and echoes follow them.
+
 **Its earthquakes** are real: the Northridge earthquake of 17 January 1994
-(magnitude 6.7) and seven of the largest that followed, where ComCat puts
+(magnitude 6.7) and three of the largest that followed, where ComCat puts
 them. They came over two months and are played seconds apart. The smaller
-ones are pushed up to be seen, and the land is drawn moving about a
-kilometre where it moved less than a metre.
+ones are pushed up to be seen. The land is not drawn moving: it moved less than a
+metre. The wave runs at 1.8 times its real speed.
 
 **The lights' sparks.** The satellite measured how much light there is in
 each patch, not each lamp. The page deals it out as points, more of them
