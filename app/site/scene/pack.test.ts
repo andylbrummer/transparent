@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { FLIGHTS, placeAt, valueAt } from './flight';
+import { FLIGHTS, NORTHRIDGE, NORTHRIDGE_S, dayAt, placeAt, secondOf, valueAt } from './flight';
 import { landAt, readPlace, readSteps, type PlaceData } from './pack';
-import { CELL_KM, CELLS, PERIOD_S, STEP_S, push, shearSpeed } from './los-angeles/wave';
+import { dateAt } from './los-angeles';
 
 function place(id: string): PlaceData {
   const file = gunzipSync(readFileSync(`site/public/scene/${id}.bin`));
@@ -27,7 +27,7 @@ describe('the places the film flies over', () => {
     for (const sheet of data.sheets) expect(Math.max(...sheet.triangles)).toBeLessThan(sheet.positions.length / 3);
     for (let i = 0; i < data.quakes.count; i++) {
       expect(data.quakes.positions[3 * i + 1]).toBeLessThan(9);
-      expect(data.quakes.years[i]).toBeGreaterThanOrEqual(1970);
+      expect(data.quakes.days[i]).toBeGreaterThan(0);
     }
   });
 });
@@ -41,13 +41,23 @@ describe('the flights', () => {
   });
 });
 
-describe('the simulated wave', () => {
-  it('keeps to the step a three-dimensional grid is stable at', () => {
-    for (let depth = 0; depth < CELLS * CELL_KM; depth++) expect((shearSpeed(depth) * STEP_S) / CELL_KM).toBeLessThan(1 / Math.sqrt(3));
+describe('the earthquakes of Los Angeles', () => {
+  const { quakes } = place('los-angeles');
+  const { clock } = FLIGHTS[0];
+  const northridge = Date.parse(NORTHRIDGE) / 86_400_000;
+  it('has the Northridge earthquake at its minute, the largest of all', () => {
+    const largest = quakes.magnitudes.indexOf(Math.max(...quakes.magnitudes));
+    expect(quakes.magnitudes[largest]).toBeCloseTo(6.7, 2);
+    expect(quakes.days[largest]).toBeCloseTo(northridge, 6);
+    expect(secondOf(clock, quakes.days[largest])).toBeCloseTo(NORTHRIDGE_S, 4);
+    expect(dateAt(NORTHRIDGE_S)).toMatch(/^Jan 17, 1994, 4:30\sAM$/);
   });
-  it('pushes one shock at a time', () => {
-    const { shocks = [], waveRate = 1 } = FLIGHTS[0];
-    shocks.slice(1).forEach((shock, i) => { expect(Math.abs(push((shock.at - shocks[i].at) * waveRate))).toBeLessThan(0.02); });
-    expect(push(PERIOD_S)).toBe(1);
+  it('plays them in the order they happened, the first day at two hours a second', () => {
+    for (let i = 1; i < quakes.count; i++) expect(secondOf(clock, quakes.days[i])).toBeGreaterThanOrEqual(secondOf(clock, quakes.days[i - 1]));
+    expect(secondOf(clock, northridge + 10 / 24) - NORTHRIDGE_S).toBeCloseTo(5, 4);
+    expect(quakes.days.filter((day) => day >= northridge && day < northridge + 1).length).toBeGreaterThan(500);
+  });
+  it('reads the clock both ways', () => {
+    for (const t of [8, 16, 20, 33, 40]) expect(secondOf(clock, dayAt(clock, t))).toBeCloseTo(t, 6);
   });
 });

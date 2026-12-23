@@ -27,6 +27,8 @@ export interface ChapterFrame {
   readonly degrees?: number;
   /** How many times the picture's own differences are stretched, where they are: the counter then reads that. */
   readonly contrast?: number;
+  /** The date the scene has got to, as the counter should put it. */
+  readonly date?: string;
   readonly labels: readonly PinnedLabel[];
   /** The id of the line of copy that goes with this moment. */
   readonly caption: string;

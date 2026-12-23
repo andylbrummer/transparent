@@ -121,8 +121,9 @@ class Reel {
   }
 }
 
-/** What the counter reads: a height, depth or distance; how wide a look at the sky is; or how far its contrast is raised. */
-export function counted({ km, degrees, contrast }: Pick<ChapterFrame, 'km' | 'degrees' | 'contrast'>): string {
+/** What the counter reads: a date; a height, depth or distance; how wide a look at the sky is; or how far its contrast is raised. */
+export function counted({ km, degrees, contrast, date }: Pick<ChapterFrame, 'km' | 'degrees' | 'contrast' | 'date'>): string {
+  if (date !== undefined) return date;
   if (km !== undefined) return distance(km);
   if (contrast !== undefined) return `×${Math.round(contrast).toLocaleString('en')}`;
   if (degrees !== undefined) return `${degrees < 10 ? degrees.toFixed(1) : String(Math.round(degrees))}°`;

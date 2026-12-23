@@ -18,8 +18,8 @@ export interface Quakes {
   readonly count: number;
   readonly positions: Float32Array;
   readonly magnitudes: Float32Array;
-  /** Years, with the day as the fraction. */
-  readonly years: Float32Array;
+  /** Days since 1970 began (UTC), good to the minute. */
+  readonly days: Float64Array;
 }
 
 export interface PlaceData {
@@ -83,14 +83,14 @@ export function readPlace(buffer: ArrayBuffer): PlaceData {
     if (array.kind === 'near') near = grid(values, array, header.heightUnitM);
     else if (array.kind === 'far') far = grid(values, array, header.heightUnitM);
     else if (array.kind === 'quakes') {
-      const n = array.count / 5;
+      const n = array.count / 6;
       const positions = new Float32Array(3 * n);
       for (let i = 0; i < n; i++) positions.set([values[i] / 100, -(values[2 * n + i] & 0xffff) / 100, -values[n + i] / 100], 3 * i);
       quakes = {
         count: n,
         positions,
         magnitudes: Float32Array.from(values.subarray(3 * n, 4 * n), (v) => v / 100),
-        years: Float32Array.from(values.subarray(4 * n), (v) => 1970 + v / 100),
+        days: Float64Array.from(values.subarray(4 * n, 5 * n), (day, i) => day + values[5 * n + i] / 1440),
       };
     } else if (array.kind === 'points') {
       const n = array.count / 3;

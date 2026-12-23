@@ -69,7 +69,7 @@
   "heading": "How we draw the Earth",
   "text": "We draw the deep Earth from measurements. In the app, every point, line and image comes from a published dataset. Our sources include USGS, NASA, NOAA and ESA. You can check each source and its licence across more than 170 layers.",
   "link": "See sources and licences",
-  "film": "In the film, we simulate the earthquake waves, the Sun’s boiling cells and the flow of the solar wind. The magnetic bubbles and the bowl of sand come from models. We draw in the water, the platform’s smaller steel parts, the people and the dusk light. Sizes and places are true except where a caption says otherwise.",
+  "film": "In the film, Los Angeles earthquakes play at recorded times and places, sped up, with balls sized by magnitude. We simulate the Sun’s boiling cells and the flow of the solar wind. The magnetic bubbles and bowl of sand come from models. We draw in the water, the platform’s smaller steel parts, the people and the dusk light. Sizes and places are true except where a caption says otherwise.",
   "credits": "Orion Nebula pictures: ESO/G. Beccari; NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team."
  },
  "end": {
@@ -81,12 +81,13 @@
  },
  "reels": {
   "los-angeles": {
-   "alt": "From low beside the land, a simulated earthquake wave forms a glowing blue sphere beneath Los Angeles. A pale gold ring marks where it meets the surface.",
+   "alt": "From underground, you look up at the land’s underside. A large purple ball marks the Northridge earthquake. Smaller yellow, orange and pink balls, its aftershocks, cluster above and beside it.",
    "captions": {
-    "over": "You’re low over Los Angeles at dusk, the lights below, heading towards the San Gabriel Mountains.",
-    "under": "Under the mountains, you’re among mapped faults, including the San Andreas. Balls mark 45 years of earthquakes.",
-    "wave": "The 1994 Northridge quake, magnitude 6.7, began about 18 km down. That growing sphere is its wave, simulated live as you watch.",
-    "rings": "Where each sphere meets the surface, a ring spreads. Three of the larger aftershocks follow seconds apart, though they spanned two months."
+    "over": "You’re low over Los Angeles at dusk, heading towards the San Gabriel Mountains. Beneath the city lights, real earthquakes will appear.",
+    "under": "Under the glass mountains, you’re among mapped faults, including the San Andreas. Glowing balls flash in turn where earthquakes began, then dim.",
+    "northridge": "The magnitude 6.7 Northridge earthquake began about 18 km down; aftershocks started within a minute. Two hours now pass each second.",
+    "aftershocks": "In the first 24 hours, 542 more earthquakes followed here. Bigger balls show stronger earthquakes, not how much rock broke.",
+    "since": "Now about four years pass each second. In all, 17,788 earthquakes of magnitude 2 or more were recorded here."
    },
    "labels": {
     "los-angeles": "Los Angeles",

@@ -22,27 +22,30 @@ An earthquake is drawn as wide as the stretch of fault that breaks at its
 magnitude (Wells and Coppersmith 1994, doi:10.1785/BSSA0840040974), and no
 smaller than can be seen.
 
+## The earthquakes' clock
+
+Each earthquake appears at its own minute, as ComCat gives it. The clock runs
+at different speeds, and the counter shows the local date it has got to:
+
+| part of the film | what passes | speed |
+|---|---|---|
+| 7 to 15.5 s | 1981 to the morning of 17 January 1994 | about 1.5 years a second |
+| 15.5 to 17.5 s | the ten minutes before the Northridge earthquake | 5 minutes a second |
+| 17.5 to 29.5 s | the 24 hours after it began, 04:30 local time | 2 hours a second |
+| 29.5 to 36 s | the month after that | about 4.5 days a second |
+| 36 to 44 s | 1994 to December 2026 | about 4 years a second |
+
+The list holds magnitude 2 and up: 543 in the 24 hours from the Northridge
+earthquake, itself among them. Many small ones of its first hours are missing
+from any catalogue, hidden in the shaking of the larger. An earthquake flashes
+as it comes, a large one for longer; the flash is drawing, not shaking.
+
+No wave is drawn. One was simulated in the crust and basins of two published
+models of southern California (SCEC CVM-S4.26 and CVM-H 15.1) and held against
+the 1994 recordings: it came out too weak (0.6 of what was measured) and its
+shape did not match at the stations near the fault, so it is not shown.
+
 ## What is a model
-
-**The wave.** `app/site/scene/los-angeles/wave.ts` solves the scalar wave
-equation on a grid of 192 x 192 x 48 cells of about 1 km, live on the
-visitor's graphics card, at shear speed in the layered crust of Hadley and
-Kanamori (1977), in a block 200 km a side and 50 km deep. It has one kind of wave, not three; each earthquake is a
-point pushing alike every way; and the basins, which slow and trap shaking,
-are not in it. It shows how a wave travels, not how hard the ground shook.
-
-**The spheres and the rings.** The blue shells (`shells.ts`) are the crest of
-that wave, its light added up along each line of sight through the block, so
-that a sphere is brightest at its edge. The orange ring is the same crest where
-it meets the land. A real wave weakens as it spreads; the drawing gives that
-back, or only its start would be seen. The rock bends the wave and the surface
-sends it back, so the shells are not quite spheres, and echoes follow them.
-
-**Its earthquakes** are real: the Northridge earthquake of 17 January 1994
-(magnitude 6.7) and three of the largest that followed, where ComCat puts
-them. They came over two months and are played seconds apart. The smaller
-ones are pushed up to be seen. The land is not drawn moving: it moved less than a
-metre. The wave runs at 1.8 times its real speed.
 
 **The lights' sparks.** The satellite measured how much light there is in
 each patch, not each lamp. The page deals it out as points, more of them
@@ -56,4 +59,5 @@ where it saw more. No point is a real lamp.
   1.6 m (median), at most 5.7 m, over 11,678 points.
 - Mount Baldy, Fuji and Everest stand where they should and within 150 m of
   their height, never over it (`pack.test.ts`); the grid smooths a sharp top.
-- The simulation's step is under the grid's stability limit.
+- The Northridge earthquake comes at its minute, the first day runs at two hours
+  a second, and all come in the order they happened (`pack.test.ts`).

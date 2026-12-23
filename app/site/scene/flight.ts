@@ -12,12 +12,8 @@ export interface Key {
 /** A value that moves in straight lines between moments. */
 export type Track = readonly (readonly [t: number, value: number])[];
 
-/** An earthquake that lets out waves: when in the flight, where, and how hard next to the first. */
-export interface Shock {
-  readonly at: number;
-  readonly from: Vec3;
-  readonly push: number;
-}
+/** Which moment (UTC) the earthquakes have got to at each of the flight's, running evenly in between. */
+export type Clock = readonly (readonly [t: number, moment: string])[];
 
 export interface Flight {
   readonly id: 'los-angeles' | 'mount-fuji' | 'everest';
@@ -27,19 +23,21 @@ export interface Flight {
   readonly lens: Track;
   /** How far the land has turned to glass, 0 to 1. */
   readonly glass: Track;
-  /** The year the earthquakes have got to. */
-  readonly year: Track;
+  readonly clock: Clock;
+  /** How fast an earthquake's flash dies away: the share lost in a second, as a rate. */
+  readonly fade: number;
   /** Depth, km, over which their colours run. */
   readonly deepKm: number;
-  /** The earthquakes whose waves are simulated, in order, and how many of their seconds pass in one of ours. */
-  readonly shocks?: readonly Shock[];
-  readonly waveRate?: number;
   /** Sheets drawn brighter than the rest. */
   readonly bright: RegExp;
   readonly labels: readonly { readonly id: string; readonly at: Vec3; readonly from: number; readonly to: number }[];
   /** The moment that stands for the whole: the still picture, and what someone who asked for less motion sees. */
   readonly poster: number;
 }
+
+/** When the Northridge earthquake began (USGS ComCat ci3144585), and its moment in the flight. */
+export const NORTHRIDGE = '1994-01-17T12:30Z';
+export const NORTHRIDGE_S = 17.5;
 
 export const FLIGHTS: readonly Flight[] = [
   {
@@ -51,34 +49,29 @@ export const FLIGHTS: readonly Flight[] = [
       { t: 9, eye: [-12, 1.2, 4], look: [14, 0, -8] },
       { t: 13, eye: [0, -5, -5], look: [-14, -5, 14] },
       { t: 18, eye: [-12, -15, -10], look: [-54, -9, 6] },
-      // Out from under it as the sphere swells, then up beside it: the ball below the land and its ring on the land in one look.
-      { t: 21.5, eye: [-8, -20, 34], look: [-57, -12, 3] },
-      { t: 25.5, eye: [-10, 5, 74], look: [-57, -10, 3] },
-      { t: 31, eye: [-22, 26, 88], look: [-58, -10, 2] },
-      { t: 38, eye: [-46, 52, 84], look: [-59, -8, 0] },
-      { t: 46, eye: [-66, 84, 62], look: [-58, -4, -2] },
+      // Round the fault that broke while its aftershocks fill it in, first from below and then level; and up, for all of them at once.
+      { t: 22, eye: [-28, -17, 26], look: [-57, -9, -2] },
+      { t: 27, eye: [-58, -13, 38], look: [-59, -9, -5] },
+      { t: 32, eye: [-92, -5, 22], look: [-60, -9, -5] },
+      { t: 38, eye: [-98, 26, 34], look: [-56, -8, -2] },
+      { t: 46, eye: [-66, 84, 62], look: [-50, -4, -2] },
     ],
     lens: [[0, 24], [5, 34], [10, 46]],
     glass: [[5, 0], [9, 1]],
-    year: [[7, 1981], [16.5, 1994], [17.5, 1994.05], [34, 1994.3], [44, 2026]],
-    deepKm: 20,
-    // The Northridge earthquake of 17 January 1994, magnitude 6.7, and three of the largest of what followed it, where the USGS
-    // catalogue (ComCat) puts them. They came over two months: here they are seconds apart, and the lesser ones pushed
-    // up to be seen, for a magnitude 5 moves the ground some fifty times less than the first did.
-    shocks: [
-      { at: 17.5, from: [-58.6, -18.2, 4.1], push: 1 },
-      { at: 29, from: [-54.6, -5.3, -2.8], push: 0.75 },
-      { at: 34, from: [-73.4, -9.1, -8.4], push: 0.7 },
-      { at: 39, from: [-52.9, -12.4, 2.1], push: 0.7 },
+    // Thirteen years in eight seconds; then the Northridge earthquake of 17 January 1994, and the day after it at two hours a second,
+    // each earthquake at its own minute; the month after that; and on to now.
+    clock: [
+      [7, '1981-01-01T00:00Z'], [15.5, '1994-01-17T12:20Z'], [NORTHRIDGE_S, NORTHRIDGE], [29.5, '1994-01-18T12:30Z'], [36, '1994-02-17T00:00Z'], [44, '2026-12-22T00:00Z'],
     ],
-    waveRate: 1.8,
+    fade: 2.2,
+    deepKm: 20,
     bright: /^San Andreas/,
     labels: [
       { id: 'los-angeles', at: [-31.6, 0.1, 22.2], from: 0, to: 46 },
       { id: 'mount-wilson', at: [-14.8, 1.74, 2.9], from: 0, to: 12 },
       { id: 'mount-baldy', at: [23.4, 3.07, -4.3], from: 0, to: 12 },
       { id: 'san-andreas', at: [2, -8, -22.5], from: 10, to: 18 },
-      { id: 'northridge', at: [-58.6, -18.2, 4.1], from: 16.5, to: 24 },
+      { id: 'northridge', at: [-58.6, -18.2, 4.1], from: 16.5, to: 34 },
     ],
     poster: 26,
   },
@@ -96,7 +89,8 @@ export const FLIGHTS: readonly Flight[] = [
     ],
     lens: [[0, 26], [8, 46]],
     glass: [[4, 0], [8, 1]],
-    year: [[7, 1973], [22, 2026]],
+    clock: [[7, '1973-01-01T00:00Z'], [22, '2026-01-01T00:00Z']],
+    fade: 5.6,
     deepKm: 180,
     bright: /^$/,
     labels: [
@@ -121,7 +115,8 @@ export const FLIGHTS: readonly Flight[] = [
     ],
     lens: [[0, 26], [9, 46]],
     glass: [[5, 0], [9, 1]],
-    year: [[6, 1973], [17, 2026]],
+    clock: [[6, '1973-01-01T00:00Z'], [17, '2026-01-01T00:00Z']],
+    fade: 7.7,
     deepKm: 90,
     bright: /^$/,
     labels: [
@@ -131,6 +126,20 @@ export const FLIGHTS: readonly Flight[] = [
     poster: 20,
   },
 ];
+
+const daysOf = (moment: string): number => Date.parse(moment) / 86_400_000;
+
+/** Days since 1970 at a moment of the flight. */
+export function dayAt(clock: Clock, t: number): number {
+  return valueAt(clock.map(([at, moment]) => [at, daysOf(moment)] as const), t);
+}
+
+/** The moment of the flight an earthquake comes at: before it starts for those before the clock does, never for those after it ends. */
+export function secondOf(clock: Clock, day: number): number {
+  const days = clock.map(([at, moment]) => [daysOf(moment), at] as const);
+  if (day > days[days.length - 1][0]) return Infinity;
+  return valueAt(days, day);
+}
 
 export function valueAt(track: Track, t: number): number {
   const after = track.findIndex(([at]) => at > t);

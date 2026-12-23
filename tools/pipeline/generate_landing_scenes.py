@@ -129,9 +129,9 @@ def quakes(frame: Frame, name: str, half: float, since: str, magnitude: float) -
     rows = [r for r in csv.DictReader(io.StringIO(path.read_text())) if r["depth"] and r["mag"]]
     assert 0 < len(rows) < 20_000, "the service cuts a list off at 20,000"
     x, y = frame.to_local([float(r["latitude"]) for r in rows], [float(r["longitude"]) for r in rows])
-    year = [int(r["time"][:4]) + (int(r["time"][5:7]) - 1) / 12 + (int(r["time"][8:10]) - 1) / 365 for r in rows]
-    # Columns of 16 bits: 10 m east, north and down, hundredths of a magnitude, hundredths of a year since 1970.
-    return np.stack([x / 10, y / 10, np.array([float(r["depth"]) for r in rows]) * 100, np.array([float(r["mag"]) for r in rows]) * 100, (np.array(year) - 1970) * 100]).round().astype("<i2")
+    at = np.array([r["time"].rstrip("Z") for r in rows], "datetime64[m]").astype(int)
+    # Columns of 16 bits: 10 m east, north and down, hundredths of a magnitude, days since 1970 and minutes of the day (UTC).
+    return np.stack([x / 10, y / 10, np.array([float(r["depth"]) for r in rows]) * 100, np.array([float(r["mag"]) for r in rows]) * 100, at // 1440, at % 1440]).round().astype("<i2")
 
 
 def utm11_nad27_to_wgs84(east: np.ndarray, north: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
