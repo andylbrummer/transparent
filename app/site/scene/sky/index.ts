@@ -4,10 +4,10 @@
  */
 
 import * as THREE from 'three';
-import { starRgb } from '../../../src/render/star-color';
 import type { Chapter, ChapterFrame, ChapterScene, ChapterView, PinnedLabel } from '../chapter';
 import { valueAt, type Track, type Vec3 } from '../flight';
 import { Glow } from '../post';
+import { aimEye, eyeUniforms, fetched, packedDirection, skylineTexture, starPoints, texture, type Manifest } from './parts';
 import {
   BACKGROUND_K,
   DIPOLE,
@@ -29,15 +29,6 @@ import {
   type Light,
 } from './path';
 import { FULL_SCREEN, GROUND, LINES_FRAGMENT, LINES_VERTEX, SKY, STARS_FRAGMENT, STARS_VERTEX } from './shaders';
-
-type Column = readonly [offset: number, count: number];
-interface Manifest {
-  readonly temperatures: { readonly planckFull: number; readonly microwaveSoft: number; readonly microwaveFull: number };
-  readonly pictures: Record<string, { readonly ra: number; readonly dec: number; readonly width: number; readonly height: number; readonly turn?: number }>;
-  readonly layout: Record<'starRa' | 'starDec' | 'starMag' | 'starBv' | 'lineRa' | 'lineDec' | 'skyline', Column>;
-  readonly orionLines: number;
-  readonly ground: { readonly lat: number; readonly low: number; readonly high: number };
-}
 
 /** Each map's width, and how bright it is drawn. */
 const LIGHT: Readonly<Record<Light, { width: number; gain: number }>> = {
@@ -81,40 +72,13 @@ const logBetween = (value: number, from: number, to: number): number => {
   return u * u * (3 - 2 * u);
 };
 
-async function texture(url: string, make: (t: THREE.Texture) => void = () => undefined): Promise<THREE.Texture> {
-  const loaded = await new THREE.TextureLoader().loadAsync(url);
-  loaded.generateMipmaps = true;
-  loaded.minFilter = THREE.LinearMipmapLinearFilter;
-  make(loaded);
-  return loaded;
-}
-
-async function fetched(url: string): Promise<Response> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return response;
-}
-
 class Sky implements ChapterScene {
   private readonly glow: Glow;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.Camera();
   private readonly size = new THREE.Vector2();
   /** The eye and the sweep, shared by every material. */
-  private readonly eye = {
-    uAhead: { value: new THREE.Vector3() },
-    uRight: { value: new THREE.Vector3() },
-    uUp: { value: new THREE.Vector3() },
-    uHalf: { value: 1 },
-    uAspect: { value: 1 },
-    uSwept: { value: 1 },
-    uZenith: { value: new THREE.Vector3() },
-    uAir: { value: 1 },
-    /** One pixel in the middle of the picture, radians; the picture's height in pixels; and how large to draw points. */
-    uPixel: { value: 0.001 },
-    uPixels: { value: 700 },
-    uScale: { value: 1 },
-  };
+  private readonly eye = eyeUniforms();
   private readonly sky: THREE.ShaderMaterial;
   private readonly stars: THREE.ShaderMaterial;
   private readonly lines: THREE.ShaderMaterial;
@@ -166,17 +130,7 @@ class Sky implements ChapterScene {
     const screen = this.keep(new THREE.PlaneGeometry(2, 2));
     this.add(new THREE.Mesh(screen, this.sky), 0);
 
-    const [ra, dec, mag, bv] = [
-      new Uint16Array(data, ...layout.starRa),
-      new Int16Array(data, ...layout.starDec),
-      new Int16Array(data, ...layout.starMag),
-      new Int8Array(data, ...layout.starBv),
-    ];
-    const direction = (a: number, d: number): Vec3 => fromIcrs((a * 360) / 65536, (d * 90) / 32767);
-    const points = this.keep(new THREE.BufferGeometry());
-    points.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(Array.from(ra, (a, i) => direction(a, dec[i])).flat()), 3));
-    points.setAttribute('tint', new THREE.BufferAttribute(Float32Array.from(Array.from(bv, (b) => starRgb(b / 50, 0.95).map((c) => c ** 2.2)).flat()), 3));
-    points.setAttribute('magnitude', new THREE.BufferAttribute(Float32Array.from(mag, (m) => m / 100), 1));
+    const points = this.keep(starPoints(about, data));
     this.stars = new THREE.ShaderMaterial({
       ...flat,
       vertexShader: STARS_VERTEX,
@@ -187,7 +141,7 @@ class Sky implements ChapterScene {
     });
     this.add(new THREE.Points(points, this.stars), 1);
 
-    const ends = Array.from(new Uint16Array(data, ...layout.lineRa), (a, i) => direction(a, new Int16Array(data, ...layout.lineDec)[i]));
+    const ends = Array.from(new Uint16Array(data, ...layout.lineRa), (a, i) => packedDirection(a, new Int16Array(data, ...layout.lineDec)[i]));
     const ribbons = this.keep(new THREE.InstancedBufferGeometry());
     ribbons.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3));
     ribbons.setIndex([0, 1, 2, 0, 2, 3]);
@@ -252,17 +206,9 @@ class Sky implements ChapterScene {
     const here = horizon(about.ground.lat, siderealAt(t));
     const { under, over, swept } = lightAt(t);
     const background = backgroundAt(t);
-    eye.uAhead.value.set(...look.ahead);
-    eye.uRight.value.set(...look.right);
-    eye.uUp.value.set(...look.up);
-    eye.uHalf.value = look.half;
-    eye.uAspect.value = view.aspect;
+    aimEye(eye, look, view.aspect, size, here.up);
     eye.uSwept.value = swept;
-    eye.uZenith.value.set(...here.up);
     eye.uAir.value = 1 - logBetween(width, 24, 9) * Number(t < 21) - Number(t >= 21);
-    eye.uPixel.value = (2 * look.half) / size.y;
-    eye.uPixels.value = size.y;
-    eye.uScale.value = Math.max(0.8, Math.min(size.y, size.x * 1.4) / 760);
 
     const shown = PICTURES.map(({ from, to }) => logBetween(width, from, to));
     const close = Number(over === 'visible' && t < 27);
@@ -321,11 +267,7 @@ export const chapter: Chapter = {
       fetched(`${from}sky.bin`).then((response) => response.arrayBuffer()),
       ...wanted.map(([id, make]) => texture(`${from}${id}.webp`, make)),
     ]);
-    const heights = Float32Array.from(new Int16Array(data, ...about.layout.skyline), (h) => h / 1000);
-    const skyline = new THREE.DataTexture(Uint16Array.from(heights, (h) => THREE.DataUtils.toHalfFloat(h)), heights.length, 1, THREE.RedFormat, THREE.HalfFloatType);
-    skyline.wrapS = THREE.RepeatWrapping;
-    skyline.magFilter = skyline.minFilter = THREE.LinearFilter;
-    skyline.needsUpdate = true;
+    const skyline = skylineTexture(about, data);
     const textures: Record<string, THREE.Texture> = { skyline };
     wanted.forEach(([id], i) => { textures[id] = loaded[i]; });
     // Sent to the graphics card now, so that no sweep has to wait for its map.

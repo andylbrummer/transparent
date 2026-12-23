@@ -26,20 +26,20 @@ export const lonLat = (lon: number, lat: number): Vec3 => [
   Math.cos(lat * RAD) * Math.sin(lon * RAD),
   Math.sin(lat * RAD),
 ];
-const turned = (v: Vec3): Vec3 => [dot(TO_GALACTIC[0], v), dot(TO_GALACTIC[1], v), dot(TO_GALACTIC[2], v)];
-export const fromIcrs = (ra: number, dec: number): Vec3 => turned(lonLat(ra, dec));
+export const toGalactic = (v: Vec3): Vec3 => [dot(TO_GALACTIC[0], v), dot(TO_GALACTIC[1], v), dot(TO_GALACTIC[2], v)];
+export const fromIcrs = (ra: number, dec: number): Vec3 => toGalactic(lonLat(ra, dec));
 
 /** Which way east and north are at a place on the sky (ICRS), galactic; `turn` rotates both, degrees from north to east. */
 export function tangent(ra: number, dec: number, turn = 0): { at: Vec3; east: Vec3; north: Vec3 } {
-  const east = turned(lonLat(ra + 90, 0));
-  const north = turned(lonLat(ra + 180, 90 - dec));
+  const east = toGalactic(lonLat(ra + 90, 0));
+  const north = toGalactic(lonLat(ra + 180, 90 - dec));
   const [c, s] = [Math.cos(turn * RAD), Math.sin(turn * RAD)];
   return { at: fromIcrs(ra, dec), east: sum(east, c, north, -s), north: sum(north, c, east, s) };
 }
 
 /** East, north and up at a latitude when `sidereal` (degrees of right ascension) is due south. */
 export function horizon(lat: number, sidereal: number): { east: Vec3; north: Vec3; up: Vec3 } {
-  return { east: turned(lonLat(sidereal + 90, 0)), north: turned(lonLat(sidereal + 180, 90 - lat)), up: turned(lonLat(sidereal, lat)) };
+  return { east: toGalactic(lonLat(sidereal + 90, 0)), north: toGalactic(lonLat(sidereal + 180, 90 - lat)), up: toGalactic(lonLat(sidereal, lat)) };
 }
 
 export const ORION: Vec3 = fromIcrs(83.6, 0.5);

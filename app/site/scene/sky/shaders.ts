@@ -3,7 +3,7 @@
 export const FULL_SCREEN = 'varying vec2 vAt; void main() { vAt = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 /** What all share: the eye, and how far the sweep of a new kind of light has come at a place in the picture. */
-const EYE = `
+export const EYE = `
   uniform vec3 uAhead;
   uniform vec3 uRight;
   uniform vec3 uUp;
@@ -18,7 +18,7 @@ const EYE = `
   float sweptAt(vec2 at) { return smoothstep(-0.3, 0.3, sweepAt(at)); }
 `;
 
-const DIRECTION = `
+export const DIRECTION = `
   vec3 directionAt(vec2 at) {
     vec2 p = at * vec2(uAspect, 1.0) * uHalf;
     float r2 = dot(p, p);
@@ -26,7 +26,7 @@ const DIRECTION = `
   }
 `;
 
-const PROJECT = `
+export const PROJECT = `
   vec3 project(vec3 to) {
     float depth = dot(to, uAhead);
     float scale = 2.0 / max(1.0 + depth, 0.02) / uHalf;
