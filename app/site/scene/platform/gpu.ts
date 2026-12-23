@@ -283,7 +283,15 @@ const SEA_FRAGMENT = `
     float wall = smoothstep(0.0, 0.008, vWall) * smoothstep(1.0, 0.96, vWall) * drop;
     vec3 c = vec3(0.0);
     float dim = exp(min(vAt.y, 0.0) / 190.0);
-    vec3 white = vec3(0.10, 0.15, 0.18) * dim + 0.35 * lampLight(vAt, vec3(0.0, 1.0, 0.0));
+    // Foam where the cut sea falls: at its lip, down it, and boiling at its foot. The open sea has none, and is not made to wait for it.
+    float edge = length(vAt.xz) - PIT;
+    float foam = 0.0;
+    if (drop > 0.0 && wall < 1.0 && edge < 100.0) {
+      float churn = fbm(vAt.xz * 0.22 + vec2(0.0, uTime * 0.3)) * fbm(vAt.xz * 0.9 - vec2(uTime * 0.5, 0.0));
+      foam = drop * (exp(-abs(edge) / (vWall > 0.5 ? 4.0 : 16.0)) * smoothstep(0.12, 0.42, churn) + 0.35 * smoothstep(0.30, 0.52, churn) * step(edge, 0.0));
+    }
+    vec3 white = vec3(0.0);
+    if (foam > 0.0 || wall > 0.0) white = vec3(0.10, 0.15, 0.18) * dim + 0.35 * lampLight(vAt, vec3(0.0, 1.0, 0.0));
     if (wall < 1.0) {
     float span = far * uPixel / max(0.12, abs(v.y));
     vec2 slope = vec2(0.0);
@@ -315,12 +323,8 @@ const SEA_FRAGMENT = `
       vec3 h = normalize(to / sqrt(far2) + v);
       float hn = max(dot(h, n), 0.05);
       float t2 = (1.0 - hn * hn) / (hn * hn);
-      c += LAMP * (0.05 + 0.95 * fresnel) * exp(-t2 / rough) / rough * 6.0 / (60.0 + far2 * 0.16);
+      if (t2 < 14.0 * rough) c += LAMP * (0.05 + 0.95 * fresnel) * exp(-t2 / rough) / rough * 6.0 / (60.0 + far2 * 0.16);
     }
-    // Foam where the cut sea falls: at its lip, down it, and boiling at its foot.
-    float edge = length(vAt.xz) - PIT;
-    float churn = fbm(vAt.xz * 0.22 + vec2(0.0, uTime * 0.3)) * fbm(vAt.xz * 0.9 - vec2(uTime * 0.5, 0.0));
-    float foam = drop * (exp(-abs(edge) / (vWall > 0.5 ? 4.0 : 16.0)) * smoothstep(0.12, 0.42, churn) + 0.35 * smoothstep(0.30, 0.52, churn) * step(edge, 0.0));
     c = mix(c, white, clamp(foam, 0.0, 1.0));
     }
     if (wall > 0.0) {
@@ -329,12 +333,13 @@ const SEA_FRAGMENT = `
       vec3 inward = normalize(vec3(-vAt.x, 0.0, -vAt.z));
       float glance = pow(1.0 - max(dot(inward, v), 0.0), 3.0);
       float sheet = noise(vec2(turn * 340.0, vAt.y * 0.05 + uTime * 2.4)) * noise(vec2(turn * 1100.0, vAt.y * 0.02 + uTime * 1.7));
-      w += (0.5 + sheet * 2.0) * glance * around(vAt + inward * 2.0, normalize(reflect(-v, inward) + vec3(0.0, 0.25 * sheet, 0.0))) * 0.35;
+      // Looked at straight on, the wall mirrors nothing that shows, and what it would mirror is dear to work out.
+      if (glance > 0.002) w += (0.5 + sheet * 2.0) * glance * around(vAt + inward * 2.0, normalize(reflect(-v, inward) + vec3(0.0, 0.25 * sheet, 0.0))) * 0.35;
       w += white * smoothstep(0.30, 0.65, sheet) * exp(vAt.y / 70.0);
       c = mix(c, w, wall);
     }
     c = misted(c, vAt);
-    c = mix(c, skyColour(vec3(-v.x, 0.0, -v.z)), smoothstep(3000.0, 26000.0, far) * step(-2.0, vAt.y));
+    if (far > 3000.0 && vAt.y >= -2.0) c = mix(c, skyColour(vec3(-v.x, 0.0, -v.z)), smoothstep(3000.0, 26000.0, far));
     gl_FragColor = vec4(c, uSea);
   }
 `;
