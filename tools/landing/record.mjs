@@ -4,6 +4,8 @@
  *   npx vite --config site/vite.config.ts --port 5190      (in app/)
  *   node tools/landing/record.mjs still <chapter>          app/site/reels/<chapter>.webp and <chapter>-phone.webp
  *   node tools/landing/record.mjs film <chapter>           app/site/public/reels/<chapter>.mp4
+ *   node tools/landing/record.mjs share <chapter> <folder> [wide|tall]
+ *                                                          <chapter>-wide.mp4 (1920 x 1080) and -tall.mp4 (1080 x 1920), to post elsewhere
  *   node tools/landing/record.mjs cues <chapter>...         app/site/reels/cues.json: when each caption begins
  *
  * Each frame is drawn for its own moment and waited for, so a slow machine only takes longer: nothing is dropped.
@@ -65,6 +67,21 @@ if (what === 'still') {
     (async function* () { for (let i = 0; i < seconds * FPS; i++) yield await frame(page, i / FPS, 0.92); })(),
   );
   await browser.close();
+} else if (what === 'share') {
+  // Sharper than the page's film, and 30 frames a second: the sites it is posted to press it again themselves.
+  const [folder, only] = more;
+  if (!folder) throw new Error('record.mjs share <chapter> <folder> [wide|tall]');
+  mkdirSync(folder, { recursive: true });
+  const rate = 30;
+  for (const [name, width, height] of [['wide', 1920, 1080], ['tall', 1080, 1920]].filter(([each]) => !only || each === only)) {
+    const { browser, page } = await open(width, height);
+    const seconds = await page.evaluate(() => window.stage.chapter.seconds);
+    await encode(
+      ['-framerate', String(rate), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-threads', '2', '-movflags', '+faststart', `${folder}/${chapter}-${name}.mp4`],
+      (async function* () { for (let i = 0; i < seconds * rate; i++) yield await frame(page, i / rate, 0.95); })(),
+    );
+    await browser.close();
+  }
 } else if (what === 'cues') {
   const file = at('reels/cues.json');
   const cues = JSON.parse(readFileSync(file, 'utf8'));
@@ -81,4 +98,4 @@ if (what === 'still') {
     await browser.close();
   }
   writeFileSync(file, `${JSON.stringify(cues, null, 1)}\n`);
-} else throw new Error('record.mjs still|film|cues <chapter>');
+} else throw new Error('record.mjs still|film|share|cues <chapter>');
