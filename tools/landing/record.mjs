@@ -6,6 +6,7 @@
  *   node tools/landing/record.mjs film <chapter>           app/site/public/reels/<chapter>.mp4
  *   node tools/landing/record.mjs share <chapter> <folder> [wide|tall]
  *                                                          <chapter>-wide.mp4 (1920 x 1080) and -tall.mp4 (1080 x 1920), to post elsewhere
+ *                                                          with share.json's words and the date on the picture
  *   node tools/landing/record.mjs cues <chapter>...         app/site/reels/cues.json: when each caption begins
  *
  * Each frame is drawn for its own moment and waited for, so a slow machine only takes longer: nothing is dropped.
@@ -34,12 +35,13 @@ async function open(width, height, id = chapter) {
   return { browser, page };
 }
 
-/** One moment as a JPEG, read from the canvas in the task that drew it. */
-const frame = async (page, t, quality) =>
-  Buffer.from(await page.evaluate(([moment, q]) => {
-    window.stage.draw(moment);
-    return document.querySelector('canvas').toDataURL('image/jpeg', q).split(',')[1];
-  }, [t, quality]), 'base64');
+/** One moment as a JPEG, read from the canvas in the task that drew it; with `words`, they and the date are written on it. */
+const frame = async (page, t, quality, words) =>
+  Buffer.from(await page.evaluate(async ([moment, q, said]) => {
+    const canvas = said ? await window.stage.share(moment, said) : document.querySelector('canvas');
+    if (!said) window.stage.draw(moment);
+    return canvas.toDataURL('image/jpeg', q).split(',')[1];
+  }, [t, quality, words]), 'base64');
 
 async function encode(args, frames) {
   const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', ...args], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -71,6 +73,8 @@ if (what === 'still') {
   // Sharper than the page's film, and 30 frames a second: the sites it is posted to press it again themselves.
   const [folder, only] = more;
   if (!folder) throw new Error('record.mjs share <chapter> <folder> [wide|tall]');
+  const words = JSON.parse(readFileSync(new URL('share.json', import.meta.url), 'utf8'))[chapter];
+  if (!words) throw new Error(`share.json has no words for ${chapter}`);
   mkdirSync(folder, { recursive: true });
   const rate = 30;
   for (const [name, width, height] of [['wide', 1920, 1080], ['tall', 1080, 1920]].filter(([each]) => !only || each === only)) {
@@ -78,7 +82,7 @@ if (what === 'still') {
     const seconds = await page.evaluate(() => window.stage.chapter.seconds);
     await encode(
       ['-framerate', String(rate), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-threads', '2', '-movflags', '+faststart', `${folder}/${chapter}-${name}.mp4`],
-      (async function* () { for (let i = 0; i < seconds * rate; i++) yield await frame(page, i / rate, 0.95); })(),
+      (async function* () { for (let i = 0; i < seconds * rate; i++) yield await frame(page, i / rate, 0.95, words); })(),
     );
     await browser.close();
   }

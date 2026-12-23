@@ -15,18 +15,78 @@
   const query = new URLSearchParams(location.search);
   const { chapter } = await import(/* @vite-ignore */ `/scene/${query.get('chapter') ?? 'los-angeles'}/index.ts`);
   const canvas = document.querySelector('canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.capabilities.getMaxAnisotropy();
   renderer.setPixelRatio(1);
   renderer.setSize(innerWidth, innerHeight, false);
+  const began0 = performance.now();
+  const { ready } = await import('/scene/ready.ts');
   const scene = await chapter.load(renderer, './scene/');
+  await ready(renderer, chapter, scene);
+  const load = performance.now() - began0;
   const draw = (t) => {
     const frame = scene.draw(t, { yaw: 0, pitch: 0, aspect: innerWidth / innerHeight });
     document.querySelector('#labels').innerHTML = frame.labels.map((l) => `<span style="left:${l.x * 100}%;top:${l.y * 100}%;opacity:${l.shown}">${l.id}</span>`).join('');
     document.querySelector('#said').textContent = `${t.toFixed(2)} s · ${(frame.km ?? 0).toFixed(2)} km · ${frame.caption}`;
     return frame;
   };
-  window.stage = { chapter, draw, renderer };
-  if (query.has('t')) draw(Number(query.get('t')));
+  /**
+   * The moment `t` with its words drawn into the picture, for a video that is shared away from the page: `words` holds a line for each
+   * caption, and `address`. Sizes are parts of the shorter side; on a tall screen the words keep clear of what a phone app lays over the edges.
+   */
+  let page;
+  const face = new FontFace('Archivo', "url('/fonts/archivo-latin.woff2')", { weight: '100 900' });
+  const began = new Map();
+  const share = async (t, words) => {
+    if (!page) {
+      document.fonts.add(await face.load());
+      page = document.createElement('canvas');
+      Object.assign(page, { width: canvas.width, height: canvas.height });
+    }
+    const { width, height } = page;
+    const ink = page.getContext('2d');
+    const { caption, date } = draw(t);
+    ink.drawImage(canvas, 0, 0);
+    const tall = height > width;
+    const unit = Math.min(width, height) / 100;
+    const [left, top, foot] = tall ? [7 * unit, 0.13 * height, 0.78 * height] : [5 * unit, 6 * unit, height - 7 * unit];
+    ink.shadowColor = 'rgb(0 0 12 / 85%)';
+    ink.shadowBlur = 2.2 * unit;
+    ink.fillStyle = '#fff';
+    ink.textBaseline = 'alphabetic';
+    if (date) {
+      ink.font = `650 ${(tall ? 7 : 6) * unit}px Archivo`;
+      ink.fillText(date, left, top + 5 * unit);
+    }
+    // Each line fades in over half a second; frames are drawn in order.
+    if (!began.has(caption)) began.set(caption, t);
+    ink.globalAlpha = Math.min(1, (t - began.get(caption)) * 2) * Math.min(1, Math.max(0, chapter.seconds - 1 - t));
+    ink.font = `500 ${(tall ? 5 : 4.2) * unit}px Archivo`;
+    const lines = [''];
+    for (const word of words[caption].split(' ')) {
+      const longer = `${lines.at(-1)} ${word}`.trim();
+      if (ink.measureText(longer).width > (tall ? 78 : 105) * unit) lines.push(word);
+      else lines[lines.length - 1] = longer;
+    }
+    const step = (tall ? 6.4 : 5.5) * unit;
+    lines.forEach((line, i) => { ink.fillText(line, left, foot - (lines.length - 1 - i) * step); });
+    ink.globalAlpha = 0.85;
+    ink.font = `500 ${(tall ? 3.2 : 2.6) * unit}px Archivo`;
+    ink.textAlign = tall ? 'left' : 'right';
+    ink.fillText(words.address, tall ? left : width - left, tall ? foot + 6 * unit : foot);
+    ink.textAlign = 'left';
+    ink.globalAlpha = 1;
+    ink.shadowBlur = 0;
+    return page;
+  };
+  window.stage = { chapter, draw, renderer, share, load };
+  if (query.has('t')) {
+    const began = performance.now();
+    draw(Number(query.get('t')));
+    // Read back, so that it is over when it is timed: tools/landing/measure.mjs.
+    renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4));
+    window.stage.first = performance.now() - began;
+  }
   else {
     const start = performance.now();
     renderer.setAnimationLoop(() => draw(((performance.now() - start) / 1000) % chapter.seconds));
