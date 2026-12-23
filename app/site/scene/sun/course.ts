@@ -1,7 +1,8 @@
 /**
- * The way through the chapter: where the camera is, how far the Earth has got from the Sun, and which planet it is at.
- * All of it is arithmetic in the numbers of JavaScript, whose 16 digits hold a metre at the distance of Neptune; the
- * graphics card, with 7, is only ever told where things are from the camera.
+ * The way through the chapter: where the camera is, how far the Earth has got from the Sun, and the Earth's side it is on.
+ * All of it is arithmetic in the numbers of JavaScript, whose 16 digits hold a metre at the distance of the Sun; the
+ * graphics card, with 7, is only ever told where things are from the camera. From NIGHT_FROM on the camera is on the ground
+ * (night.ts).
  *
  * Two sets of axes, both in km. On the Sun: east, north and up from one spot on its surface, on the quiet Sun
  * just north of the great sunspots of 9 May 2024. In space ("the wind's axes"): x toward the Sun, z the north of the planets' orbits, y square to both, from
@@ -12,7 +13,9 @@ import type { Vec3 } from '../flight';
 
 export const SUN_KM = 695700;
 export const AU_KM = 149597870.7;
-export const SECONDS = 55;
+export const SECONDS = 60;
+/** When the camera comes to stand on the ground, looking up. */
+export const NIGHT_FROM = 35.6;
 
 /** The spot flown to, as a direction from the Sun's middle in the picture's axes: solar west, solar north, toward the Earth. */
 export const SPOT: Vec3 = unit([0.47, -0.155, 0.869]);
@@ -83,24 +86,15 @@ const EARTH_HEIGHT: Keys = [[20.5, 9800], [22.3, 90000], [24.5, 9e6], [27.2, AU_
 export const earthHeight = (t: number): number => zoom(EARTH_HEIGHT, t);
 
 export type BodyId = 'earth' | 'jupiter' | 'saturn' | 'uranus' | 'neptune';
-export const BODIES: readonly BodyId[] = ['earth', 'jupiter', 'saturn', 'uranus', 'neptune'];
+export type GiantId = Exclude<BodyId, 'earth'>;
+export const GIANTS: readonly GiantId[] = ['jupiter', 'saturn', 'uranus', 'neptune'];
+export const BODIES: readonly BodyId[] = ['earth', ...GIANTS];
 
-/**
- * Where the planets stand for the last part, km along -y: side by side, so that their sizes can be compared, each just
- * clear of the next one's bow shock. They are really hundreds of millions of kilometres apart, along the Sun's line.
- */
-export const STAND_KM: Readonly<Record<BodyId, number>> = { earth: 0, jupiter: 15.5e6, saturn: 38e6, uranus: 46.6e6, neptune: 51.4e6 };
-
-/** Which body the camera is about: 0 the Earth, 4 Neptune, and between two on its way. */
-const ABOUT: Keys = [[32, 0], [34.6, 1], [40.2, 1], [42.2, 2], [45.6, 2], [47, 3], [49.2, 3], [50.4, 4], [51.8, 4], [54.4, 1.18]];
-/** How far from it, km. */
-const AWAY: Keys = [
-  [21, 27000], [24, 25000], [27.6, 62000], [30.8, 620000], [33.6, 2.5e7], [36, 2.3e7], [39.4, 1150000], [40.2, 1400000], [41.4, 1.6e7], [43.8, 470000], [45.2, 560000],
-  [46.4, 6e6], [48.2, 270000], [49, 300000], [49.9, 2.6e6], [51.2, 260000], [51.8, 330000], [54.6, 4.6e7],
-];
+/** How far from the middle of the Earth, km: back until its magnetosphere is seen whole, then in to its night side. */
+const AWAY: Keys = [[21, 27000], [24, 25000], [27.6, 62000], [30.8, 620000], [32.4, 640000], [NIGHT_FROM, 8700]];
 /** Round from the Sun's side, and up from the plane of the orbits, degrees. */
-const ROUND: Keys = [[21, 80], [27, 72], [31, 62], [35, 48], [40, 70], [43.5, 40], [46, 60], [49, 78], [51.5, 55], [55, 33]];
-const RAISED: Keys = [[21, -10], [25, 4], [31, 17], [36, 24], [40, 9], [43.5, 24], [46.5, 14], [51, 10], [55, 24]];
+const ROUND: Keys = [[21, 80], [27, 72], [31, 62], [32.4, 64], [NIGHT_FROM, 112]];
+const RAISED: Keys = [[21, -10], [25, 4], [31, 17], [32.4, 18], [NIGHT_FROM, 38]];
 
 export interface Pose {
   /** Where the camera is, km, in the wind's axes from the Earth. */
@@ -117,13 +111,6 @@ export const toWind = ([e, n, u]: Vec3, height: number): Vec3 => [height - u, -e
 const turnToWind = ([e, n, u]: Vec3): Vec3 => [-u, -e, n];
 /** And back. */
 export const toSpot = ([x, y, z]: Vec3, height: number): Vec3 => [-y, z, height - x];
-
-/** The place the camera is about, km in the wind's axes. */
-function standing(about: number): Vec3 {
-  const i = Math.min(BODIES.length - 2, Math.floor(about));
-  const [a, b] = [STAND_KM[BODIES[i]], STAND_KM[BODIES[i + 1]]];
-  return [0, -(a + (b - a) * (about - i)), 0];
-}
 
 /** On the way down and over the surface: the camera held to the Sun. */
 function overSun(t: number): Pose {
@@ -148,21 +135,18 @@ function overSun(t: number): Pose {
   return { eye: toWind(eye, earthHeight(t)), look: turnToWind(look), up: turnToWind(unit(add(mix([0, 0, 0], head, Math.cos(pitch)), zenith, Math.sin(pitch)))) };
 }
 
-/** From the Earth on: the camera held to a planet. */
-function aboutPlanet(t: number, aspect: number): Pose {
-  // All five side by side need width. A tall screen has none: there the row is looked along, from over the Earth's end.
-  const tall = smooth(0.25, 1, 1.25 / aspect - 1) * smooth(51.8, 54.8, t);
-  const away = zoom(AWAY, t) * (1 + 0.15 * tall);
-  const [az, el] = [(curve(ROUND, t) + 42 * tall) * DEG, (curve(RAISED, t) + 14 * tall) * DEG];
+/** From the Earth on: the camera held to it. */
+function aboutEarth(t: number): Pose {
+  const [az, el] = [curve(ROUND, t) * DEG, curve(RAISED, t) * DEG];
   const from: Vec3 = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
-  return { eye: add(standing(curve(ABOUT, t)), from, away), look: [-from[0], -from[1], -from[2]], up: unit(mix([-1, 0, 0], [0, 0, 1], smooth(21.6, 26, t))) };
+  return { eye: mix([0, 0, 0], from, zoom(AWAY, t)), look: [-from[0], -from[1], -from[2]], up: unit(mix([-1, 0, 0], [0, 0, 1], smooth(21.6, 26, t))) };
 }
 
-/** `aspect` is the picture's width over its height. */
-export function pose(t: number, aspect = 1.6): Pose {
+/** Until the camera stands on the ground. */
+export function pose(t: number): Pose {
   if (t <= 17) return overSun(t);
-  if (t >= 21) return aboutPlanet(t, aspect);
-  const [a, b, k] = [overSun(t), aboutPlanet(21, aspect), smooth(17, 21, t)];
+  if (t >= 21) return aboutEarth(t);
+  const [a, b, k] = [overSun(t), aboutEarth(21), smooth(17, 21, t)];
   return { eye: mix(a.eye, b.eye, k), look: unit(mix(a.look, b.look, k)), up: unit(mix(a.up, b.up, k)) };
 }
 
@@ -174,26 +158,18 @@ const CAPTIONS: readonly (readonly [from: number, id: string])[] = [
   [17.5, 'earth-for-scale'],
   [21.5, 'solar-wind'],
   [27, 'magnetosphere'],
-  [32.5, 'jupiter'],
-  [41.6, 'saturn'],
-  [46.2, 'uranus'],
-  [49.7, 'neptune'],
-  [52.6, 'side-by-side'],
+  [36, 'night'],
+  [42, 'jupiter'],
+  [49.6, 'saturn'],
+  [55.4, 'over-fuji'],
 ];
 export function captionAt(t: number): string {
   return [...CAPTIONS].reverse().find(([from]) => t >= from)?.[1] ?? CAPTIONS[0][1];
 }
 
-/** What the counter reads, km: height over the Sun's surface, which from the Earth on is each planet's own distance from the Sun. */
-export const PLANET_AU: Readonly<Record<BodyId, number>> = { earth: 1, jupiter: 5.2, saturn: 9.58, uranus: 19.2, neptune: 30.07 };
+/** What the counter reads until the camera is on the ground, km: height over the Sun's surface, which from the Earth on is the Earth's own. */
 export function counter(t: number): number {
-  if (t < 21) {
-    const [x, y, z] = pose(t).eye;
-    return Math.hypot(earthHeight(t) + SUN_KM - x, y, z) - SUN_KM;
-  }
-  if (t < 31.2) return earthHeight(t);
-  const about = Math.min(BODIES.length - 1, t > 51.8 ? BODIES.length - 1 : curve(ABOUT, t));
-  const i = Math.min(BODIES.length - 2, Math.floor(about));
-  const [a, b] = [PLANET_AU[BODIES[i]], PLANET_AU[BODIES[i + 1]]];
-  return a * (b / a) ** (about - i) * AU_KM;
+  if (t >= 21) return earthHeight(t);
+  const [x, y, z] = pose(t).eye;
+  return Math.hypot(earthHeight(t) + SUN_KM - x, y, z) - SUN_KM;
 }

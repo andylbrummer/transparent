@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { bowShockNose } from '../../../src/layers/magnetosphere/solar-wind';
 import { dynamicPressureNPa } from '../../../src/layers/magnetosphere/space-weather';
-import { BODIES, SECONDS, STAND_KM, SUN_KM, add, curve, earthHeight, pose, toSpot, toWind, type Keys } from './course';
-import { radiusKm, turned } from './planet';
+import { BODIES, GIANTS, NIGHT_FROM, SUN_KM, add, curve, earthHeight, pose, toSpot, toWind, type Keys } from './course';
+import { earthTurned, giantFieldTurned, radiusKm } from './field';
+import { NIGHT } from './night';
 import { SHELLS, WIND_KM_S, press } from './shell';
 
 const between = (from: number, to: number, step: number): number[] => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
@@ -14,17 +15,17 @@ describe('the way through', () => {
     for (const t of between(0, 5, 0.01)) expect(curve(keys, t)).toBeGreaterThanOrEqual(0.9 - 1e-9);
   });
 
-  it('never goes under the surface of the Sun or into a planet', () => {
-    for (const t of between(0, SECONDS, 0.05)) {
+  it('never goes under the surface of the Sun or of the Earth', () => {
+    for (const t of between(0, NIGHT_FROM, 0.05)) {
       const { eye } = pose(t);
       const [e, n, u] = toSpot(eye, earthHeight(t));
       expect(Math.hypot(e, n, u + SUN_KM) - SUN_KM).toBeGreaterThan(1000);
-      for (const id of BODIES) expect(Math.hypot(...add(eye, [0, -STAND_KM[id], 0], -1))).toBeGreaterThan(radiusKm(id) * 1.3);
+      expect(Math.hypot(...eye)).toBeGreaterThan(radiusKm('earth') * 1.3);
     }
   });
 
   it('has no cut in it, not where it changes hands either', () => {
-    for (const t of between(0.01, SECONDS, 0.01)) {
+    for (const t of between(0.01, NIGHT_FROM, 0.01)) {
       const [a, b] = [pose(t - 0.01), pose(t)];
       expect(Math.hypot(...add(b.look, a.look, -1))).toBeLessThan(0.05);
       expect(Math.hypot(...add(b.up, a.up, -1))).toBeLessThan(0.05);
@@ -42,15 +43,6 @@ describe('the way through', () => {
 });
 
 describe('the magnetospheres', () => {
-  it('stand clear of one another: no bow shock reaches the next planet', () => {
-    for (let i = 1; i < BODIES.length; i++) {
-      const gap = STAND_KM[BODIES[i]] - STAND_KM[BODIES[i - 1]];
-      const noses = [BODIES[i - 1], BODIES[i]].map((id) => SHELLS[id].nose * radiusKm(id) * 1.4);
-      expect(gap).toBeGreaterThan(noses[0]);
-      expect(gap).toBeGreaterThan(noses[1]);
-    }
-  });
-
   it('keep the field near the planet as it is, and all of it ahead of the terminator inside the magnetopause', () => {
     for (const id of BODIES) {
       const shell = SHELLS[id];
@@ -70,11 +62,9 @@ describe('the magnetospheres', () => {
   });
 
   it('turn the planets by turnings only', () => {
-    for (const id of BODIES) {
-      for (const m of Object.values(turned(id, 5000))) {
-        for (const [i, j] of [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]]) {
-          expect(m[i * 3] * m[j * 3] + m[i * 3 + 1] * m[j * 3 + 1] + m[i * 3 + 2] * m[j * 3 + 2]).toBeCloseTo(i === j ? 1 : 0, 6);
-        }
+    for (const m of [earthTurned(NIGHT, 5000), ...GIANTS.map((id) => giantFieldTurned(id, NIGHT, 5000))]) {
+      for (const [i, j] of [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]]) {
+        expect(m[i * 3] * m[j * 3] + m[i * 3 + 1] * m[j * 3 + 1] + m[i * 3 + 2] * m[j * 3 + 2]).toBeCloseTo(i === j ? 1 : 0, 6);
       }
     }
   });

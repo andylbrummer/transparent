@@ -253,7 +253,6 @@ export class Wind {
   private nextGrains: THREE.WebGLRenderTarget;
   private readonly kept: Kept[] = [];
   private step = 0;
-  private live = true;
   private readonly rows: number;
 
   private readonly shared: Uniforms;
@@ -309,27 +308,12 @@ export class Wind {
     this.streaks.frustumCulled = this.haze.frustumCulled = false;
   }
 
-  /**
-   * Starts the wind as if the planet had just been put in it. With `steady`, it is first run until the bow shock stands
-   * still, and only the grains move after that. `steps` are how many will be wanted: states along them are kept.
-   * A wind whose magnetopause has the same shape as one already settled, `like`, starts from that one's.
-   */
-  async prepare(steady: boolean, steps: number, pause: () => Promise<void>, like?: Wind): Promise<void> {
-    this.live = true;
-    if (like) this.copyTo(like.settled(), this.flow);
-    else this.passes.run(this.fill, this.flow);
-    if (steady && !like) {
-      for (let i = 0; i < SETTLED; i++) {
-        this.gas();
-        if (i % 60 === 59) await pause();
-      }
-      this.live = false;
-    }
+  /** Starts the wind as if the planet had just been put in it. `steps` are how many will be wanted: states along them are kept. */
+  async prepare(steps: number, pause: () => Promise<void>): Promise<void> {
+    this.passes.run(this.fill, this.flow);
     this.shared.uFirst.value = 1;
     this.sand();
     this.shared.uFirst.value = 0;
-    // The grains spread as the flow has them before anyone looks.
-    if (steady) for (let i = 0; i < 300; i++) this.sand();
     this.step = 0;
     for (;;) {
       if (this.step % KEEP_EVERY === 0) this.keep();
@@ -338,11 +322,6 @@ export class Wind {
       if (this.step % 60 === 59) await pause();
     }
     this.restore(0);
-  }
-
-  /** The flow as it last stood, for a planet whose magnetopause has the same shape. */
-  private settled(): THREE.WebGLRenderTarget {
-    return this.kept.length ? this.kept[this.kept.length - 1].flow : this.flow;
   }
 
   /** Goes to a moment, in the time the wind takes to cross the distance to the nose. */
@@ -358,7 +337,7 @@ export class Wind {
   }
 
   private advance(): void {
-    if (this.live && this.step < SETTLED) this.gas();
+    if (this.step < SETTLED) this.gas();
     this.sand();
     this.step++;
   }
@@ -388,8 +367,9 @@ export class Wind {
   }
 
   private keep(): void {
-    const moving = this.live && this.step <= SETTLED;
-    const kept = { flow: moving ? this.flow.clone() : this.live ? this.settled() : this.flow, grains: this.grains.clone() };
+    // Once the flow has settled all later moments share the last state of it.
+    const moving = this.step <= SETTLED;
+    const kept = { flow: moving ? this.flow.clone() : this.kept[this.kept.length - 1].flow, grains: this.grains.clone() };
     if (moving) this.copyTo(this.flow, kept.flow);
     this.copyTo(this.grains, kept.grains);
     this.kept.push(kept);
@@ -397,7 +377,7 @@ export class Wind {
 
   private restore(index: number): void {
     const kept = this.kept[index];
-    if (this.live) this.copyTo(kept.flow, this.flow);
+    this.copyTo(kept.flow, this.flow);
     this.copyTo(kept.grains, this.grains);
     this.step = index * KEEP_EVERY;
   }
